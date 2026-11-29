@@ -11,6 +11,8 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-29
+
 ### Fixed
 
 - Dark mode: the text of secondary, outlined and text buttons, toggle buttons and field
@@ -54,5 +56,6 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/yt314/Talmidon/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/yt314/Talmidon/releases/tag/v0.1.0
