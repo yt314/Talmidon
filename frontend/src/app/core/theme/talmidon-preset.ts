@@ -229,6 +229,32 @@ export const TalmidonPreset = definePreset(Aura, {
         borderRadius: '{border.radius.md}',
         label: { fontWeight: '600' },
         paddingX: '1.1rem'
+      },
+      // ב-Aura כפתורי danger במצב בהיר הם red 500, שנותן 3.8:1 בלבד — לבן עליו, או הוא על
+      // לבן ב-outlined וב-text. red 600 עובר 4.8:1 בשני הכיוונים, וכל שלב זז אחד למטה.
+      colorScheme: {
+        light: {
+          root: {
+            danger: {
+              background: '{red.600}',
+              hoverBackground: '{red.700}',
+              activeBackground: '{red.800}',
+              borderColor: '{red.600}',
+              hoverBorderColor: '{red.700}',
+              activeBorderColor: '{red.800}',
+              focusRing: { color: '{red.600}', shadow: 'none' }
+            }
+          },
+          outlined: { danger: { color: '{red.600}' } },
+          text: { danger: { color: '{red.600}' } }
+        }
+      }
+    },
+
+    // מספר לבן על תג אדום — אותה בעיה ואותו תיקון כמו בכפתורי danger
+    badge: {
+      colorScheme: {
+        light: { danger: { background: '{red.600}' } }
       }
     },
 
