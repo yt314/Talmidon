@@ -450,9 +450,13 @@ meant for them:
 - both see the study material, and a message each sends reaches the teacher;
 - each is sent back to their own portal from another role's pages.
 
-`accessibility.e2e.ts` runs [axe-core](https://github.com/dequelabs/axe-core) on 23 screens, in
+`admin.e2e.ts` signs in as the admin, whom the API creates at startup from `Admin:Email` and
+`Admin:Password` (the test values are in `accounts.ts`). The admin locks a teacher's account, the
+teacher then cannot sign in, and after the admin unlocks it she can again.
+
+`accessibility.e2e.ts` runs [axe-core](https://github.com/dequelabs/axe-core) on 27 screens, in
 light mode and again in dark mode: the public pages, the teacher's profile setup and main screens,
-and both portals, with the same seeded data. Any WCAG 2.1 A or AA violation fails it with the rule
+both portals, and the admin screens, with the same seeded data. Any WCAG 2.1 A or AA violation fails it with the rule
 and the element, so contrast, field labels and button names do not regress quietly with a design
 change, including in the dark palette nobody sees while working in light mode. One rule is off on the
 calendar pages only: FullCalendar scrolls its hours inside a `role="table"`, and giving that

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { ADMIN } from './e2e/accounts';
 import { connectionString } from './e2e/database';
 
 /**
@@ -48,7 +49,9 @@ export default defineConfig({
         App__ApiBaseUrl: 'http://localhost:5208',
         App__ClientUrl: 'http://localhost:4200',
         // כל הבדיקות יוצאות מאותה כתובת IP, ומגבלת ההתחברות הרגילה הייתה חוסמת אותן
-        RateLimiting__Auth__PermitLimit: '1000'
+        RateLimiting__Auth__PermitLimit: '1000',
+        Admin__Email: ADMIN.email,
+        Admin__Password: ADMIN.password
       }
     },
     {

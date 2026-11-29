@@ -11,6 +11,19 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Fixed
+
+- Admin screens: the lock button and the red count of open errors in the menu were under the
+  WCAG AA contrast ratio in light mode (3.8:1). Danger buttons and badges now use a darker red
+  (4.8:1) everywhere.
+- Admin menu: the errors item's accessible name now includes the count shown on it.
+
+### Quality
+
+- Browser tests for the admin: locking a teacher's account stops her from signing in, and
+  unlocking it lets her back in. The admin screens are also checked for accessibility, in both
+  modes, and at phone width.
+
 ## [0.2.0] - 2026-11-29
 
 ### Fixed

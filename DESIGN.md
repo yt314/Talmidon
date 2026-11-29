@@ -142,7 +142,7 @@ Warm neutrals carry the page; teal speaks for the brand; amber speaks only when 
 - **Night Study** (`night`, `night-card`, `night-border`, `night-ink`, `night-ink-muted`): The custom dark scale. Muted text in dark mode is surface 300, because 400 falls under 4:1 on cards. Surface 400 itself (`#7b8b9a`) is 30% of the way from the original `#6e7e8e` to surface 300: PrimeNG uses it for the text of secondary, outlined and text buttons, toggle buttons and placeholders in dark mode, and the original gave those 4.0:1 on a card. It now gives 4.7:1 on a card and 5.2:1 on the page.
 
 ### Status
-- **Success / Info / Danger** (`success-*`, `info-*`, `danger-text`): Soft tinted backgrounds with a dark text tone of the same hue. Field errors use `danger-text` (red 700), never PrimeFlex red 500, which only reaches 3.8:1 on white.
+- **Success / Info / Danger** (`success-*`, `info-*`, `danger-text`): Soft tinted backgrounds with a dark text tone of the same hue. Field errors use `danger-text` (red 700), never PrimeFlex red 500, which only reaches 3.8:1 on white. For the same reason, danger buttons (filled, outlined and text) and danger badges in light mode use red 600 instead of Aura's red 500: 4.8:1 for white on red and for red on white.
 
 ### Named Rules
 **The No-Hex Rule.** No component or stylesheet hardcodes a color. Every color is a `--p-*` or `--p-talmidon-*` token so dark mode works without a second stylesheet.

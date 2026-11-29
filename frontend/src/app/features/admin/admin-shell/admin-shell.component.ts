@@ -1,6 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MenuItem } from 'primeng/api';
+import { BadgeModule } from 'primeng/badge';
 import { ButtonModule } from 'primeng/button';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { MenubarModule } from 'primeng/menubar';
@@ -12,7 +13,7 @@ import { AdminService } from '../admin.service';
 
 @Component({
   selector: 'app-admin-shell',
-  imports: [RouterLink, RouterOutlet, MenubarModule, ButtonModule, ToastModule, ConfirmDialogModule, ThemeToggleComponent, UserMenuComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, MenubarModule, BadgeModule, ButtonModule, ToastModule, ConfirmDialogModule, ThemeToggleComponent, UserMenuComponent],
   templateUrl: './admin-shell.component.html'
 })
 export class AdminShellComponent implements OnInit {
@@ -45,12 +46,13 @@ export class AdminShellComponent implements OnInit {
       { label: 'תחומי לימוד', icon: 'pi pi-tags', routerLink: '/admin/subjects' },
       { label: 'הודעות מהאתר', icon: 'pi pi-comments', routerLink: '/admin/feedback' },
       {
-        label: 'תקלות',
+        // label הוא השם הנגיש של הפריט (PrimeNG שם אותו ב-aria-label), ולכן הוא כולל את
+        // המספר שמוצג בתג; text הוא מה שכתוב על הפריט עצמו, ליד התג
+        label: openErrors > 0 ? `תקלות ${openErrors} פתוחות` : 'תקלות',
+        text: 'תקלות',
         icon: 'pi pi-exclamation-triangle',
         routerLink: '/admin/errors',
-        badge: openErrors > 0 ? String(openErrors) : undefined,
-        // אדום ולא צבע המותג: זו התראה, לא קישוט
-        badgeStyleClass: 'p-badge-danger'
+        badge: openErrors > 0 ? String(openErrors) : undefined
       }
     ];
   }

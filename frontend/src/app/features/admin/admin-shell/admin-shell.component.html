@@ -10,6 +10,19 @@
           תלמידון · ניהול מערכת
         </a>
       </ng-template>
+      <!--
+        כמו הפריט של PrimeNG, אבל עם רווח בין התווית לתג: בלעדיו הטקסט הגלוי ("תקלות34")
+        לא תואם לשם הנגיש של הפריט. התג אדום ולא בצבע המותג — זו התראה, לא קישוט.
+      -->
+      <ng-template #item let-item>
+        <a [routerLink]="item.routerLink" routerLinkActive="p-menubar-item-link-active" class="p-menubar-item-link" tabindex="-1">
+          <span [class]="'p-menubar-item-icon ' + item.icon"></span>
+          <span class="p-menubar-item-label">{{ item['text'] ?? item.label }}</span>
+          @if (item.badge) {
+            &ngsp;<p-badge [value]="item.badge" severity="danger" />
+          }
+        </a>
+      </ng-template>
       <ng-template pTemplate="end">
         <div class="flex align-items-center gap-2">
           <app-theme-toggle />

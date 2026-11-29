@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { ADMIN } from './accounts';
 import { SCREENS } from './screens';
 import { seedPractice, type Practice } from './seed';
 import { completeSetup, dialog, expect, signIn, test } from './support';
@@ -90,4 +91,10 @@ test('תלמידה', async ({ page }) => {
   await signIn(page, practice.student.email, practice.password);
   await expect(page).toHaveURL(/\/student\/dashboard/);
   for (const path of SCREENS.student) await expectFitsPhone(page, path);
+});
+
+test('מנהל', async ({ page }) => {
+  await signIn(page, ADMIN.email, ADMIN.password);
+  await expect(page).toHaveURL(/\/admin\/teachers/);
+  for (const path of SCREENS.admin) await expectFitsPhone(page, path);
 });

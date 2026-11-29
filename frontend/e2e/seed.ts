@@ -12,7 +12,7 @@ export interface Practice {
   /** ה-API בתור המורה — לבדוק שמה שההורה או התלמידה שלחו הגיע אליה. */
   teacherApi: () => Promise<APIRequestContext>;
   /** המורה עוד לא השלימה את הפרופיל, ולכן התחברות שלה נשלחת קודם להשלמתו. */
-  teacher: { email: string };
+  teacher: { email: string; name: string };
   parent: { email: string; name: string };
   student: { email: string; name: string };
   notes: { private: string; forParent: string; forStudent: string };
@@ -54,6 +54,7 @@ function sharePassword(fromEmail: string, toEmail: string): void {
 export async function seedPractice(): Promise<Practice> {
   const run = String(Date.now()).slice(-6);
   const teacherEmail = uniqueEmail('portal-teacher');
+  const teacherName = `מורה ${run}`;
   const parent = { email: uniqueEmail('portal-parent'), name: `אבא ${run}` };
   const student = { email: uniqueEmail('portal-student'), name: `נועה ${run}` };
   const notes = {
@@ -65,7 +66,7 @@ export async function seedPractice(): Promise<Practice> {
   const charge = 180;
 
   const anonymous = await request.newContext({ baseURL: `${environment.apiUrl}/` });
-  await post(anonymous, 'auth/register', { email: teacherEmail, password, fullName: `מורה ${run}` });
+  await post(anonymous, 'auth/register', { email: teacherEmail, password, fullName: teacherName });
   confirmEmail(teacherEmail);
   const { accessToken } = await post<{ accessToken: string }>(anonymous, 'auth/login', {
     email: teacherEmail,
@@ -118,5 +119,5 @@ export async function seedPractice(): Promise<Practice> {
   sharePassword(teacherEmail, parent.email);
   sharePassword(teacherEmail, student.email);
 
-  return { password, teacherApi, teacher: { email: teacherEmail }, parent, student, notes, resourceTitle, charge };
+  return { password, teacherApi, teacher: { email: teacherEmail, name: teacherName }, parent, student, notes, resourceTitle, charge };
 }

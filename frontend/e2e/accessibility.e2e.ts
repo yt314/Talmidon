@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Browser, Page } from '@playwright/test';
+import { ADMIN } from './accounts';
 import { SCREENS } from './screens';
 import { seedPractice, type Practice } from './seed';
 import { completeSetup, expect, signIn, test } from './support';
@@ -80,6 +81,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await signIn(page, practice.student.email, practice.password);
       await expect(page).toHaveURL(/\/student\/dashboard/);
       for (const path of SCREENS.student) await check(page, path);
+      await page.close();
+    });
+
+    test('מנהל', async ({ browser }) => {
+      const page = await newPage(browser);
+      await signIn(page, ADMIN.email, ADMIN.password);
+      await expect(page).toHaveURL(/\/admin\/teachers/);
+      for (const path of SCREENS.admin) await check(page, path);
       await page.close();
     });
   });
