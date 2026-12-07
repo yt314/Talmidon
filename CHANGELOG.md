@@ -23,6 +23,8 @@ with the version, which tags the latest commit on main.
 - Browser tests for the admin: locking a teacher's account stops her from signing in, and
   unlocking it lets her back in. The admin screens are also checked for accessibility, in both
   modes, and at phone width.
+- CI measures unit test coverage of the frontend, shows it in the job summary with the full
+  report attached, and fails if it falls below a floor set just under today's level.
 
 ## [0.2.0] - 2026-11-29
 

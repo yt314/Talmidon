@@ -417,6 +417,16 @@ interceptor, the route guards, the sign-in screens, the public library and conta
 dashboard, and `security-headers.spec.ts`, which keeps the CSP in `vercel.json` in step with the
 code.
 
+```bash
+npm run test:coverage
+```
+
+runs the same specs and measures how much of `src/app` they cover, with a report in
+`coverage/talmidon/index.html`. CI runs it this way: the totals appear in the job summary, the
+report is attached to the run, and the job fails if coverage falls below the floor in
+`angular.json` (`coverageThresholds`). The floor sits just under today's coverage (about 43% of
+lines); raise it when new tests push coverage up, so it cannot slide back.
+
 ### In a real browser
 
 ```bash

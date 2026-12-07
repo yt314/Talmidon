@@ -80,9 +80,30 @@ jobs:
         working-directory: frontend
         run: npm run build
 
+      # Fails below the coverage floor in angular.json (coverageThresholds), so coverage
+      # cannot drop without anyone noticing. Raise the floor when coverage goes up.
       - name: Test
         working-directory: frontend
-        run: npm test -- --watch=false
+        run: npm run test:coverage
+
+      - name: Coverage summary
+        if: always() && hashFiles('frontend/coverage/talmidon/coverage-summary.json') != ''
+        working-directory: frontend
+        run: |
+          node -e '
+            const { total } = require("./coverage/talmidon/coverage-summary.json");
+            const rows = ["statements", "branches", "functions", "lines"]
+              .map(k => `| ${k} | ${total[k].pct}% | ${total[k].covered} / ${total[k].total} |`);
+            console.log(["### Unit test coverage", "", "| | Covered | |", "|---|---|---|", ...rows].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the coverage report
+        if: always() && hashFiles('frontend/coverage/talmidon/index.html') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: frontend/coverage/talmidon
+          retention-days: 14
 
   # The production images, built the way docker-compose.prod.yml builds them.
   # The jobs above build on the runner's own .NET and Node, so a new base image
