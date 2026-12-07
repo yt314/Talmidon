@@ -142,6 +142,40 @@ jobs:
           docker run --rm --entrypoint test "$TAG" -f /srv/index.html
           docker run --rm -e DOMAIN=localhost "$TAG" caddy adapt --config /etc/caddy/Caddyfile > /dev/null
 
+      # Two ways a new .NET image breaks the API without failing the build: a
+      # runtime of another major, which a net10.0 app does not run on, and a
+      # system library Npgsql loads only on its first connection (the libgssapi
+      # outage in the Dockerfile). So start the API against a real Postgres and
+      # wait for /api/health, which answers only after the startup migrations.
+      - name: Start the API against Postgres
+        if: matrix.image == 'api'
+        run: |
+          docker network create start-check
+          # A throwaway database on a network only these two containers share, so
+          # trust authentication and no password, as in the e2e job.
+          docker run -d --name db --network start-check \
+            -e POSTGRES_USER=talmidon -e POSTGRES_DB=talmidon -e POSTGRES_HOST_AUTH_METHOD=trust \
+            postgres:17
+          # Over TCP: while the image initialises, its temporary server listens on the socket only.
+          for i in $(seq 30); do
+            docker exec db pg_isready -h 127.0.0.1 -U talmidon -d talmidon -q && break
+            sleep 2
+          done
+          docker run -d --name api --network start-check -p 8080:8080 \
+            -e ConnectionStrings__Default="Host=db;Port=5432;Database=talmidon;Username=talmidon" \
+            -e Jwt__SecretKey=ci-start-check-only-signing-key-0123456789 \
+            -e App__ApiBaseUrl=http://localhost:8080 \
+            -e App__ClientUrl=http://localhost:4200 \
+            "$TAG"
+          for i in $(seq 60); do
+            if curl -fsS http://localhost:8080/api/health; then echo; exit 0; fi
+            [ "$(docker inspect -f '{{.State.Running}}' api)" = true ] || break
+            sleep 2
+          done
+          echo "::error::The API container did not answer /api/health. Its log:"
+          docker logs api
+          exit 1
+
   # The whole product in a real browser: the API against Postgres, the production
   # build of the site under the CSP from vercel.json, and a teacher going from
   # sign-up to a recorded payment. Catches what no unit test can — a script the

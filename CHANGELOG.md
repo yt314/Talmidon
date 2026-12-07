@@ -31,6 +31,8 @@ with the version, which tags the latest commit on main.
   modes, and at phone width.
 - CI measures unit test coverage of the frontend, shows it in the job summary with the full
   report attached, and fails if it falls below a floor set just under today's level.
+- CI starts the API's container image against a real database and waits for it to answer,
+  so a base image the API cannot run on fails the build instead of the next deploy.
 
 ## [0.2.0] - 2026-11-29
 
