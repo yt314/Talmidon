@@ -44,7 +44,7 @@ public class SmtpEmailSender : IEmailSender
         if (!string.IsNullOrEmpty(_settings.Username))
             await client.AuthenticateAsync(_settings.Username, _settings.Password ?? string.Empty, ct);
 
-        await client.SendAsync(message, ct);
+        await client.SendAsync(new SmtpSendRequest(message), ct);
         await client.DisconnectAsync(true, ct);
 
         _logger.LogInformation("Email sent (subject: {Subject})", subject);
