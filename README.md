@@ -282,7 +282,8 @@ Talmidon/
 ### Prerequisites
 
 - [.NET 10 SDK](https://dotnet.microsoft.com/download)
-- [Node.js](https://nodejs.org/) 20.19+ and npm (CI and the production image use Node 26)
+- [Node.js](https://nodejs.org/) 26 and npm: the version in `.nvmrc` (`nvm use` picks it up), which CI and
+  the production image use too. Other versions build the app, but count unit test coverage differently.
 - [Docker](https://www.docker.com/) (for PostgreSQL and the local mail sandbox)
 
 ### 1. Start local infrastructure
