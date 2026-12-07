@@ -11,6 +11,12 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Changed
+
+- Backend dependencies updated: ASP.NET Core and EF Core 10.0.15, Npgsql 10.0.4, MailKit 5,
+  the Anthropic SDK 13.16, and the test tooling. Email sending moved to MailKit 5's new send
+  API.
+
 ### Fixed
 
 - Admin screens: the lock button and the red count of open errors in the menu were under the
