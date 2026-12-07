@@ -4,7 +4,7 @@
 
 # Project target framework: net10.0
 # Use the official Microsoft .NET 10 stable images, matching the app's target framework.
-FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 COPY Directory.Build.props ./
@@ -18,7 +18,7 @@ COPY Talmidon.Infrastructure/ Talmidon.Infrastructure/
 COPY Talmidon.Api/ Talmidon.Api/
 RUN dotnet publish Talmidon.Api/Talmidon.Api.csproj -c Release -o /app --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app
 
 # Npgsql טוען את ספריית ה-GSSAPI של Kerberos בזמן התחברות, ו-Microsoft הסירה אותה
