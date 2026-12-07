@@ -81,7 +81,8 @@ jobs:
         run: npm run build
 
       # Fails below the coverage floor in angular.json (coverageThresholds), so coverage
-      # cannot drop without anyone noticing. Raise the floor when coverage goes up.
+      # cannot drop without anyone noticing. Raise the floor when coverage goes up, using the
+      # numbers from this job: other Node versions count coverage differently.
       - name: Test
         working-directory: frontend
         run: npm run test:coverage
