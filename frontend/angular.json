@@ -113,10 +113,10 @@
               "html"
             ],
             "coverageThresholds": {
-              "statements": 39,
-              "branches": 55,
-              "functions": 31,
-              "lines": 39
+              "statements": 47,
+              "branches": 60,
+              "functions": 40,
+              "lines": 47
             }
           }
         }

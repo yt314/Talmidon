@@ -33,6 +33,9 @@ with the version, which tags the latest commit on main.
   report attached, and fails if it falls below a floor set just under today's level.
 - CI starts the API's container image against a real database and waits for it to answer,
   so a base image the API cannot run on fails the build instead of the next deploy.
+- Unit tests for the automatic sign-out and for the teacher's lesson calendar (answering requests,
+  dragging lessons, changing a time, cancelling a series). Frontend coverage rose from 40% to 48%
+  of lines, and the floor with it.
 
 ## [0.2.0] - 2026-11-29
 
