@@ -100,7 +100,24 @@
           "options": {
             "setupFiles": [
               "src/test-setup.ts"
-            ]
+            ],
+            "coverageInclude": [
+              "src/app/**/*.ts"
+            ],
+            "coverageExclude": [
+              "src/app/**/*.spec.ts"
+            ],
+            "coverageReporters": [
+              "text-summary",
+              "json-summary",
+              "html"
+            ],
+            "coverageThresholds": {
+              "statements": 39,
+              "branches": 55,
+              "functions": 31,
+              "lines": 39
+            }
           }
         }
       }
