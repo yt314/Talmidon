@@ -67,7 +67,7 @@ public class BackgroundJobTests(TalmidonWebApplicationFactory factory)
     [Fact]
     public async Task LessonReminders_ParentOfTwo_GetsOneEmailNamingBoth()
     {
-        var f = await CreateFamilyAsync("remindSiblings", "נועה", "איתי");
+        var f = await CreateFamilyAsync("remindSiblings", studentNames: ["נועה", "איתי"]);
         await CreateLessonAsync(f.Teacher, f.StudentIds[0], DateTimeOffset.UtcNow.AddHours(4));
         await CreateLessonAsync(f.Teacher, f.StudentIds[1], DateTimeOffset.UtcNow.AddHours(6));
 
@@ -94,31 +94,52 @@ public class BackgroundJobTests(TalmidonWebApplicationFactory factory)
     }
 
     /// <summary>
-    /// תזכורת שלא יצאה לא מפילה את המשימה (שאר ההורים עדיין מקבלים), ונרשמת ביומן
-    /// התקלות — זה המקום היחיד שבו מישהו יראה אותה. השיעור מסומן בכל זאת, כדי שתקלה
-    /// בשרת הדואר לא תהפוך לתזכורת כפולה בכל שעה כשהיא נפתרת.
+    /// תזכורת שלא יצאה לא מפילה את המשימה (שאר ההורים עדיין מקבלים) ונרשמת ביומן התקלות —
+    /// המקום היחיד שבו מישהו יראה אותה. השיעור לא מסומן, כך שהריצה של השעה הבאה שולחת אותה:
+    /// תקלה של שעה בשרת הדואר לא מוחקת תזכורות לתמיד.
     /// </summary>
     [Fact]
-    public async Task LessonReminders_AFailedSendIsLogged_AndTheLessonIsNotRetried()
+    public async Task LessonReminders_AFailedSendIsLogged_AndSentOnTheNextRun()
     {
         var since = DateTimeOffset.UtcNow;
         var f = await CreateFamilyAsync("remindFails");
         var lesson = await CreateLessonAsync(f.Teacher, f.StudentIds[0], DateTimeOffset.UtcNow.AddHours(5));
 
-        using (var scope = factory.Services.CreateScope())
-        {
-            var job = ActivatorUtilities.CreateInstance<LessonReminderJob>(scope.ServiceProvider, new FailingEmailSender());
-            await job.RunForAllTenantsAsync();
-        }
+        await RunReminderJobWithAsync(new FailingEmailSender());
 
         Assert.Empty(Reminders(f.ParentEmail));
-        Assert.NotNull((await ReminderSentAtAsync(lesson.Id))[lesson.Id]);
+        Assert.Null((await ReminderSentAtAsync(lesson.Id))[lesson.Id]);
         var logged = await WithDbAsync(db => db.ErrorLog
             .Where(e => e.Kind == nameof(MailServerDownException) && e.OccurredAt >= since)
             .ToListAsync());
         var entry = Assert.Single(logged);
         Assert.Equal("job", entry.Source);
         Assert.Equal("lesson-reminders/send", entry.Path);
+
+        // השרת חזר
+        await RunAsync<LessonReminderJob>(job => job.RunForAllTenantsAsync());
+
+        Assert.Single(Reminders(f.ParentEmail));
+        Assert.NotNull((await ReminderSentAtAsync(lesson.Id))[lesson.Id]);
+    }
+
+    /// <summary>
+    /// כשרק כתובת של הורה אחד נכשלת, השני קיבל — ולכן השיעור מסומן. אחרת ההורה שכן קיבל
+    /// היה מקבל את אותה תזכורת שוב בכל שעה, עד תחילת השיעור.
+    /// </summary>
+    [Fact]
+    public async Task LessonReminders_WhenOnlyOneParentFails_TheOtherIsNotRemindedAgain()
+    {
+        var f = await CreateFamilyAsync("remindHalf", parents: 2);
+        var lesson = await CreateLessonAsync(f.Teacher, f.StudentIds[0], DateTimeOffset.UtcNow.AddHours(5));
+        var failing = f.ParentEmails[1];
+
+        await RunReminderJobWithAsync(new FailingEmailSender(failing, factory.SentEmails));
+        await RunAsync<LessonReminderJob>(job => job.RunForAllTenantsAsync());
+
+        Assert.Single(Reminders(f.ParentEmails[0]));
+        Assert.Empty(Reminders(failing));
+        Assert.NotNull((await ReminderSentAtAsync(lesson.Id))[lesson.Id]);
     }
 
     // ----- ייצור שיעורים מסדרות -----
@@ -257,14 +278,26 @@ public class BackgroundJobTests(TalmidonWebApplicationFactory factory)
 
     // ----- עזר -----
 
-    private sealed record Family(HttpClient Teacher, Guid[] StudentIds, string ParentEmail);
+    private sealed record Family(HttpClient Teacher, Guid[] StudentIds, string[] ParentEmails)
+    {
+        public string ParentEmail => ParentEmails[0];
+    }
 
     private sealed class MailServerDownException() : Exception("The mail server is down.");
 
-    private sealed class FailingEmailSender : IEmailSender
+    /// <summary>שרת דואר שנופל — לכל הנמענים, או רק לכתובת אחת ושאר הדואר יוצא כרגיל.</summary>
+    private sealed class FailingEmailSender(string? onlyFor = null, IEmailSender? others = null) : IEmailSender
     {
         public Task SendAsync(string toEmail, string subject, string htmlBody, CancellationToken ct = default) =>
-            throw new MailServerDownException();
+            onlyFor is null || toEmail == onlyFor
+                ? throw new MailServerDownException()
+                : others!.SendAsync(toEmail, subject, htmlBody, ct);
+    }
+
+    private async Task RunReminderJobWithAsync(IEmailSender sender)
+    {
+        using var scope = factory.Services.CreateScope();
+        await ActivatorUtilities.CreateInstance<LessonReminderJob>(scope.ServiceProvider, sender).RunForAllTenantsAsync();
     }
 
     private IEnumerable<TalmidonWebApplicationFactory.SentEmail> Reminders(string email) =>
@@ -363,21 +396,27 @@ public class BackgroundJobTests(TalmidonWebApplicationFactory factory)
         return (await response.Content.ReadFromJsonAsync<LessonDto>())!;
     }
 
-    private async Task<Family> CreateFamilyAsync(string prefix, params string[] studentNames)
+    private async Task<Family> CreateFamilyAsync(string prefix, string[]? studentNames = null, int parents = 1)
     {
-        if (studentNames.Length == 0) studentNames = ["תלמידה בבדיקה"];
+        studentNames ??= ["תלמידה בבדיקה"];
         var teacher = await TestHelpers.CreateAuthorizedTeacherClientAsync(factory, $"{prefix}T");
 
-        var parentEmail = TestHelpers.UniqueEmail($"{prefix}P");
-        var parentResponse = await teacher.PostAsJsonAsync("/api/parents", new
+        var parentEmails = new List<string>();
+        var parentIds = new List<Guid>();
+        for (var i = 0; i < parents; i++)
         {
-            fullName = "הורה בדיקה",
-            gender = (int?)null,
-            email = parentEmail,
-            phone = (string?)null
-        });
-        parentResponse.EnsureSuccessStatusCode();
-        var parent = (await parentResponse.Content.ReadFromJsonAsync<ParentDto>())!;
+            var parentEmail = TestHelpers.UniqueEmail($"{prefix}P");
+            var parentResponse = await teacher.PostAsJsonAsync("/api/parents", new
+            {
+                fullName = "הורה בדיקה",
+                gender = (int?)null,
+                email = parentEmail,
+                phone = (string?)null
+            });
+            parentResponse.EnsureSuccessStatusCode();
+            parentIds.Add((await parentResponse.Content.ReadFromJsonAsync<ParentDto>())!.Id);
+            parentEmails.Add(parentEmail);
+        }
 
         var studentIds = new List<Guid>();
         foreach (var name in studentNames)
@@ -390,13 +429,13 @@ public class BackgroundJobTests(TalmidonWebApplicationFactory factory)
                 birthDate = (string?)null,
                 generalInfo = (string?)null,
                 loginEmail = (string?)null,
-                parentIds = new[] { parent.Id }
+                parentIds
             });
             studentResponse.EnsureSuccessStatusCode();
             studentIds.Add((await studentResponse.Content.ReadFromJsonAsync<StudentDetailDto>())!.Id);
         }
 
-        return new Family(teacher, [.. studentIds], parentEmail);
+        return new Family(teacher, [.. studentIds], [.. parentEmails]);
     }
 
     private sealed record ParentDto(Guid Id, string FullName);

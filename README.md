@@ -67,7 +67,8 @@ exactly what concerns them — nothing more.
   grouped by child; the same job is behind the tutor's manual "send now" button, scoped to her
   own tenant only
 - **Lesson reminders** — an hourly job emails parents about lessons starting within 24 hours,
-  marking each lesson so a reminder is never sent twice
+  marking each lesson so a reminder is never sent twice; one that fails to send is tried again the
+  next hour
 - **Reports** — monthly income (lessons held, charged / paid / outstanding, broken down per
   student) and attendance (completed, cancelled, no-shows, hours, missed percentage), each
   exportable to CSV with a UTF-8 BOM so Excel opens Hebrew correctly
@@ -419,7 +420,8 @@ core domain rules that are easy to silently break in a refactor:
   shaping (`GeminiModelChoiceTests`, `GeminiRequestTests`). These are pure unit tests — no
   network, no key needed.
 - **Background jobs:** lesson reminders go out once, as one email per parent, for scheduled
-  lessons in the next 24 hours only; a failed send is logged without stopping the others; series
+  lessons in the next 24 hours only; a failed send is logged without stopping the others, and
+  tried again on the next hourly run; series
   generation fills in the coming occurrences and closes a finished series; the monthly payment
   reminder reaches every parent with open charges, while a tutor's own button reaches only hers;
   error log cleanup keeps the last 30 days; and every job stays registered on its schedule
