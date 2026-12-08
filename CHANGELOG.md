@@ -11,10 +11,12 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
 ### Changed
 
 - Backend dependencies updated: ASP.NET Core and EF Core 10.0.15, Npgsql 10.0.4, MailKit 5,
-  the Anthropic SDK 13.16, and the test tooling. Email sending moved to MailKit 5's new send
+  the Anthropic SDK 13.18, and the test tooling. Email sending moved to MailKit 5's new send
   API.
 
 ### Fixed
@@ -36,6 +38,8 @@ with the version, which tags the latest commit on main.
 - Unit tests for the automatic sign-out and for the teacher's lesson calendar (answering requests,
   dragging lessons, changing a time, cancelling a series). Frontend coverage rose from 40% to 48%
   of lines, and the floor with it.
+- Local development runs on the same Node version as CI and the production image, set once in
+  `.nvmrc`.
 
 ## [0.2.0] - 2026-11-29
 
@@ -82,6 +86,7 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/yt314/Talmidon/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/yt314/Talmidon/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/yt314/Talmidon/releases/tag/v0.1.0
