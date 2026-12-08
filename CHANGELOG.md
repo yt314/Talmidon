@@ -14,7 +14,10 @@ with the version, which tags the latest commit on main.
 ### Quality
 
 - CI measures the backend tests' coverage too: a summary per project in the job, the full report
-  attached to the run, and a floor just under today's 84% of lines and 66% of branches.
+  attached to the run, and a floor just under today's 87% of lines and 67% of branches.
+- Tests for the background jobs: lesson reminders, series generation, payment reminders and error
+  log cleanup, each called directly. The test host no longer starts the Hangfire server, so a
+  scheduled job can no longer run in the middle of the suite and change its results.
 
 ## [0.3.0] - 2026-12-08
 

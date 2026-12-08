@@ -361,11 +361,10 @@ dotnet reportgenerator -reports:"backend/coverage-results/*/coverage.cobertura.x
 The report is in `backend/coverage-report/index.html`; EF Core migrations are left out of the
 count. CI runs the suite this way: the totals for each project appear in the job summary, the
 report is attached to the run, and the job fails below the floor set in the workflow
-(`MIN_LINES` and `MIN_BRANCHES`, about a point under today's 84% of lines and 66% of branches).
-Raise it when coverage goes up. The background jobs (lesson reminders, series generation, error
-log cleanup) have no tests of their own: they count as covered only when Hangfire happens to run
-them during the suite, so a local run against a database left over from an earlier run can
-report a few points more than CI.
+(`MIN_LINES` and `MIN_BRANCHES`, about a point under today's 87% of lines and 67% of branches).
+Raise it when coverage goes up. The test host does not start the Hangfire server, so no
+scheduled job runs in the middle of the suite and the same code gives the same numbers on every
+run; the jobs are tested by calling them directly.
 
 Coverage is aimed at the highest-blast-radius failure modes for a multi-tenant app, plus the
 core domain rules that are easy to silently break in a refactor:
@@ -419,6 +418,12 @@ core domain rules that are easy to silently break in a refactor:
   can't start billing quietly (`LessonPlannerSelectionTests`); Gemini model picking and request
   shaping (`GeminiModelChoiceTests`, `GeminiRequestTests`). These are pure unit tests — no
   network, no key needed.
+- **Background jobs:** lesson reminders go out once, as one email per parent, for scheduled
+  lessons in the next 24 hours only; a failed send is logged without stopping the others; series
+  generation fills in the coming occurrences and closes a finished series; the monthly payment
+  reminder reaches every parent with open charges, while a tutor's own button reaches only hers;
+  error log cleanup keeps the last 30 days; and every job stays registered on its schedule
+  (`BackgroundJobTests`).
 - **Rate limiting:** the per-IP limit on `/api/auth/*` actually returns 429 once exceeded
   (`RateLimitingTests`) — this needs its own `WebApplicationFactory` with a small permit limit,
   since the shared test fixture intentionally inflates the limit for every other test.

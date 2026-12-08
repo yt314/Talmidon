@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using Talmidon.Infrastructure.Data;
@@ -63,7 +64,26 @@ public class TalmidonWebApplicationFactory : WebApplicationFactory<Program>, IAs
             // שרצה כאן בלבד. בלעדיו אי אפשר לגרום לחריגה אמיתית לעבור את כל הצינור,
             // ויומן התקלות היה נבדק רק מול מוק — כלומר לא נבדק.
             services.AddControllers().AddApplicationPart(typeof(TalmidonWebApplicationFactory).Assembly);
+
+            RemoveJobServer(services);
         });
+    }
+
+    /// <summary>
+    /// שרת Hangfire מריץ את המשימות החוזרות לפי השעון: תזכורות בכל שעה עגולה, ייצור סדרות
+    /// בחצות. בבדיקות זה אומר שמשימה אמיתית רצה מעל נתוני הבדיקות רק כשהריצה חוצה שעה
+    /// עגולה — לא צפוי, ולא תלוי בבדיקה. המשימות עצמן נבדקות בקריאה ישירה
+    /// (BackgroundJobTests); הרישום שלהן ולוח הבקרה נשארים, רק השרת שמריץ אותן לא עולה.
+    /// </summary>
+    public static void RemoveJobServer(IServiceCollection services)
+    {
+        var hangfire = typeof(Hangfire.BackgroundJobServerHostedService).Assembly;
+        foreach (var hosted in services
+            .Where(d => d.ServiceType == typeof(IHostedService)
+                && (d.ImplementationType?.Assembly == hangfire
+                    || d.ImplementationFactory?.Method.DeclaringType?.Assembly == hangfire))
+            .ToList())
+            services.Remove(hosted);
     }
 
     /// <summary>הדואר שנשלח מתחילת הריצה. הבדיקות מסננות לפי הנמען, שהוא ייחודי לכל בדיקה.</summary>
