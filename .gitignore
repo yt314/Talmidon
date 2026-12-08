@@ -33,3 +33,7 @@ Thumbs.db
 .impeccable/config.local.json
 .impeccable/live/*
 !.impeccable/live/config.json
+
+# Backend test coverage (see backend/coverage.runsettings)
+backend/coverage-results/
+backend/coverage-report/
