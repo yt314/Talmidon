@@ -377,12 +377,26 @@ export class StudentsListComponent implements OnInit {
         this.students.set(students);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: err => {
+        this.loading.set(false);
+        this.loadFailed(err, 'טעינת התלמידים נכשלה.');
+      }
     });
   }
 
   private loadParents(): void {
-    this.parentsService.list().subscribe(parents => this.parents.set(parents));
+    this.parentsService.list().subscribe({
+      next: parents => this.parents.set(parents),
+      error: err => this.loadFailed(err, 'טעינת ההורים נכשלה.')
+    });
+  }
+
+  /**
+   * בלי ההודעה, רשימה שלא נטענה נראית כמו רשימה ריקה — "אין תלמידים עדיין" או
+   * "אין הורים עדיין" — והמורה עלולה להוסיף מחדש מישהו שכבר קיים.
+   */
+  private loadFailed(err: unknown, fallback: string): void {
+    this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, fallback) });
   }
 
 }

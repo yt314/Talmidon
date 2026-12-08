@@ -326,9 +326,17 @@ describe('StudentsListComponent', () => {
       expect(navigate).toHaveBeenCalledWith(['/app/students', 's1']);
     });
 
-    it('טעינה שנכשלה לא משאירה את המסך בטעינה', () => {
+    it('טעינה שנכשלה לא משאירה את המסך בטעינה, ומודיעה — כדי שלא תיראה כמו "אין תלמידים"', () => {
       students.list = vi.fn(() => throwError(() => new Error('x')));
       expect(create()['loading']()).toBe(false);
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'טעינת התלמידים נכשלה.' }));
+    });
+
+    it('רשימת הורים שלא נטענה — הודעה, ולא "אין הורים עדיין" בשקט', () => {
+      parents.list = vi.fn(() => throwError(() => new Error('x')));
+      const component = create();
+      expect(component['parents']()).toEqual([]);
+      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'טעינת ההורים נכשלה.' }));
     });
 
     it('ייצוא: שורה לכל תלמידה, עם ערכים חסרים כריקים', async () => {
