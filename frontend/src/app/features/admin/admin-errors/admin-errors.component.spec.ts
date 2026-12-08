@@ -130,7 +130,7 @@ describe('AdminErrorsComponent', () => {
       Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     });
 
-    it('כל הפרטים בעותק אחד, עם עקבת המחסנית בסוף', async () => {
+    it('כל הפרטים בעותק אחד, ועקבת המחסנית אחרי שורה ריקה', async () => {
       component['copy'](detail('a'));
       await Promise.resolve();
 
@@ -140,6 +140,7 @@ describe('AdminErrorsComponent', () => {
         'מה: NullReferenceException — Object reference not set',
         'איפה: GET /api/lessons',
         'מי: teacher@example.com',
+        '',
         'at Talmidon.Api.LessonsController.Get()'
       ].join('\n'));
       expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));

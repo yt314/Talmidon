@@ -17,7 +17,12 @@ with the version, which tags the latest commit on main.
   failed request, such as a moment without a connection, until the page was reloaded. A failed
   check is now skipped, and the next one a minute later goes ahead.
 - Admin error log: the copied details of a background job error had a double space in the
-  "where" line, and an empty "where" line when the error had no path at all.
+  "where" line, and an empty "where" line when the error had no path at all. The stack trace
+  is now set off by a blank line, as intended; it used to run straight on from the summary.
+- Students screen: a students or parents list that failed to load looked like an empty one
+  ("no students yet", "no parents yet"), so a teacher could add someone again who was already
+  there. It now says the list did not load. A failed parents list also no longer throws an
+  unhandled error.
 
 ### Quality
 

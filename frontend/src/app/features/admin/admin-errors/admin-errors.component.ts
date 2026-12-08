@@ -101,17 +101,17 @@ export class AdminErrorsComponent implements OnInit {
   protected copy(detail: AdminErrorDetail): void {
     // תקלה של משימת רקע אין לה שיטת HTTP, ולפעמים גם לא נתיב
     const where = [detail.method, detail.path].filter(Boolean).join(' ');
-    const text = [
+    const summary = [
       `קוד תקלה: ${detail.reference}`,
       `מתי: ${detail.occurredAt}`,
       `מה: ${detail.kind} — ${detail.message}`,
       where ? `איפה: ${where}` : '',
-      detail.userEmail ? `מי: ${detail.userEmail}` : '',
-      '',
-      detail.detail ?? ''
+      detail.userEmail ? `מי: ${detail.userEmail}` : ''
     ]
       .filter(line => line !== '')
       .join('\n');
+    // שורה ריקה בין הסיכום לעקבת המחסנית, כדי שיהיה ברור איפה מתחילה העקבה
+    const text = detail.detail ? `${summary}\n\n${detail.detail}` : summary;
 
     navigator.clipboard.writeText(text).then(
       () => this.messageService.add({ severity: 'success', summary: 'הועתק', detail: 'פרטי התקלה בלוח.' }),
