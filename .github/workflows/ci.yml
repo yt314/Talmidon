@@ -54,10 +54,60 @@ jobs:
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Restore
-        run: dotnet restore backend/Talmidon.Tests/Talmidon.Tests.csproj
+        run: |
+          dotnet restore backend/Talmidon.Tests/Talmidon.Tests.csproj
+          dotnet tool restore
 
+      # Coverage is collected while the tests run (settings in backend/coverage.runsettings).
       - name: Test
-        run: dotnet test backend/Talmidon.Tests --no-restore --logger "console;verbosity=normal"
+        run: >-
+          dotnet test backend/Talmidon.Tests --no-restore --logger "console;verbosity=normal"
+          --settings backend/coverage.runsettings --results-directory backend/coverage-results
+
+      - name: Coverage report
+        if: always() && hashFiles('backend/coverage-results/*/coverage.cobertura.xml') != ''
+        run: >-
+          dotnet tool run reportgenerator
+          "-reports:backend/coverage-results/*/coverage.cobertura.xml"
+          "-targetdir:backend/coverage-report" "-reporttypes:Html;JsonSummary"
+
+      # Fails below the floor, so coverage cannot drop without anyone noticing. Raise the
+      # floor when coverage goes up.
+      - name: Coverage summary and floor
+        if: always() && hashFiles('backend/coverage-report/Summary.json') != ''
+        working-directory: backend
+        env:
+          MIN_LINES: "83"
+          MIN_BRANCHES: "64"
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const { summary: total, coverage } = require("./coverage-report/Summary.json");
+          const floor = { lines: Number(process.env.MIN_LINES), branches: Number(process.env.MIN_BRANCHES) };
+          const row = (name, lines, branches) => `| ${name} | ${lines}% | ${branches}% |`;
+          const table = [
+            "### Backend test coverage", "",
+            "| | Lines | Branches |", "|---|---|---|",
+            row("**Total**", total.linecoverage, total.branchcoverage),
+            ...coverage.assemblies.map(a => row(a.name, a.coverage, a.branchcoverage)),
+            "", `Floor: ${floor.lines}% of lines, ${floor.branches}% of branches.`, ""
+          ].join("\n");
+          console.log(table);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, table);
+          const below = [["lines", total.linecoverage, floor.lines], ["branches", total.branchcoverage, floor.branches]]
+            .filter(([, value, min]) => value < min);
+          for (const [kind, value, min] of below)
+            console.log(`::error::Backend ${kind} coverage is ${value}%, under the floor of ${min}%`);
+          process.exit(below.length ? 1 : 0);
+          EOF
+
+      - name: Upload the coverage report
+        if: always() && hashFiles('backend/coverage-report/index.html') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-coverage-report
+          path: backend/coverage-report
+          retention-days: 14
 
   frontend-build:
     runs-on: ubuntu-latest
@@ -100,7 +150,7 @@ jobs:
         if: always() && hashFiles('frontend/coverage/talmidon/index.html') != ''
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-report
+          name: frontend-coverage-report
           path: frontend/coverage/talmidon
           retention-days: 14
 

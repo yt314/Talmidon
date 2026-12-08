@@ -350,6 +350,23 @@ schema are created automatically on first run. CI (`.github/workflows/ci.yml`) r
 suite against a Postgres service container, plus a production build of the frontend, its unit
 tests, and the browser tests below.
 
+To see what the suite covers:
+
+```bash
+dotnet tool restore
+dotnet test backend/Talmidon.Tests --settings backend/coverage.runsettings --results-directory backend/coverage-results
+dotnet reportgenerator -reports:"backend/coverage-results/*/coverage.cobertura.xml" -targetdir:backend/coverage-report
+```
+
+The report is in `backend/coverage-report/index.html`; EF Core migrations are left out of the
+count. CI runs the suite this way: the totals for each project appear in the job summary, the
+report is attached to the run, and the job fails below the floor set in the workflow
+(`MIN_LINES` and `MIN_BRANCHES`, about a point under today's 84% of lines and 66% of branches).
+Raise it when coverage goes up. The background jobs (lesson reminders, series generation, error
+log cleanup) have no tests of their own: they count as covered only when Hangfire happens to run
+them during the suite, so a local run against a database left over from an earlier run can
+report a few points more than CI.
+
 Coverage is aimed at the highest-blast-radius failure modes for a multi-tenant app, plus the
 core domain rules that are easy to silently break in a refactor:
 

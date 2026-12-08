@@ -11,6 +11,11 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Quality
+
+- CI measures the backend tests' coverage too: a summary per project in the job, the full report
+  attached to the run, and a floor just under today's 84% of lines and 66% of branches.
+
 ## [0.3.0] - 2026-12-08
 
 ### Changed
