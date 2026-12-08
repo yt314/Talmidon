@@ -25,6 +25,10 @@ with the version, which tags the latest commit on main.
   requests inbox, the notifications bell and the messages envelope, the monthly reports and their
   CSV export, and the admin screens for teachers, subject suggestions and the error log. Frontend
   coverage rises from 63% to 71% of lines, and the floor with it.
+- Unit tests for the rest of the students screen (giving up halfway through turning a contact
+  request into a student, resending invitations, editing a parent, failures and the CSV export),
+  the subject picker, the parent's home page and the list of learning resources. Frontend
+  coverage rises to 76% of lines, and the floor with it.
 
 ## [0.4.0] - 2026-12-08
 
