@@ -10,6 +10,7 @@ import { pollWhileVisible } from '../../../core/polling/poll-while-visible';
 import { AppNotification, NotificationType, notificationIcon } from '../notifications.models';
 import { NotificationsService } from '../notifications.service';
 import { IsraelDatePipe } from '../../../core/i18n/israel-date.pipe';
+import { ignoreError } from '../../../core/http/ignore-error';
 
 @Component({
   selector: 'app-notifications-bell',
@@ -49,20 +50,27 @@ export class NotificationsBellComponent implements OnInit {
   }
 
   open(notification: AppNotification): void {
-    this.notificationsService.markRead(notification.id).subscribe(() => {
-      this.notifications.update((list) =>
-        list.map((n) => (n.id === notification.id ? { ...n, isRead: true } : n)),
-      );
-      this.refreshCount();
+    // A failed mark-as-read leaves the item unread, which is what the server holds too
+    this.notificationsService.markRead(notification.id).subscribe({
+      next: () => {
+        this.notifications.update((list) =>
+          list.map((n) => (n.id === notification.id ? { ...n, isRead: true } : n)),
+        );
+        this.refreshCount();
+      },
+      error: ignoreError,
     });
     this.panel().hide();
     if (notification.linkPath) this.router.navigateByUrl(notification.linkPath);
   }
 
   markAllRead(): void {
-    this.notificationsService.markAllRead().subscribe(() => {
-      this.notifications.update((list) => list.map((n) => ({ ...n, isRead: true })));
-      this.unreadCount.set(0);
+    this.notificationsService.markAllRead().subscribe({
+      next: () => {
+        this.notifications.update((list) => list.map((n) => ({ ...n, isRead: true })));
+        this.unreadCount.set(0);
+      },
+      error: ignoreError,
     });
   }
 
@@ -80,6 +88,6 @@ export class NotificationsBellComponent implements OnInit {
   private refreshCount(): void {
     this.notificationsService
       .unreadCount()
-      .subscribe({ next: (res) => this.unreadCount.set(res.count), error: () => {} });
+      .subscribe({ next: (res) => this.unreadCount.set(res.count), error: ignoreError });
   }
 }

@@ -12,6 +12,7 @@ import { getAvatarColor, getInitials } from '../../../shared/avatar/avatar.util'
 import { MyChild, ParentNote } from '../parent-portal.models';
 import { ParentPortalService } from '../parent-portal.service';
 import { IsraelDatePipe } from '../../../core/i18n/israel-date.pipe';
+import { ignoreError } from '../../../core/http/ignore-error';
 
 @Component({
   selector: 'app-parent-notes',
@@ -30,7 +31,8 @@ export class ParentNotesComponent implements OnInit {
   protected readonly avatarColor = getAvatarColor;
 
   ngOnInit(): void {
-    this.portalService.myChildren().subscribe(children => this.children.set(children));
+    // Only the child picker: the notes of all children still load without it
+    this.portalService.myChildren().subscribe({ next: children => this.children.set(children), error: ignoreError });
     this.load();
   }
 

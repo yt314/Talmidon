@@ -22,6 +22,7 @@ import { OpenCharge, OpenChargeSummary, Payment } from '../payments.models';
 import { PaymentsService } from '../payments.service';
 import { IsraelDatePipe } from '../../../core/i18n/israel-date.pipe';
 import { toDateOnly } from '../../../shared/dates/date-only.util';
+import { ignoreError } from '../../../core/http/ignore-error';
 
 @Component({
   selector: 'app-payments-list',
@@ -81,7 +82,8 @@ export class PaymentsListComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.parentsService.list().subscribe(parents => this.parents.set(parents));
+    // Only the parent switcher on a parent's page: the summary lists every parent on its own
+    this.parentsService.list().subscribe({ next: parents => this.parents.set(parents), error: ignoreError });
     this.loadSummary();
     this.loadPayments();
   }

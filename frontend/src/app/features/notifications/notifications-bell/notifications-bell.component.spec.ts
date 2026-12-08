@@ -137,6 +137,28 @@ describe('NotificationsBellComponent', () => {
     expect(navigateByUrl).toHaveBeenCalledWith('/app/lessons');
   });
 
+  it('סימון כנקראה שנכשל משאיר את ההתראה לא נקראה, כמו בשרת, ועדיין מוביל לקישור', () => {
+    service.markRead.mockReturnValue(throwError(() => new Error('x')));
+    start();
+    vi.spyOn(panel(), 'toggle').mockImplementation(() => undefined);
+    vi.spyOn(panel(), 'hide').mockImplementation(() => undefined);
+    component.toggle(new MouseEvent('click'));
+
+    component.open(notification('n1'));
+
+    expect(component['notifications']()[0].isRead).toBe(false);
+    expect(navigateByUrl).toHaveBeenCalledWith('/app/lessons');
+  });
+
+  it('"סמן הכל כנקרא" שנכשל לא מאפס את המונה', () => {
+    service.markAllRead.mockReturnValue(throwError(() => new Error('x')));
+    start();
+
+    component.markAllRead();
+
+    expect(component['unreadCount']()).toBe(2);
+  });
+
   it('התראה בלי קישור רק מסומנת ונסגרת', () => {
     start();
     vi.spyOn(panel(), 'hide').mockImplementation(() => undefined);

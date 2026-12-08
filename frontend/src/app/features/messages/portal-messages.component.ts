@@ -78,10 +78,18 @@ export class PortalMessagesComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.isParent) {
-      this.parentPortal.myChildren().subscribe(list => {
-        this.children.set(list.map(c => ({ id: c.id, fullName: c.fullName })));
-        // הורה לילד יחיד לא צריך לבחור — הבחירה כבר נעשתה
-        if (list.length === 1 && this.childId() === null) this.childId.set(list[0].id);
+      this.parentPortal.myChildren().subscribe({
+        next: list => {
+          this.children.set(list.map(c => ({ id: c.id, fullName: c.fullName })));
+          // הורה לילד יחיד לא צריך לבחור — הבחירה כבר נעשתה
+          if (list.length === 1 && this.childId() === null) this.childId.set(list[0].id);
+        },
+        // בלי ההודעה, כפתור השליחה בפנייה חדשה נשאר כבוי בלי הסבר: אין ילד לבחור
+        error: err => this.toast.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'רשימת הילדים לא נטענה, ולכן אי אפשר לפתוח פנייה חדשה כרגע.')
+        })
       });
     }
 

@@ -4,6 +4,13 @@
     הגדרת שעות עבודה תדגיש אותן ביומן ותתריע בעת קביעת שיעור מחוצה להן. ניתן להוסיף כמה חלונות ליום (למשל בוקר וערב).
   </p>
 
+  @if (loadFailed()) {
+    <div class="flex align-items-center justify-content-between gap-3 mb-3" role="alert">
+      <span>שעות הזמינות השמורות לא נטענו, ולכן אי אפשר לשמור כרגע.</span>
+      <p-button label="נסה שוב" icon="pi pi-refresh" severity="secondary" [outlined]="true" size="small" (onClick)="load()" />
+    </div>
+  }
+
   <div class="flex flex-column gap-2">
     @for (day of days; track day) {
       <div class="availability-row flex align-items-start gap-3 py-2">
@@ -41,6 +48,6 @@
   </div>
 
   <div class="mt-3">
-    <p-button label="שמור זמינות" icon="pi pi-check" [loading]="saving()" (onClick)="save()" />
+    <p-button label="שמור זמינות" icon="pi pi-check" [loading]="saving()" [disabled]="loadFailed()" (onClick)="save()" />
   </div>
 </p-card>

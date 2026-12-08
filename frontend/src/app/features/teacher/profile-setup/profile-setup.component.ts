@@ -15,6 +15,7 @@ import { TeacherProfile } from '../profile/profile.models';
 import { TeacherProfileService } from '../profile/profile.service';
 import { ProfileSetupService } from './profile-setup.service';
 import { TeacherPhoto } from '../photo/teacher-photo';
+import { ignoreError } from '../../../core/http/ignore-error';
 
 /**
  * מסך ההקמה שאליו מגיעה מורה שהפרופיל הציבורי שלה עדיין ריק. מבקש רק את שלושת
@@ -71,7 +72,8 @@ export class ProfileSetupComponent implements OnInit {
   private readonly loaded = signal<TeacherProfile | null>(null);
 
   ngOnInit(): void {
-    this.profileService.subjectSuggestions().subscribe(names => this.allSuggestions.set(names));
+    // Only suggestions: any subject can still be typed in
+    this.profileService.subjectSuggestions().subscribe({ next: names => this.allSuggestions.set(names), error: ignoreError });
     this.profileService.getMyProfile().subscribe({
       next: profile => {
         this.loading.set(false);

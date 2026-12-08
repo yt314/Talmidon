@@ -18,6 +18,7 @@ import { SpotlightDirective } from '../../../shared/ui/spotlight.directive';
 import { ThemeToggleComponent } from '../../../shared/ui/theme-toggle.component';
 import { PublicTeacherSummary } from '../public.models';
 import { PublicService } from '../public.service';
+import { ignoreError } from '../../../core/http/ignore-error';
 
 @Component({
   selector: 'app-teacher-library',
@@ -142,7 +143,8 @@ export class TeacherLibraryComponent implements OnInit {
       },
       error: () => this.loading.set(false)
     });
-    this.publicService.listSubjects().subscribe(subjects => this.subjects.set(subjects));
+    // Only the subject filter: the library itself works without it
+    this.publicService.listSubjects().subscribe({ next: subjects => this.subjects.set(subjects), error: ignoreError });
   }
 
   /** "שכונה, עיר" על הכרטיס — מה שיש, בלי פסיק מיותם. */

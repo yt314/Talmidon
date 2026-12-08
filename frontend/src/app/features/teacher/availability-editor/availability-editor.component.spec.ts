@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MessageService } from 'primeng/api';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TeacherProfileService } from '../profile/profile.service';
 import { AvailabilityEditorComponent } from './availability-editor.component';
@@ -42,5 +42,42 @@ describe('AvailabilityEditorComponent', () => {
     component['save']();
 
     expect(service.updateAvailability).not.toHaveBeenCalled();
+  });
+
+  describe('כשהשעות השמורות לא נטענו', () => {
+    beforeEach(() => {
+      service.getAvailability.mockReturnValue(throwError(() => new Error('x')));
+      component.ngOnInit();
+    });
+
+    it('שמירה חסומה — אחרת שבוע ריק היה מוחק את כל השעות השמורות', () => {
+      component['addWindow'](1);
+
+      component['save']();
+
+      expect(component['loadFailed']()).toBe(true);
+      expect(service.updateAvailability).not.toHaveBeenCalled();
+    });
+
+    it('בתצוגה: הסבר, כפתור "נסה שוב", וכפתור השמירה כבוי', () => {
+      const fixture = TestBed.createComponent(AvailabilityEditorComponent);
+      fixture.detectChanges();
+      const el: HTMLElement = fixture.nativeElement;
+
+      expect(el.querySelector('[role="alert"]')!.textContent).toContain('לא נטענו');
+      const saveButton = [...el.querySelectorAll('button')].find(b => b.textContent?.includes('שמור זמינות'))!;
+      expect(saveButton.disabled).toBe(true);
+    });
+
+    it('"נסה שוב" שמצליח טוען את השעות ומשחרר את השמירה', () => {
+      service.getAvailability.mockReturnValue(of([{ dayOfWeek: 2, startTime: '10:00', endTime: '12:00' }]));
+
+      component['load']();
+
+      expect(component['loadFailed']()).toBe(false);
+      expect(component['windowsForDay'](2)).toHaveLength(1);
+      component['save']();
+      expect(service.updateAvailability).toHaveBeenCalledWith([{ dayOfWeek: 2, startTime: '10:00', endTime: '12:00' }]);
+    });
   });
 });

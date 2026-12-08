@@ -25,6 +25,7 @@ describe('PortalMessagesComponent', () => {
   let service: Record<'myThreads' | 'myThread' | 'myReply' | 'startMyThread', ReturnType<typeof vi.fn>>;
   let toast: { add: ReturnType<typeof vi.fn> };
   let children: { id: string; fullName: string }[];
+  let childrenFail: boolean;
 
   function create(role: 'Parent' | 'Student', queryParams: Record<string, string> = {}): PortalMessagesComponent {
     TestBed.configureTestingModule({
@@ -33,7 +34,7 @@ describe('PortalMessagesComponent', () => {
         { provide: MessagesService, useValue: service },
         { provide: MessageService, useValue: toast },
         { provide: AuthService, useValue: { hasRole: (r: string) => r === role } },
-        { provide: ParentPortalService, useValue: { myChildren: vi.fn(() => of(children)) } },
+        { provide: ParentPortalService, useValue: { myChildren: vi.fn(() => (childrenFail ? throwError(() => new Error('x')) : of(children))) } },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } } }
       ]
     });
@@ -44,6 +45,7 @@ describe('PortalMessagesComponent', () => {
 
   beforeEach(() => {
     children = [{ id: 's1', fullName: 'נועה' }, { id: 's2', fullName: 'איתי' }];
+    childrenFail = false;
     toast = { add: vi.fn() };
     service = {
       myThreads: vi.fn(() => of([row('a'), row('b')])),
@@ -141,6 +143,12 @@ describe('PortalMessagesComponent', () => {
       component['childId'].set('s2');
 
       expect(component['canSend']()).toBe(true);
+    });
+
+    it('רשימת ילדים שלא נטענה — הודעה, במקום כפתור שליחה כבוי בלי הסבר', () => {
+      childrenFail = true;
+      create('Parent');
+      expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: expect.stringContaining('רשימת הילדים לא נטענה') }));
     });
 
     it('הורה לילד יחיד — הילד נבחר מעצמו', () => {

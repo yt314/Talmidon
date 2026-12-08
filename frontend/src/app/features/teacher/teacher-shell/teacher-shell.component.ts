@@ -16,6 +16,7 @@ import { NotificationsBellComponent } from '../../notifications/notifications-be
 import { TeacherProfileService } from '../profile/profile.service';
 import { UserMenuComponent } from '../../../shared/ui/user-menu.component';
 import { QuickSearchComponent } from '../../../shared/ui/quick-search.component';
+import { ignoreError } from '../../../core/http/ignore-error';
 @Component({
   selector: 'app-teacher-shell',
   imports: [RouterOutlet, MenubarModule, ButtonModule, ToastModule, ConfirmDialogModule, MessagesIconComponent, NotificationsBellComponent, ThemeToggleComponent, UserMenuComponent, RouterLink, QuickSearchComponent, TooltipModule],
@@ -73,7 +74,8 @@ export class TeacherShellComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.profileService.getMyProfile().subscribe(profile => this.fullName.set(profile.fullName));
+    // Only the name in the top bar: the app works without it
+    this.profileService.getMyProfile().subscribe({ next: profile => this.fullName.set(profile.fullName), error: ignoreError });
   }
 
   protected dismissSetupBanner(): void {

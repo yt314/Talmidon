@@ -19,6 +19,7 @@ import { TeacherProfileService } from './profile.service';
 import { ProfileSetupService } from '../profile-setup/profile-setup.service';
 import { AvailabilityEditorComponent } from '../availability-editor/availability-editor.component';
 import { TeacherPhoto } from '../photo/teacher-photo';
+import { ignoreError } from '../../../core/http/ignore-error';
 
 @Component({
   selector: 'app-teacher-profile-settings',
@@ -76,7 +77,8 @@ export class TeacherProfileSettingsComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.profileService.subjectSuggestions().subscribe(names => this.allSuggestions.set(names));
+    // Only suggestions: any subject can still be typed in
+    this.profileService.subjectSuggestions().subscribe({ next: names => this.allSuggestions.set(names), error: ignoreError });
     this.load();
   }
 

@@ -2,7 +2,7 @@ import { Component, input, output } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LessonCalendarComponent } from '../../../shared/calendar/lesson-calendar.component';
 import { ChangeRequest, ChangeRequestStatus, ChangeRequestType, Lesson } from '../../lessons/lessons.models';
@@ -50,6 +50,18 @@ describe('ParentLessonsComponent', () => {
       requestChange: vi.fn(() => of({})),
       myChangeRequests: vi.fn(() => of([]))
     };
+  });
+
+  it('רשימת ילדים שלא נטענה — הודעה, ו?request=1 לא פותח טופס בלי ילד לבחור', () => {
+    portal.myChildren.mockReturnValue(throwError(() => new Error('x')));
+    const component = create({ request: '1' });
+    const add = vi.spyOn(TestBed.inject(MessageService), 'add');
+
+    // ההודעה נשלחת בזמן ngOnInit, לפני שאפשר לרגל אחרי השירות — לכן בודקים שוב בטעינה חוזרת
+    component.ngOnInit();
+
+    expect(component['showRequestDialog']()).toBe(false);
+    expect(add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: expect.stringContaining('רשימת הילדים לא נטענה') }));
   });
 
   it('הגעה עם ?request=1 פותחת את טופס הבקשה, אחרי שהילדים נטענו', () => {
