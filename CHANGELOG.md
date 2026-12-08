@@ -11,6 +11,8 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
 ### Fixed
 
 - A lesson reminder that failed to send is tried again on the next hourly run, until the lesson
@@ -111,7 +113,8 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/yt314/Talmidon/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/yt314/Talmidon/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/yt314/Talmidon/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/yt314/Talmidon/releases/tag/v0.1.0
