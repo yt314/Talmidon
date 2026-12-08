@@ -17,6 +17,9 @@ with the version, which tags the latest commit on main.
   starts. Until now the lesson was marked as reminded anyway, so an hour of mail server trouble
   meant those parents never got their reminder. A lesson still counts as reminded once any of its
   parents got the email, so one parent's bad address does not resend it to the others every hour.
+- A reply from a parent or a student moves the conversation to the top of their inbox, as a
+  teacher's reply already did in hers. It used to stay in place until the page was reloaded,
+  although the inbox is ordered by the latest message.
 
 ### Quality
 
@@ -28,6 +31,10 @@ with the version, which tags the latest commit on main.
 - Tests for the code that talks to outside services: the Gemini lesson planner against a fake
   server (missing models, busy retries, quota, blocked or cut-off answers, dropped connections),
   the Brevo and SMTP email senders, and the Hebrew versions of every Identity error message.
+- Unit tests for the student portal games (the question engine over hundreds of random questions,
+  scoring, streaks and personal bests), the student detail page, the parent and student inbox,
+  the lesson plan screen, quick search and profile sharing. Frontend coverage rises from 48% to
+  63% of lines, and the floor with it.
 
 ## [0.3.0] - 2026-12-08
 

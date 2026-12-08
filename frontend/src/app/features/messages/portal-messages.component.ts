@@ -17,7 +17,7 @@ import { MessageAuthor, ThreadDetail, ThreadSummary } from './messages.models';
 import { MessagesService } from './messages.service';
 import { ThreadListComponent } from './thread-list.component';
 import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.directive';
-import { markRead, withSentMessage } from './thread-list.util';
+import { markRead, moveToTop, withSentMessage } from './thread-list.util';
 
 /**
  * תיבת ההודעות של התלמידה ושל ההורה — אותו מסך לשניהם.
@@ -123,7 +123,7 @@ export class PortalMessagesComponent implements OnInit {
         this.sending.set(false);
         this.conversation()?.clearDraft();
         this.selected.set({ ...thread, isClosed: false, messages: [...thread.messages, message] });
-        this.threads.update(list => withSentMessage(list, thread.id, message, this.me));
+        this.threads.update(list => moveToTop(withSentMessage(list, thread.id, message, this.me), thread.id));
       },
       error: err => {
         this.sending.set(false);
