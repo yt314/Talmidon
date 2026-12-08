@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 
 namespace Talmidon.Tests;
 
@@ -32,20 +33,23 @@ public class RateLimitingTests
 
     /// <summary>
     /// אותה תשתית כמו TalmidonWebApplicationFactory, רק עם מכסת קצב אמיתית (קטנה) במקום המנופחת.
-    /// לא יורשת ממנה ולא נוגעת ב-fixture המשותף — אחרת ה-Environment.SetEnvironmentVariable
-    /// הגלובלי של הבנאי שם היה דורס בחזרה את המכסה הקטנה שכאן.
+    /// לא יורשת ממנה ולא נוגעת ב-fixture המשותף.
+    ///
+    /// המכסה הקטנה נקבעת ב-UseSetting, שחל על המארח הזה בלבד — לא במשתנה סביבה. משתנה סביבה
+    /// שייך לכל התהליך: כשהבדיקה הזו רצה לפני שהמארח המשותף נבנה, הוא נבנה עם מכסה של 3, וכל
+    /// בדיקה אחריו קיבלה 429 כבר בהרשמה.
     /// </summary>
-    private sealed class RateLimitedFactory : WebApplicationFactory<Program>
+    private sealed class RateLimitedFactory(int permitLimit) : WebApplicationFactory<Program>
     {
-        public RateLimitedFactory(int permitLimit)
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            Environment.SetEnvironmentVariable("ConnectionStrings__Default", TalmidonWebApplicationFactory.TestConnectionString);
-            Environment.SetEnvironmentVariable("Jwt__SecretKey", "test-only-signing-key-not-for-production-0123456789ABCDEF");
-            Environment.SetEnvironmentVariable("App__ClientUrl", "http://localhost:4200");
-            Environment.SetEnvironmentVariable("RateLimiting__Auth__PermitLimit", permitLimit.ToString());
-            Environment.SetEnvironmentVariable("RateLimiting__Auth__WindowMinutes", "1");
+            builder.UseSetting("ConnectionStrings:Default", TalmidonWebApplicationFactory.TestConnectionString);
+            builder.UseSetting("Jwt:SecretKey", "test-only-signing-key-not-for-production-0123456789ABCDEF");
+            builder.UseSetting("App:ClientUrl", "http://localhost:4200");
+            builder.UseSetting("RateLimiting:Auth:PermitLimit", permitLimit.ToString());
+            builder.UseSetting("RateLimiting:Auth:WindowMinutes", "1");
+            builder.UseEnvironment("Development");
+            builder.ConfigureTestServices(TalmidonWebApplicationFactory.RemoveJobServer);
         }
-
-        protected override void ConfigureWebHost(IWebHostBuilder builder) => builder.UseEnvironment("Development");
     }
 }
