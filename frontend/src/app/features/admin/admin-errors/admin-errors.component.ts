@@ -99,11 +99,13 @@ export class AdminErrorsComponent implements OnInit {
 
   /** עותק אחד לקובץ שגיאות: את עקבת המחסנית מעבירים הלאה, לא מקלידים מחדש. */
   protected copy(detail: AdminErrorDetail): void {
+    // תקלה של משימת רקע אין לה שיטת HTTP, ולפעמים גם לא נתיב
+    const where = [detail.method, detail.path].filter(Boolean).join(' ');
     const text = [
       `קוד תקלה: ${detail.reference}`,
       `מתי: ${detail.occurredAt}`,
       `מה: ${detail.kind} — ${detail.message}`,
-      `איפה: ${detail.method ?? ''} ${detail.path ?? ''}`.trim(),
+      where ? `איפה: ${where}` : '',
       detail.userEmail ? `מי: ${detail.userEmail}` : '',
       '',
       detail.detail ?? ''

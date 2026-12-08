@@ -12,7 +12,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { switchMap } from 'rxjs/operators';
+import { EMPTY } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { pollWhileVisible } from '../../core/polling/poll-while-visible';
 import { MessagesService } from './messages.service';
 
@@ -55,14 +56,17 @@ export class MessagesIconComponent implements OnInit {
   ngOnInit(): void {
     // Same cadence as the bell: often enough to notice, rare enough not to
     // weigh on the server — and only while the tab is actually being watched.
+    // A failed request is skipped rather than ending the polling, as in the bell.
     pollWhileVisible(this.doc, 60_000)
       .pipe(
         switchMap(() =>
-          this.isTeacher() ? this.service.teacherUnreadCount() : this.service.myUnreadCount(),
+          (this.isTeacher() ? this.service.teacherUnreadCount() : this.service.myUnreadCount()).pipe(
+            catchError(() => EMPTY),
+          ),
         ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe({ next: (res) => this.unread.set(res.count), error: () => {} });
+      .subscribe((res) => this.unread.set(res.count));
   }
 
   protected go(): void {
