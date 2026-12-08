@@ -51,6 +51,7 @@ import {
 import { AddLessonDialogComponent } from '../add-lesson-dialog/add-lesson-dialog.component';
 import { CompleteLessonDialogComponent } from '../complete-lesson-dialog/complete-lesson-dialog.component';
 import { CalendarEventDialogComponent } from '../calendar-event-dialog/calendar-event-dialog.component';
+import { ignoreError } from '../../../core/http/ignore-error';
 
 /**
  * יומן השיעורים של המורה: היומן עצמו, הבאנרים של מה שממתין לה, ופרטי שיעור/בקשה.
@@ -230,18 +231,31 @@ export class LessonsListComponent implements OnInit {
     this.loadLessons();
     this.loadChangeRequests();
     this.loadPersonalEvents();
-    this.studentsService.list().subscribe(students => {
-      this.students.set(students);
-      this.openFromQueryParam();
+    this.studentsService.list().subscribe({
+      next: students => {
+        this.students.set(students);
+        this.openFromQueryParam();
+      },
+      // Without it the add-lesson form opens with nobody to pick, and no word why
+      error: err => this.messageService.add({
+        severity: 'error',
+        summary: 'שגיאה',
+        detail: extractErrorMessage(err, 'רשימת התלמידים לא נטענה, ולכן אי אפשר לקבוע שיעור כרגע.')
+      })
     });
-    this.profileService.getMyProfile().subscribe(profile =>
-      this.teacherDefaults.set({
-        price: profile.defaultPricePerLesson,
-        pricePer45: profile.pricePer45Minutes,
-        pricePer30: profile.pricePer30Minutes,
-        durationMinutes: profile.defaultDurationMinutes
-      }));
-    this.profileService.getAvailability().subscribe(windows => this.availability.set(windows));
+    // Only the default price and length of a new lesson: the form can be filled in without them
+    this.profileService.getMyProfile().subscribe({
+      next: profile =>
+        this.teacherDefaults.set({
+          price: profile.defaultPricePerLesson,
+          pricePer45: profile.pricePer45Minutes,
+          pricePer30: profile.pricePer30Minutes,
+          durationMinutes: profile.defaultDurationMinutes
+        }),
+      error: ignoreError
+    });
+    // Only for shading the calendar and the out-of-hours warning: the calendar works without it
+    this.profileService.getAvailability().subscribe({ next: windows => this.availability.set(windows), error: ignoreError });
   }
 
   /** אם הגענו מכרטיס תלמיד (?studentId=...) — פתח ישר את דיאלוג ההוספה עם התלמיד נבחר. */

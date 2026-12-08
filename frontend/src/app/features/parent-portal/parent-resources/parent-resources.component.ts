@@ -9,6 +9,7 @@ import { PortalResource } from '../../resources/resources.models';
 import { ResourcesService } from '../../resources/resources.service';
 import { MyChild } from '../parent-portal.models';
 import { ParentPortalService } from '../parent-portal.service';
+import { ignoreError } from '../../../core/http/ignore-error';
 
 /**
  * חומרי הלימוד של ילדי ההורה — צפייה בלבד. כשיש יותר מילד אחד מוצג סינון,
@@ -41,6 +42,7 @@ export class ParentResourcesComponent implements OnInit {
       },
       error: () => this.loading.set(false)
     });
-    this.parentService.myChildren().subscribe(children => this.children.set(children));
+    // Only the child filter: the resources of all children still load without it
+    this.parentService.myChildren().subscribe({ next: children => this.children.set(children), error: ignoreError });
   }
 }

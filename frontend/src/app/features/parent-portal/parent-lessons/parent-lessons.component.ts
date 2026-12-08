@@ -124,11 +124,19 @@ export class ParentLessonsComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    this.portalService.myChildren().subscribe(children => {
-      this.children.set(children);
-      // הגעה מ"בקש שיעור" שבמסך הבית. נפתח רק אחרי שהילדים נטענו, כי הטופס
-      // נפתח על הילד/ה שנבחר/ה — לפני כן הוא היה נפתח ריק.
-      if (this.route.snapshot.queryParamMap.get('request') === '1') this.openRequestDialog();
+    this.portalService.myChildren().subscribe({
+      next: children => {
+        this.children.set(children);
+        // הגעה מ"בקש שיעור" שבמסך הבית. נפתח רק אחרי שהילדים נטענו, כי הטופס
+        // נפתח על הילד/ה שנבחר/ה — לפני כן הוא היה נפתח ריק.
+        if (this.route.snapshot.queryParamMap.get('request') === '1') this.openRequestDialog();
+      },
+      // בלי ההודעה, "בקש שיעור" היה נפתח בלי ילד לבחור, ובלי הסבר
+      error: err => this.messageService.add({
+        severity: 'error',
+        summary: 'שגיאה',
+        detail: extractErrorMessage(err, 'רשימת הילדים לא נטענה, ולכן אי אפשר לבקש שיעור כרגע.')
+      })
     });
     this.load();
   }

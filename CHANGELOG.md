@@ -23,6 +23,15 @@ with the version, which tags the latest commit on main.
   ("no students yet", "no parents yet"), so a teacher could add someone again who was already
   there. It now says the list did not load. A failed parents list also no longer throws an
   unhandled error.
+- Availability hours: when the saved hours failed to load, the editor showed an empty week, and
+  saving replaces the whole schedule, so adding one window and saving would have wiped out all
+  the others. Saving now waits until the hours have loaded, with a note and a "try again"
+  button.
+- Lists that failed to load no longer leave a form with nothing to choose and no word why: the
+  students when scheduling a lesson, a parent's children when requesting a lesson or opening a
+  new conversation, and the parents to link on a student's page now say they did not load.
+  Requests the screen can do without (names in the top bar, filters, suggestions, the default
+  lesson price) now fail quietly instead of as unhandled errors.
 
 ### Quality
 

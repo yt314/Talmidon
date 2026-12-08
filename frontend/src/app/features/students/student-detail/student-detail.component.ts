@@ -95,7 +95,15 @@ export class StudentDetailComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
-    this.parentsService.list().subscribe(parents => this.allParents.set(parents));
+    this.parentsService.list().subscribe({
+      next: parents => this.allParents.set(parents),
+      // בלי ההודעה, קישור הורה פשוט נעלם מהכרטיס, כאילו אין הורה שאפשר לקשר
+      error: err => this.messageService.add({
+        severity: 'error',
+        summary: 'שגיאה',
+        detail: extractErrorMessage(err, 'רשימת ההורים לקישור לא נטענה.')
+      })
+    });
   }
 
   openEditDialog(): void {

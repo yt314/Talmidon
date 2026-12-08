@@ -78,6 +78,24 @@ describe('StudentDetailComponent', () => {
     expect(component['loading']()).toBe(false);
   });
 
+  it('רשימת הורים שלא נטענה — הודעה, במקום שקישור הורה ייעלם בשקט', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [StudentDetailComponent],
+      providers: [
+        { provide: StudentsService, useValue: students },
+        { provide: ParentsService, useValue: { list: () => throwError(() => new Error('x')) } },
+        { provide: MessageService, useValue: messages },
+        { provide: ConfirmationService, useValue: { confirm: (c: Confirmation) => (confirmed = c) } },
+        { provide: Router, useValue: { navigate } },
+        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: 's1' }) } } }
+      ]
+    });
+    TestBed.createComponent(StudentDetailComponent).componentInstance.ngOnInit();
+
+    expect(messages.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'רשימת ההורים לקישור לא נטענה.' }));
+  });
+
   it('לקישור מוצעים רק הורים שעוד לא קשורים אליה', () => {
     expect(component['availableParents']().map(p => p.id)).toEqual(['p2']);
   });

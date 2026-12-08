@@ -123,6 +123,7 @@ describe('LessonsListComponent', () => {
   let component: LessonsListComponent;
   let messages: MessageService;
   let confirmations: Confirmation[];
+  let studentsFail: boolean;
 
   // הרכיב חושף את המצב שלו לתבנית בלבד; הבדיקות קוראות אותו דרך שמות השדות
   const state = () => component as unknown as Record<string, () => unknown>;
@@ -170,6 +171,10 @@ describe('LessonsListComponent', () => {
     fixture = TestBed.createComponent(LessonsListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    if (studentsFail) {
+      students$.error(new Error('x'));
+      return;
+    }
     students$.next([student('kid1', 'נועה', { defaultPricePerLesson: 150 }), student('kid2', 'איתי')]);
     students$.complete();
   }
@@ -179,6 +184,7 @@ describe('LessonsListComponent', () => {
     vi.setSystemTime(NOW);
     availability = [];
     queryParams = {};
+    studentsFail = false;
     lessonsApi = {
       list: vi.fn(() => of([past, thursday, requested, nextWeek, other])),
       listChangeRequests: vi.fn(() => of([reschedule, cancelNextWeek])),
@@ -198,6 +204,13 @@ describe('LessonsListComponent', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.useRealTimers();
+  });
+
+  it('רשימת תלמידים שלא נטענה — הודעה, כי בלעדיה טופס השיעור נפתח בלי אף אחד לבחור', () => {
+    studentsFail = true;
+    create();
+
+    expect(toasts()).toContainEqual(expect.objectContaining({ severity: 'error', detail: expect.stringContaining('רשימת התלמידים לא נטענה') }));
   });
 
   const drop = (refId: string, start: Date, end: Date) => ({ refId, start, end, revert: vi.fn<() => void>() }) satisfies CalendarEventDrop;

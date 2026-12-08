@@ -11,6 +11,7 @@ import { MessagesIconComponent } from '../../messages/messages-icon.component';
 import { ParentsService } from '../../parents/parents.service';
 import { ParentPortalService } from '../parent-portal.service';
 import { UserMenuComponent } from '../../../shared/ui/user-menu.component';
+import { ignoreError } from '../../../core/http/ignore-error';
 
 @Component({
   selector: 'app-parent-shell',
@@ -44,11 +45,18 @@ export class ParentShellComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.parentsService.myProfile().subscribe(profile => {
-      this.fullName.set(profile.fullName);
-      this.gender.set(profile.gender);
+    // Only the name, greeting and children's names in the top bar: the portal works without them
+    this.parentsService.myProfile().subscribe({
+      next: profile => {
+        this.fullName.set(profile.fullName);
+        this.gender.set(profile.gender);
+      },
+      error: ignoreError
     });
-    this.portalService.myChildren().subscribe(children => this.childrenNames.set(children.map(c => c.fullName)));
+    this.portalService.myChildren().subscribe({
+      next: children => this.childrenNames.set(children.map(c => c.fullName)),
+      error: ignoreError
+    });
   }
 
   logout(): void {

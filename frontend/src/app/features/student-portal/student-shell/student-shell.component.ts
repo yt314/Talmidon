@@ -10,6 +10,7 @@ import { Gender } from '../../../core/models/gender';
 import { MessagesIconComponent } from '../../messages/messages-icon.component';
 import { StudentPortalService } from '../student-portal.service';
 import { UserMenuComponent } from '../../../shared/ui/user-menu.component';
+import { ignoreError } from '../../../core/http/ignore-error';
 
 @Component({
   selector: 'app-student-shell',
@@ -38,9 +39,13 @@ export class StudentShellComponent implements OnInit {
   ];
 
   ngOnInit(): void {
-    this.portalService.myProfile().subscribe(profile => {
-      this.fullName.set(profile.fullName);
-      this.gender.set(profile.gender);
+    // Only the name and greeting in the top bar: the portal works without them
+    this.portalService.myProfile().subscribe({
+      next: profile => {
+        this.fullName.set(profile.fullName);
+        this.gender.set(profile.gender);
+      },
+      error: ignoreError
     });
   }
 

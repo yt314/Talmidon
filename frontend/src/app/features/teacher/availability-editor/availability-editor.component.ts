@@ -27,9 +27,23 @@ export class AvailabilityEditorComponent implements OnInit {
   protected readonly days = [0, 1, 2, 3, 4, 5, 6];
   protected readonly windows = signal<AvailabilityWindow[]>([]);
   protected readonly saving = signal(false);
+  /**
+   * The saved hours did not load. The screen would otherwise show an empty week, and saving
+   * replaces the whole schedule: one window added and saved would wipe out every other one.
+   * So saving waits until the hours have loaded.
+   */
+  protected readonly loadFailed = signal(false);
 
   ngOnInit(): void {
-    this.profileService.getAvailability().subscribe(windows => this.windows.set(windows));
+    this.load();
+  }
+
+  protected load(): void {
+    this.loadFailed.set(false);
+    this.profileService.getAvailability().subscribe({
+      next: windows => this.windows.set(windows),
+      error: () => this.loadFailed.set(true)
+    });
   }
 
   protected windowsForDay(day: number): AvailabilityWindow[] {
@@ -45,6 +59,7 @@ export class AvailabilityEditorComponent implements OnInit {
   }
 
   protected save(): void {
+    if (this.loadFailed()) return;
     if (this.windows().some(w => w.endTime <= w.startTime)) {
       this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: 'בכל חלון, שעת הסיום חייבת להיות אחרי שעת ההתחלה.' });
       return;
