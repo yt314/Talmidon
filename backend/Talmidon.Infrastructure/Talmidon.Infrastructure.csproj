@@ -30,4 +30,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- הבדיקות מקצרות את ההמתנות בין ניסיונות חוזרים (GeminiLessonPlanner.RetryDelays) -->
+    <InternalsVisibleTo Include="Talmidon.Tests" />
+  </ItemGroup>
+
 </Project>
