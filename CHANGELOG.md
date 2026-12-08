@@ -21,10 +21,13 @@ with the version, which tags the latest commit on main.
 ### Quality
 
 - CI measures the backend tests' coverage too: a summary per project in the job, the full report
-  attached to the run, and a floor just under today's 87% of lines and 67% of branches.
+  attached to the run, and a floor just under today's 92% of lines and 74% of branches.
 - Tests for the background jobs: lesson reminders, series generation, payment reminders and error
   log cleanup, each called directly. The test host no longer starts the Hangfire server, so a
   scheduled job can no longer run in the middle of the suite and change its results.
+- Tests for the code that talks to outside services: the Gemini lesson planner against a fake
+  server (missing models, busy retries, quota, blocked or cut-off answers, dropped connections),
+  the Brevo and SMTP email senders, and the Hebrew versions of every Identity error message.
 
 ## [0.3.0] - 2026-12-08
 
