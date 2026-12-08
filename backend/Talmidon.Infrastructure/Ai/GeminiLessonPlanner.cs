@@ -31,7 +31,8 @@ public class GeminiLessonPlanner : ILessonPlanner
     /// המתנות בין ניסיונות חוזרים. השכבה החינמית מחזירה "עמוס" לעיתים קרובות, ושתי
     /// המתנות קצרות פותרות את רוב המקרים — בלי להאריך את ההמתנה של המורה מעבר לסביר.
     /// </summary>
-    private static readonly int[] RetryDelaysMs = [800, 2500];
+    internal IReadOnlyList<TimeSpan> RetryDelays { get; init; } =
+        [TimeSpan.FromMilliseconds(800), TimeSpan.FromMilliseconds(2500)];
 
     private readonly HttpClient _http;
     private readonly GeminiModelResolver _resolver;
@@ -163,7 +164,7 @@ public class GeminiLessonPlanner : ILessonPlanner
     {
         var attempt = await TryAsync(model, body);
 
-        foreach (var delay in RetryDelaysMs)
+        foreach (var delay in RetryDelays)
         {
             if (!attempt.ProviderBusy) return attempt;
 

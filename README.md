@@ -362,7 +362,7 @@ dotnet reportgenerator -reports:"backend/coverage-results/*/coverage.cobertura.x
 The report is in `backend/coverage-report/index.html`; EF Core migrations are left out of the
 count. CI runs the suite this way: the totals for each project appear in the job summary, the
 report is attached to the run, and the job fails below the floor set in the workflow
-(`MIN_LINES` and `MIN_BRANCHES`, about a point under today's 87% of lines and 67% of branches).
+(`MIN_LINES` and `MIN_BRANCHES`, about a point under today's 92% of lines and 74% of branches).
 Raise it when coverage goes up. The test host does not start the Hangfire server, so no
 scheduled job runs in the middle of the suite and the same code gives the same numbers on every
 run; the jobs are tested by calling them directly.
@@ -417,8 +417,17 @@ core domain rules that are easy to silently break in a refactor:
 - **AI provider selection:** which planner gets registered for a given combination of keys and
   explicit configuration — free tier before paid, so a paid key left configured "to try it"
   can't start billing quietly (`LessonPlannerSelectionTests`); Gemini model picking and request
-  shaping (`GeminiModelChoiceTests`, `GeminiRequestTests`). These are pure unit tests — no
-  network, no key needed.
+  shaping (`GeminiModelChoiceTests`, `GeminiRequestTests`); and the Gemini planner against a fake
+  server for everything the provider can answer — a model that no longer exists replaced by the
+  best one the key can use, busy retries and a switch to another model, an exhausted quota not
+  retried, a blocked or cut-off answer, a dropped connection, and the key never passed on in the
+  error details (`GeminiLessonPlannerTests`). These are pure unit tests — no network, no key
+  needed.
+- **Email delivery:** what actually goes over the wire — the Brevo request with its key header,
+  and an SMTP session against a small in-process server, signing in only when a user is set; a
+  refused or unreachable send throws, so the caller logs it (`EmailSenderTests`). Every ASP.NET
+  Identity error has a Hebrew version, so a new Identity release cannot leak an English message
+  into the sign-up forms (`HebrewIdentityErrorDescriberTests`).
 - **Background jobs:** lesson reminders go out once, as one email per parent, for scheduled
   lessons in the next 24 hours only; a failed send is logged without stopping the others, and
   tried again on the next hourly run; series
