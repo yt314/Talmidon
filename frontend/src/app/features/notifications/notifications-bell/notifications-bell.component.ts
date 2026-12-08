@@ -4,7 +4,8 @@ import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { EmptyStateComponent } from '../../../shared/ui/empty-state.component';
-import { switchMap } from 'rxjs/operators';
+import { EMPTY } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 import { pollWhileVisible } from '../../../core/polling/poll-while-visible';
 import { AppNotification, NotificationType, notificationIcon } from '../notifications.models';
 import { NotificationsService } from '../notifications.service';
@@ -31,13 +32,15 @@ export class NotificationsBellComponent implements OnInit {
 
   ngOnInit(): void {
     // Refresh the unread counter once a minute, but only while the tab is
-    // actually being looked at.
+    // actually being looked at. A failed request is skipped inside the
+    // switchMap: an error reaching the outer stream would end the polling, and
+    // one network blip would freeze the counter until the page is reloaded.
     pollWhileVisible(this.doc, 60_000)
       .pipe(
-        switchMap(() => this.notificationsService.unreadCount()),
+        switchMap(() => this.notificationsService.unreadCount().pipe(catchError(() => EMPTY))),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe({ next: (res) => this.unreadCount.set(res.count), error: () => {} });
+      .subscribe((res) => this.unreadCount.set(res.count));
   }
 
   toggle(event: Event): void {

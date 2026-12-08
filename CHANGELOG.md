@@ -11,6 +11,21 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Fixed
+
+- The unread counters on the bell and the envelope in the top bar stopped refreshing after one
+  failed request, such as a moment without a connection, until the page was reloaded. A failed
+  check is now skipped, and the next one a minute later goes ahead.
+- Admin error log: the copied details of a background job error had a double space in the
+  "where" line, and an empty "where" line when the error had no path at all.
+
+### Quality
+
+- Unit tests for the student's lesson calendar and lesson requests, the teacher's contact
+  requests inbox, the notifications bell and the messages envelope, the monthly reports and their
+  CSV export, and the admin screens for teachers, subject suggestions and the error log. Frontend
+  coverage rises from 63% to 71% of lines, and the floor with it.
+
 ## [0.4.0] - 2026-12-08
 
 ### Fixed
