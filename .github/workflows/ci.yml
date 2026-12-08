@@ -85,13 +85,15 @@ jobs:
           const { summary: total, coverage } = require("./coverage-report/Summary.json");
           const floor = { lines: Number(process.env.MIN_LINES), branches: Number(process.env.MIN_BRANCHES) };
           const row = (name, lines, branches) => `| ${name} | ${lines}% | ${branches}% |`;
-          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+          const table = [
             "### Backend test coverage", "",
             "| | Lines | Branches |", "|---|---|---|",
             row("**Total**", total.linecoverage, total.branchcoverage),
             ...coverage.assemblies.map(a => row(a.name, a.coverage, a.branchcoverage)),
             "", `Floor: ${floor.lines}% of lines, ${floor.branches}% of branches.`, ""
-          ].join("\n"));
+          ].join("\n");
+          console.log(table);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, table);
           const below = [["lines", total.linecoverage, floor.lines], ["branches", total.branchcoverage, floor.branches]]
             .filter(([, value, min]) => value < min);
           for (const [kind, value, min] of below)
