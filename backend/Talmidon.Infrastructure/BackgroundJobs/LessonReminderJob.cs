@@ -10,7 +10,8 @@ namespace Talmidon.Infrastructure.BackgroundJobs;
 
 /// <summary>
 /// שולח להורים תזכורת על שיעורים מתוזמנים ב-24 השעות הקרובות. רץ בתדירות שעתית (Hangfire),
-/// ומסמן כל שיעור כ"נשלחה תזכורת" כדי למנוע כפילות. סורק את כל הדיירים (אין הקשר דייר בעבודת רקע).
+/// ומסמן כל שיעור שהתזכורת עליו יצאה כ"נשלחה תזכורת" כדי למנוע כפילות. סורק את כל הדיירים
+/// (אין הקשר דייר בעבודת רקע).
 /// </summary>
 public class LessonReminderJob(
     TalmidonDbContext db, IEmailSender emailSender, AppLinks links, IErrorLog errorLog, ILogger<LessonReminderJob> logger)
@@ -66,6 +67,7 @@ public class LessonReminderJob(
         }
 
         var sent = 0;
+        var failedParents = new HashSet<Guid>();
         foreach (var (parent, items) in byParent.Values)
         {
             var ordered = items.OrderBy(i => i.StartTime).ToList();
@@ -90,16 +92,27 @@ public class LessonReminderJob(
             {
                 // תזכורת שלא יצאה היא תקלה שקטה לגמרי: אין מי שרואה אותה חוץ מהיומן.
                 await errorLog.RecordAsync(ex, new ErrorOrigin { Source = "job", Path = "lesson-reminders/send" });
+                failedParents.Add(parent.Id);
             }
         }
 
-        // מסמנים את כל השיעורים שבחלון כ"נשלחה תזכורת" — כדי למנוע שליחה חוזרת בריצה הבאה
-        var dueIds = due.Select(d => d.Id).ToList();
+        // מסמנים כ"נשלחה תזכורת" כל שיעור שלפחות הורה אחד שלו קיבל עליו מייל (או שאין לו
+        // הורים, ואין למי לשלוח). שיעור שכל השליחות עליו נכשלו נשאר בלי סימון, והריצה של השעה
+        // הבאה תנסה שוב — אחרת תקלה של שעה בשרת הדואר הייתה מוחקת את התזכורות של אותה שעה
+        // לתמיד. הניסיונות נגמרים לבד כשהשיעור מתחיל ויוצא מהחלון. הורה אחד שכתובתו נכשלה
+        // לא מעכב את הסימון, כדי שההורה השני לא יקבל את אותה תזכורת בכל שעה.
+        var dueIds = due
+            .Where(d => !parentsByStudent.TryGetValue(d.StudentId, out var parents)
+                || parents.Any(p => !failedParents.Contains(p.Id)))
+            .Select(d => d.Id)
+            .ToList();
         await lessons
             .Where(l => dueIds.Contains(l.Id))
             .ExecuteUpdateAsync(s => s.SetProperty(l => l.ReminderSentAt, now));
 
-        logger.LogInformation("Lesson reminders: sent {Sent} emails for {Count} lessons.", sent, due.Count);
+        logger.LogInformation(
+            "Lesson reminders: sent {Sent} emails for {Count} lessons; {Retry} lessons left for the next run.",
+            sent, due.Count, due.Count - dueIds.Count);
         return sent;
     }
 }

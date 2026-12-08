@@ -11,6 +11,13 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Fixed
+
+- A lesson reminder that failed to send is tried again on the next hourly run, until the lesson
+  starts. Until now the lesson was marked as reminded anyway, so an hour of mail server trouble
+  meant those parents never got their reminder. A lesson still counts as reminded once any of its
+  parents got the email, so one parent's bad address does not resend it to the others every hour.
+
 ### Quality
 
 - CI measures the backend tests' coverage too: a summary per project in the job, the full report
