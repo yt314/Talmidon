@@ -11,6 +11,8 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-08
+
 ### Fixed
 
 - The unread counters on the bell and the envelope in the top bar stopped refreshing after one
@@ -146,7 +148,8 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/yt314/Talmidon/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/yt314/Talmidon/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/yt314/Talmidon/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/yt314/Talmidon/compare/v0.1.0...v0.2.0
