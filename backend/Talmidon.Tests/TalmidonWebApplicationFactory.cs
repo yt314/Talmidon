@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Hosting;
+﻿using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
@@ -114,9 +114,9 @@ public class TalmidonWebApplicationFactory : WebApplicationFactory<Program>, IAs
     /// גישה ל-Services — גישה ל-Services מפעילה את המארח (כולל SeedRolesAsync ב-Program.cs),
     /// וזה נכשל אם הטבלאות עוד לא קיימות. לכן מריצים מיגרציות ראשונות, ורק אז נוגעים במארח.
     /// </summary>
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
-        await EnsureDatabaseExistsAsync();
+        await RecreateDatabaseAsync();
 
         var options = new DbContextOptionsBuilder<TalmidonDbContext>()
             .UseNpgsql(TestConnectionString)
@@ -125,23 +125,34 @@ public class TalmidonWebApplicationFactory : WebApplicationFactory<Program>, IAs
         await db.Database.MigrateAsync();
     }
 
-    /// <summary>Migrate() לא יוצר את בסיס הנתונים בפועל אם הוא חסר — יוצרים אותו ידנית דרך בסיס התחזוקה "postgres" אם צריך.</summary>
-    private static async Task EnsureDatabaseExistsAsync()
+    /// <summary>
+    /// כל ריצה מתחילה מבסיס נתונים ריק: מוחקים אותו (אם קיים) ויוצרים מחדש דרך בסיס התחזוקה
+    /// "postgres", ואז המיגרציות בונות אותו מאפס.
+    ///
+    /// קודם הוא נוצר רק אם היה חסר, ונשאר מריצה לריצה. ב-CI זה לא משנה (כל ריצה מקבלת שרת
+    /// חדש), אבל במחשב של המפתחת הנתונים הצטברו — אלפי משתמשים מכל הריצות הקודמות — וגרוע
+    /// מזה, מעבר בין ענפים השאיר בו מיגרציות שהקוד הנוכחי לא מכיר, כך שהבדיקות רצו מול סכמה
+    /// שונה מזו שב-CI. עכשיו ריצה מקומית רואה בדיוק מה ש-CI רואה.
+    /// </summary>
+    private static async Task RecreateDatabaseAsync()
     {
         var builder = new NpgsqlConnectionStringBuilder(TestConnectionString);
         var databaseName = builder.Database!;
+        // מחיקה של בסיס נתונים שלם: רק כזה שנועד לבדיקות, גם אם מישהו ישנה את המחרוזת למעלה
+        if (!databaseName.EndsWith("_test", StringComparison.Ordinal))
+            throw new InvalidOperationException(
+                $"The test database is dropped at the start of every run, so its name must end in _test (got '{databaseName}').");
         builder.Database = "postgres";
 
         await using var maintenanceConnection = new NpgsqlConnection(builder.ConnectionString);
         await maintenanceConnection.OpenAsync();
 
-        await using var checkCommand = new NpgsqlCommand("SELECT 1 FROM pg_database WHERE datname = @name", maintenanceConnection);
-        checkCommand.Parameters.AddWithValue("name", databaseName);
-        if (await checkCommand.ExecuteScalarAsync() is not null) return;
+        // FORCE מנתק חיבורים שנשארו פתוחים, למשל מריצה קודמת שנעצרה באמצע
+        await using var dropCommand = new NpgsqlCommand(
+            $"DROP DATABASE IF EXISTS \"{databaseName}\" WITH (FORCE)", maintenanceConnection);
+        await dropCommand.ExecuteNonQueryAsync();
 
         await using var createCommand = new NpgsqlCommand($"CREATE DATABASE \"{databaseName}\"", maintenanceConnection);
         await createCommand.ExecuteNonQueryAsync();
     }
-
-    async Task IAsyncLifetime.DisposeAsync() => await base.DisposeAsync();
 }

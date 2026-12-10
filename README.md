@@ -251,7 +251,7 @@ Talmidon/
 │   │   ├── BackgroundJobs/       # Lesson reminders, payment reminders, series generation
 │   │   └── Ai/                   # ILessonPlanner: Gemini / Anthropic + provider selection
 │   ├── Talmidon.Api/             # Controllers, request/response contracts, Program.cs wiring
-│   └── Talmidon.Tests/           # xUnit integration tests — tenant isolation, auth, IDOR, domain rules
+│   └── Talmidon.Tests/           # xUnit v3 integration tests — tenant isolation, auth, IDOR, domain rules
 ├── frontend/
 │   └── src/app/
 │       ├── core/                 # Auth + guards, HTTP interceptors, forms, models, i18n, theme preset
@@ -346,8 +346,10 @@ dotnet test backend/Talmidon.Tests
 
 The suite runs the real API in-process (`WebApplicationFactory`) against its own `talmidon_test`
 database on the same PostgreSQL server — not mocks, not an in-memory provider — so the actual
-EF Core global query filters and Npgsql behavior are what's under test. The database and its
-schema are created automatically on first run. CI (`.github/workflows/ci.yml`) runs the same
+EF Core global query filters and Npgsql behavior are what's under test. Every run drops and
+recreates that database and builds its schema from the migrations, so a local run starts from
+the same empty state as CI, whichever branch last ran there. Only `talmidon_test` is touched;
+the development database is left alone. CI (`.github/workflows/ci.yml`) runs the same
 suite against a Postgres service container, plus a production build of the frontend, its unit
 tests, and the browser tests below.
 
