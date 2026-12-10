@@ -15,6 +15,20 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 1
+    # The back end stays on .NET 10, the long-term support release. The ASP.NET Core,
+    # EF Core and Npgsql packages are versioned with the runtime, so their next major
+    # needs the next .NET, and in one group with the patch updates it would hold all of
+    # them back behind a red build. Moving to a new .NET is done deliberately, together
+    # with the SDK in CI and the base images (whose majors the docker entry below shows).
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.EntityFrameworkCore*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
+        update-types: ["version-update:semver-major"]
     groups:
       nuget:
         patterns:
