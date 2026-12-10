@@ -11,6 +11,34 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-10
+
+### Security
+
+- Two advisories against packages the API runs with: GHSA-jhxf-6qff-p2jg (high) in
+  Microsoft.Bcl.Cryptography, which the JWT libraries pull in, and GHSA-47j5-f64q-w7xc
+  (moderate) in the ASP.NET Core Identity packages. Both are patched: the .NET 10 packages are
+  at 10.0.16, and Microsoft.Bcl.Cryptography is referenced directly at a fixed version.
+
+### Changed
+
+- Dependency updates within the current majors: MailKit 5.1, the JWT libraries 8.25, the
+  Anthropic SDK, Angular 21.2.27, Playwright and Prettier. Dependabot no longer proposes the
+  .NET 11 majors of the ASP.NET Core, EF Core and Npgsql packages: the backend stays on
+  .NET 10, the long-term support release, until moving on is a decision of its own.
+
+### Quality
+
+- Unit tests for the parts of the frontend that had none: how lessons, pending requests and
+  personal events become calendar blocks, the calendar itself, the light and dark themes,
+  focus returning to the button that opened a dialog, the lessons, messages, admin and
+  teacher-profile services, the conversation window, the user menu, the admin feedback list,
+  the data export and the change-password form. Frontend coverage rises from 76% to 82% of
+  lines, and the floor with it.
+- The backend tests move to xUnit v3, and every run starts on a freshly created test
+  database, so a local run no longer carries data, or migrations from another branch, over
+  from the runs before it.
+
 ## [0.4.1] - 2026-12-08
 
 ### Fixed
@@ -148,7 +176,8 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/yt314/Talmidon/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/yt314/Talmidon/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/yt314/Talmidon/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/yt314/Talmidon/compare/v0.2.0...v0.3.0
