@@ -1,8 +1,14 @@
-import { HttpClient, HttpResponse } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 
 export type ExportKind = 'students' | 'lessons' | 'payments';
+
+/** טווח תאריכים בפורמט ‎yyyy-MM-dd‎. כל אחד מהקצוות רשות; בלי שניהם יורד הכול. */
+export interface ExportRange {
+  from?: string;
+  to?: string;
+}
 
 /**
  * הורדת הנתונים כקובץ.
@@ -15,10 +21,14 @@ export class DataExportService {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
 
-  download(kind: ExportKind): Promise<void> {
+  download(kind: ExportKind, range: ExportRange = {}): Promise<void> {
+    let params = new HttpParams();
+    if (range.from) params = params.set('from', range.from);
+    if (range.to) params = params.set('to', range.to);
+
     return new Promise((resolve, reject) => {
       this.http
-        .get(`${environment.apiUrl}/export/${kind}.csv`, { observe: 'response', responseType: 'blob' })
+        .get(`${environment.apiUrl}/export/${kind}.csv`, { params, observe: 'response', responseType: 'blob' })
         .subscribe({
           next: response => {
             this.save(response, kind);
