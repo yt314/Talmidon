@@ -215,6 +215,41 @@ public class ExportTests(TalmidonWebApplicationFactory factory)
         Assert.Contains("paid-1st", all);
     }
 
+    /// <summary>קובץ של טווח נקרא על שם הטווח, כדי שדוח שנתי יזוהה בתיקייה גם שנה אחרי שירד.</summary>
+    [Theory]
+    [InlineData("?from=2025-01-01&to=2025-12-31", "talmidon-payments-2025-01-01_2025-12-31.csv", "2025-01-01 עד 2025-12-31")]
+    [InlineData("?from=2025-01-01", "talmidon-payments-from-2025-01-01.csv", "מ-2025-01-01")]
+    [InlineData("?to=2025-12-31", "talmidon-payments-to-2025-12-31.csv", "עד 2025-12-31")]
+    public async Task AFileForARange_IsNamedAfterTheRange(string query, string asciiName, string hebrewRange)
+    {
+        var teacher = await TestHelpers.CreateAuthorizedTeacherClientAsync(factory, "exportName");
+
+        var response = await teacher.GetAsync($"/api/export/payments.csv{query}");
+
+        response.EnsureSuccessStatusCode();
+        var disposition = response.Content.Headers.ContentDisposition!;
+        Assert.Equal(asciiName, disposition.FileName!.Trim('"'));
+        Assert.Equal($"תלמידון - תשלומים - {hebrewRange}.csv", disposition.FileNameStar);
+    }
+
+    /// <summary>
+    /// האתר והשרת בכתובות שונות. בלי שהשרת יחשוף את Content-Disposition, הדפדפן מסתיר
+    /// אותו מהקוד, וכל קובץ נשמר בשם ברירת המחדל במקום בשם שהשרת נתן לו.
+    /// </summary>
+    [Fact]
+    public async Task TheSiteCanReadTheFileName_FromAnotherOrigin()
+    {
+        var teacher = await TestHelpers.CreateAuthorizedTeacherClientAsync(factory, "exportCors");
+        var request = new HttpRequestMessage(HttpMethod.Get, "/api/export/students.csv");
+        request.Headers.Add("Origin", "https://talmidon.vercel.app");
+
+        var response = await teacher.SendAsync(request);
+
+        response.EnsureSuccessStatusCode();
+        Assert.Equal("https://talmidon.vercel.app", response.Headers.GetValues("Access-Control-Allow-Origin").Single());
+        Assert.Contains("Content-Disposition", response.Headers.GetValues("Access-Control-Expose-Headers").Single());
+    }
+
     private async Task AddLessonsAsync(
         Guid studentId, params (DateTimeOffset Start, LessonStatus Status, LessonOrigin Origin, string Homework)[] lessons)
     {

@@ -11,6 +11,19 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Added
+
+- The export screen lets a teacher choose a date range for lessons and payments, by picking
+  the first and last day (both included), or with one click for this year or last year. The
+  student list always downloads in full. A file for a range is named after it, such as
+  `תלמידון - תשלומים - 2025-01-01 עד 2025-12-31.csv`.
+
+### Fixed
+
+- Exported files were saved as `talmidon-lessons.csv` instead of their dated Hebrew name,
+  because the site runs on a different address from the API and the browser hid the file name
+  from it. The API now lets the site read that header.
+
 ## [0.5.0] - 2026-12-11
 
 ### Changed
