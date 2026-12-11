@@ -11,12 +11,31 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-11
+
 ### Changed
 
 - The AI lesson planner, when it runs on Anthropic, now defaults to Claude Opus 5.5, which costs
   about a fifth less than Claude Opus 5 (`Ai__Anthropic__Model` still overrides it). A request
   the model declines by mistake is passed to a fallback model in the same call, instead of
   coming back to the teacher as declined.
+
+### Fixed
+
+- Exporting lessons for a date range (`/api/export/lessons.csv?from=...&to=...`) failed with a
+  server error. The range is now applied, counted in Israeli days, so a lesson at half past
+  midnight belongs to the day it starts in Israel. The export screen does not send a range, so
+  only direct API calls were affected.
+
+### Quality
+
+- Tests for the Claude lesson planner, which had none: what is sent to the API, and how every
+  answer it can give (a plan, a refusal, an empty answer, an error) reaches the teacher.
+- Tests for the edge cases of lessons, messages, the data export, students and sign-in: times
+  that make no sense, records that do not exist, actions a lesson's status no longer allows, a
+  message about one child addressed to another child's parent, a login email that is already
+  taken, broken links from the emails, and the lockout after five wrong passwords. Backend
+  coverage rises from 92% to 94% of lines and from 74% to 80% of branches, and the floor with it.
 
 ## [0.4.2] - 2026-12-10
 
@@ -183,7 +202,8 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/yt314/Talmidon/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/yt314/Talmidon/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/yt314/Talmidon/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/yt314/Talmidon/compare/v0.3.0...v0.4.0
