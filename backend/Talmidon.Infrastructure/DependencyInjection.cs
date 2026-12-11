@@ -82,7 +82,10 @@ public static class DependencyInjection
                 services.AddHttpClient<ILessonPlanner, GeminiLessonPlanner>();
                 break;
             case LessonPlannerProvider.Anthropic:
-                services.AddScoped<ILessonPlanner, AnthropicLessonPlanner>();
+                // מגבלת הזמן של ה-SDK היא שקובעת: מערך עם חשיבה יכול להימשך יותר מ-100 השניות
+                // שמוגדרות כברירת מחדל ב-HttpClient
+                services.AddHttpClient<ILessonPlanner, AnthropicLessonPlanner>(
+                    http => http.Timeout = Timeout.InfiniteTimeSpan);
                 break;
             default:
                 services.AddScoped<ILessonPlanner, UnavailableLessonPlanner>();
