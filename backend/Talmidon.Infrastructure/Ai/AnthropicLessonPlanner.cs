@@ -1,5 +1,5 @@
 using Anthropic;
-using Anthropic.Models.Messages;
+using Anthropic.Models.Beta.Messages;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -17,6 +17,12 @@ public class AnthropicLessonPlanner : ILessonPlanner
 {
     private const int MaxOutputTokens = 8000;
 
+    /// <summary>
+    /// המודל נדחה לפעמים בטעות על נושא תמים (שיעור ביולוגיה על נגיפים, למשל). עם
+    /// <c>fallbacks: "default"</c> הספק עצמו מעביר בקשה כזו למודל חלופי בתוך אותה קריאה.
+    /// </summary>
+    private const string FallbackBeta = "server-side-fallback-2026-07-01";
+
     private readonly HttpClient _http;
     private readonly string? _apiKey;
     private readonly string _model;
@@ -28,7 +34,7 @@ public class AnthropicLessonPlanner : ILessonPlanner
         _http = http;
         _apiKey = configuration["Anthropic:ApiKey"]
             ?? Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY");
-        _model = configuration["Ai:Anthropic:Model"] ?? "claude-opus-5";
+        _model = configuration["Ai:Anthropic:Model"] ?? "claude-opus-5-5";
         _logger = logger;
     }
 
@@ -44,16 +50,19 @@ public class AnthropicLessonPlanner : ILessonPlanner
 
         try
         {
-            var response = await client.Messages.Create(new MessageCreateParams
+            var response = await client.Beta.Messages.Create(new MessageCreateParams
             {
+                Betas = [FallbackBeta],
+                Fallbacks = new Default(),
                 Model = _model,
                 MaxTokens = MaxOutputTokens,
                 // חשיבה אדפטיבית: בניית מערך היא משימה שדורשת תכנון, לא ניסוח בלבד
-                Thinking = new ThinkingConfigAdaptive(),
-                // משימה מוגדרת היטב; מאמץ בינוני מספיק, וכל בקשה עולה כסף
-                OutputConfig = new OutputConfig { Effort = Effort.Medium },
+                Thinking = new BetaThinkingConfigAdaptive(),
+                // משימה מוגדרת היטב; מאמץ בינוני מספיק, וכל בקשה עולה כסף. נכתב במפורש כי
+                // ברירת המחדל משתנה בין מודלים
+                OutputConfig = new BetaOutputConfig { Effort = Effort.Medium },
                 System = LessonPlanPrompt.System,
-                Messages = [new UserMessageParam { Content = LessonPlanPrompt.Details(request) }]
+                Messages = [new BetaUserMessageParam { Content = LessonPlanPrompt.Details(request) }]
             });
 
             if (response.StopReason == "refusal")
@@ -64,7 +73,7 @@ public class AnthropicLessonPlanner : ILessonPlanner
 
             var plan = string.Join("\n", response.Content
                 .Select(b => b.Value)
-                .OfType<TextBlock>()
+                .OfType<BetaTextBlock>()
                 .Select(t => t.Text))
                 .Trim();
 

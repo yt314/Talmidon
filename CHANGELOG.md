@@ -11,6 +11,13 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Changed
+
+- The AI lesson planner, when it runs on Anthropic, now defaults to Claude Opus 5.5, which costs
+  about a fifth less than Claude Opus 5 (`Ai__Anthropic__Model` still overrides it). A request
+  the model declines by mistake is passed to a fallback model in the same call, instead of
+  coming back to the teacher as declined.
+
 ## [0.4.2] - 2026-12-10
 
 ### Security
