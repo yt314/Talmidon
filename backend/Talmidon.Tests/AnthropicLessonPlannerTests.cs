@@ -51,12 +51,14 @@ public class AnthropicLessonPlannerTests
         Assert.Equal(HttpMethod.Post, request.Method);
         Assert.Equal("/v1/messages", request.Path);
         Assert.Equal(Key, request.Message.Headers.Authorization?.Parameter);
+        Assert.Contains("server-side-fallback-2026-07-01", request.Message.Headers.GetValues("anthropic-beta"));
 
         var body = JsonDocument.Parse(request.Body).RootElement;
-        Assert.Equal("claude-opus-5", body.GetProperty("model").GetString());
+        Assert.Equal("claude-opus-5-5", body.GetProperty("model").GetString());
         Assert.Equal(8000, body.GetProperty("max_tokens").GetInt32());
         Assert.Equal("adaptive", body.GetProperty("thinking").GetProperty("type").GetString());
         Assert.Equal("medium", body.GetProperty("output_config").GetProperty("effort").GetString());
+        Assert.Equal("default", body.GetProperty("fallbacks").GetString());
         Assert.Equal(LessonPlanPrompt.System, body.GetProperty("system").GetString());
         var message = Assert.Single(body.GetProperty("messages").EnumerateArray());
         Assert.Equal("user", message.GetProperty("role").GetString());
@@ -86,6 +88,24 @@ public class AnthropicLessonPlannerTests
         Assert.Equal("פתיחה\nסיכום", result.Plan);
     }
 
+    /// <summary>
+    /// כשהמודל דוחה בטעות והספק מעביר את הבקשה למודל חלופי, התשובה מגיעה עם סימון
+    /// המעבר. המורה מקבלת את המערך כרגיל; הסימון עצמו אינו חלק ממנו.
+    /// </summary>
+    [Fact]
+    public async Task APlanFromTheFallbackModel_IsReturnedLikeAnyOther()
+    {
+        var http = new FakeHttp(_ => Answer(
+            """{"type":"fallback","from":{"model":"claude-opus-5-5"},"to":{"model":"claude-opus-4-8"}}""",
+            Text(Plan)));
+
+        var result = await Planner(http).BuildAsync(Lesson);
+
+        Assert.True(result.Ok);
+        Assert.Equal(Plan, result.Plan);
+    }
+
+    /// <summary>סירוב שגם המודל החלופי עומד בו (או שאין לו חלופה) מגיע למורה כבקשה שנדחתה.</summary>
     [Fact]
     public async Task ARefusal_IsReported_AsADeclinedRequest()
     {
@@ -186,7 +206,7 @@ public class AnthropicLessonPlannerTests
 
     private static HttpResponseMessage Answer(string[] blocks, string stopReason) =>
         FakeHttp.Json($$$"""
-            {"id":"msg_test","type":"message","role":"assistant","model":"claude-opus-5",
+            {"id":"msg_test","type":"message","role":"assistant","model":"claude-opus-5-5",
              "content":[{{{string.Join(",", blocks)}}}],
              "stop_reason":"{{{stopReason}}}","stop_sequence":null,
              "usage":{"input_tokens":10,"output_tokens":20}}
