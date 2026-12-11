@@ -17,12 +17,15 @@ public class AnthropicLessonPlanner : ILessonPlanner
 {
     private const int MaxOutputTokens = 8000;
 
+    private readonly HttpClient _http;
     private readonly string? _apiKey;
     private readonly string _model;
     private readonly ILogger<AnthropicLessonPlanner> _logger;
 
-    public AnthropicLessonPlanner(IConfiguration configuration, ILogger<AnthropicLessonPlanner> logger)
+    public AnthropicLessonPlanner(
+        HttpClient http, IConfiguration configuration, ILogger<AnthropicLessonPlanner> logger)
     {
+        _http = http;
         _apiKey = configuration["Anthropic:ApiKey"]
             ?? Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY");
         _model = configuration["Ai:Anthropic:Model"] ?? "claude-opus-5";
@@ -37,7 +40,7 @@ public class AnthropicLessonPlanner : ILessonPlanner
         if (!IsConfigured)
             return new LessonPlanResult(false, null, "התכונה אינה מוגדרת בשרת.");
 
-        var client = new AnthropicClient { ApiKey = _apiKey };
+        var client = new AnthropicClient { ApiKey = _apiKey, HttpClient = _http };
 
         try
         {
