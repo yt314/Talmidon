@@ -364,7 +364,7 @@ dotnet reportgenerator -reports:"backend/coverage-results/*/coverage.cobertura.x
 The report is in `backend/coverage-report/index.html`; EF Core migrations are left out of the
 count. CI runs the suite this way: the totals for each project appear in the job summary, the
 report is attached to the run, and the job fails below the floor set in the workflow
-(`MIN_LINES` and `MIN_BRANCHES`, about a point under today's 92% of lines and 74% of branches).
+(`MIN_LINES` and `MIN_BRANCHES`, about a point under today's 93% of lines and 75% of branches).
 Raise it when coverage goes up. The test host does not start the Hangfire server, so no
 scheduled job runs in the middle of the suite and the same code gives the same numbers on every
 run; the jobs are tested by calling them directly.
