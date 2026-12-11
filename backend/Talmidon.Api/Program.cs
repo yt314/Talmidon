@@ -48,7 +48,10 @@ builder.Services.AddCors(options => options.AddPolicy(CorsPolicy, policy =>
 {
     policy.WithOrigins(allowedOrigins)
         .AllowAnyHeader()
-        .AllowAnyMethod();
+        .AllowAnyMethod()
+        // האתר והשרת בכתובות שונות, ובלי זה הדפדפן מסתיר מהקוד את שם הקובץ בהורדת
+        // ייצוא — וכל קובץ נשמר בשם ברירת המחדל, בלי השם בעברית ובלי התאריך
+        .WithExposedHeaders("Content-Disposition");
 }));
 
 var app = builder.Build();
