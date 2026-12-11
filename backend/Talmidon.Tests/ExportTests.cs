@@ -120,6 +120,119 @@ public class ExportTests(TalmidonWebApplicationFactory factory)
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    /// <summary>
+    /// טווח תאריכים נספר בימים של ישראל: שיעור ב-00:30 בלילה שייך ליום שמתחיל, גם
+    /// כשב-UTC הוא עדיין ביום הקודם. בלי זה, ייצוא של חודש מאבד או מוסיף שיעורי לילה.
+    /// </summary>
+    [Fact]
+    public async Task TheLessonsFile_CountsItsDateRangeInIsraeliDays()
+    {
+        var teacher = await TestHelpers.CreateAuthorizedTeacherClientAsync(factory, "exportRange");
+        var studentId = await AddStudentAsync(teacher, "תלמידת לילה");
+        // מאי 2030 הוא שעון קיץ: UTC+3
+        await AddLessonsAsync(studentId,
+            (new DateTimeOffset(2030, 5, 6, 20, 30, 0, TimeSpan.Zero), LessonStatus.Scheduled, LessonOrigin.Teacher, "late-on-the-6th"),
+            (new DateTimeOffset(2030, 5, 6, 21, 30, 0, TimeSpan.Zero), LessonStatus.Scheduled, LessonOrigin.Teacher, "early-on-the-7th"),
+            (new DateTimeOffset(2030, 5, 8, 12, 0, 0, TimeSpan.Zero), LessonStatus.Scheduled, LessonOrigin.Teacher, "on-the-8th"));
+
+        var day = await ReadCsvAsync(teacher, "/api/export/lessons.csv?from=2030-05-07&to=2030-05-07");
+        var fromOnly = await ReadCsvAsync(teacher, "/api/export/lessons.csv?from=2030-05-07");
+        var toOnly = await ReadCsvAsync(teacher, "/api/export/lessons.csv?to=2030-05-06");
+
+        Assert.DoesNotContain("late-on-the-6th", day);
+        Assert.Contains("early-on-the-7th", day);
+        Assert.Contains("07/05/2030", day);
+        Assert.DoesNotContain("on-the-8th", day);
+        Assert.Contains("on-the-8th", fromOnly);
+        Assert.DoesNotContain("late-on-the-6th", fromOnly);
+        Assert.Contains("late-on-the-6th", toOnly);
+        Assert.DoesNotContain("early-on-the-7th", toOnly);
+    }
+
+    /// <summary>הקובץ נקרא בגיליון בידי המורה, ולכן כל סטטוס וכל מקור יוצאים במילים ולא כמספר או כשם באנגלית.</summary>
+    [Fact]
+    public async Task EveryStatusAndOrigin_IsWrittenInHebrew()
+    {
+        var teacher = await TestHelpers.CreateAuthorizedTeacherClientAsync(factory, "exportLabels");
+        var studentId = await AddStudentAsync(teacher, "תלמידה עם היסטוריה");
+        var at = new DateTimeOffset(2030, 6, 2, 12, 0, 0, TimeSpan.Zero);
+        var expected = new (LessonStatus Status, LessonOrigin Origin, string StatusLabel, string OriginLabel)[]
+        {
+            (LessonStatus.Requested, LessonOrigin.Parent, "ממתין לאישור", "הורה"),
+            (LessonStatus.Scheduled, LessonOrigin.Teacher, "מתוזמן", "המורה"),
+            (LessonStatus.Completed, LessonOrigin.Student, "התקיים", "תלמידה"),
+            (LessonStatus.Cancelled, LessonOrigin.Teacher, "בוטל", "המורה"),
+            (LessonStatus.Declined, LessonOrigin.Student, "נדחה", "תלמידה"),
+            (LessonStatus.NoShow, LessonOrigin.Teacher, "לא הגיעה", "המורה"),
+        };
+        await AddLessonsAsync(studentId, expected
+            .Select((e, i) => (at.AddDays(i), e.Status, e.Origin, $"row-{e.Status}"))
+            .ToArray());
+
+        var lines = (await ReadCsvAsync(teacher, "/api/export/lessons.csv")).Split('\n');
+
+        foreach (var e in expected)
+        {
+            var cells = lines.Single(l => l.Contains($"row-{e.Status}")).Split(',');
+            Assert.Contains(e.StatusLabel, cells);
+            Assert.Contains(e.OriginLabel, cells);
+        }
+    }
+
+    [Fact]
+    public async Task ThePaymentsFile_KeepsToTheDatesAsked_IncludingBothEnds()
+    {
+        var teacher = await TestHelpers.CreateAuthorizedTeacherClientAsync(factory, "exportPayments");
+        var parent = await teacher.PostAsJsonAsync("/api/parents", new
+        {
+            fullName = "הורה משלם", email = TestHelpers.UniqueEmail("exportPayer")
+        });
+        parent.EnsureSuccessStatusCode();
+        var parentId = (await parent.Content.ReadFromJsonAsync<ParentRef>())!.Id;
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<TalmidonDbContext>();
+            var tenantId = (await db.Parents.IgnoreQueryFilters().FirstAsync(p => p.Id == parentId)).TenantId;
+            foreach (var (day, note) in new[] { (1, "paid-1st"), (10, "paid-10th"), (31, "paid-31st") })
+            {
+                db.Payments.Add(new Payment
+                {
+                    Id = Guid.NewGuid(), TenantId = tenantId, ParentId = parentId,
+                    Amount = 100 + day, PaidDate = new DateOnly(2030, 3, day), Method = "מזומן", Note = note
+                });
+            }
+            await db.SaveChangesAsync();
+        }
+
+        var range = await ReadCsvAsync(teacher, "/api/export/payments.csv?from=2030-03-10&to=2030-03-31");
+        var all = await ReadCsvAsync(teacher, "/api/export/payments.csv");
+
+        Assert.DoesNotContain("paid-1st", range);
+        Assert.Contains("paid-10th", range);
+        Assert.Contains("paid-31st", range);
+        Assert.Contains("הורה משלם", range);
+        Assert.Contains("paid-1st", all);
+    }
+
+    private async Task AddLessonsAsync(
+        Guid studentId, params (DateTimeOffset Start, LessonStatus Status, LessonOrigin Origin, string Homework)[] lessons)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<TalmidonDbContext>();
+        var tenantId = (await db.Students.IgnoreQueryFilters().FirstAsync(s => s.Id == studentId)).TenantId;
+        foreach (var l in lessons)
+        {
+            db.Lessons.Add(new Lesson
+            {
+                Id = Guid.NewGuid(), TenantId = tenantId, StudentId = studentId,
+                StartTime = l.Start, EndTime = l.Start.AddMinutes(45),
+                Status = l.Status, Origin = l.Origin, Homework = l.Homework
+            });
+        }
+        await db.SaveChangesAsync();
+    }
+
     private static async Task<string> ReadCsvAsync(HttpClient client, string url)
     {
         var response = await client.GetAsync(url);

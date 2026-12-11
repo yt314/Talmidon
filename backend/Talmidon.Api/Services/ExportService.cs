@@ -57,15 +57,16 @@ public class ExportService(TalmidonDbContext db)
         var query = db.Lessons.AsQueryable();
 
         // הגבולות מחושבים כאן ולא בתוך התנאי: המרת אזור זמן אינה משהו שהמסד יודע
-        // לבצע, ושאילתה שמכילה אותה נכשלת בזמן ריצה ולא בהידור.
+        // לבצע, ושאילתה שמכילה אותה נכשלת בזמן ריצה ולא בהידור. ToUtc שומר את ה-offset
+        // המקומי, ו-Npgsql מסרב לכתוב timestamptz שאינו ב-offset 0 — ומכאן ToUniversalTime.
         if (from is DateOnly start)
         {
-            var fromUtc = AppTimeZone.ToUtc(start, TimeOnly.MinValue);
+            var fromUtc = AppTimeZone.ToUtc(start, TimeOnly.MinValue).ToUniversalTime();
             query = query.Where(l => l.StartTime >= fromUtc);
         }
         if (to is DateOnly end)
         {
-            var toUtc = AppTimeZone.ToUtc(end.AddDays(1), TimeOnly.MinValue);
+            var toUtc = AppTimeZone.ToUtc(end.AddDays(1), TimeOnly.MinValue).ToUniversalTime();
             query = query.Where(l => l.StartTime < toUtc);
         }
 
