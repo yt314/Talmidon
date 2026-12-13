@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  Router,
+  RouterStateSnapshot,
+  UrlTree,
+  provideRouter,
+} from '@angular/router';
 import { Observable, firstValueFrom, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ProfileSetupService } from '../../features/teacher/profile-setup/profile-setup.service';
@@ -7,20 +13,28 @@ import { profileSetupGuard } from './profile-setup.guard';
 
 /** מורה בלי פרופיל מלא נשלחת למסך ההקמה — אבל לא ננעלת בו. */
 describe('profileSetupGuard', () => {
-  let setup: { wasSkipped: () => boolean; isComplete: () => boolean | null; load: ReturnType<typeof vi.fn> };
+  let setup: {
+    wasSkipped: () => boolean;
+    isComplete: () => boolean | null;
+    load: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     setup = { wasSkipped: () => false, isComplete: () => null, load: vi.fn() };
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: ProfileSetupService, useValue: setup }]
+      providers: [provideRouter([]), { provide: ProfileSetupService, useValue: setup }],
     });
   });
 
   const run = (url: string) =>
     firstValueFrom(
       TestBed.runInInjectionContext(
-        () => profileSetupGuard({} as ActivatedRouteSnapshot, { url } as RouterStateSnapshot) as Observable<boolean | UrlTree>
-      )
+        () =>
+          profileSetupGuard(
+            {} as ActivatedRouteSnapshot,
+            { url } as RouterStateSnapshot,
+          ) as Observable<boolean | UrlTree>,
+      ),
     );
 
   const serialize = (result: boolean | UrlTree) =>

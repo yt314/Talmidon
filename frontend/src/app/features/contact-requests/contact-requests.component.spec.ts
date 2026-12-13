@@ -7,7 +7,11 @@ import { ContactRequest, ContactRequestStatus } from './contact-requests.models'
 import { ContactRequestsComponent } from './contact-requests.component';
 import { ContactRequestsService } from './contact-requests.service';
 
-const request = (id: string, status: ContactRequestStatus, extra: Partial<ContactRequest> = {}): ContactRequest => ({
+const request = (
+  id: string,
+  status: ContactRequestStatus,
+  extra: Partial<ContactRequest> = {},
+): ContactRequest => ({
   id,
   fullName: 'אמא של דנה',
   phone: '050-1234567',
@@ -16,7 +20,7 @@ const request = (id: string, status: ContactRequestStatus, extra: Partial<Contac
   message: 'מחפשת מורה לכיתה ה',
   status,
   createdAt: '2026-03-01T10:00:00Z',
-  ...extra
+  ...extra,
 });
 
 /**
@@ -32,13 +36,15 @@ describe('ContactRequestsComponent', () => {
 
   beforeEach(() => {
     service = {
-      list: vi.fn(() => of([
-        request('a', ContactRequestStatus.New),
-        request('b', ContactRequestStatus.Handled),
-        request('c', ContactRequestStatus.Closed)
-      ])),
+      list: vi.fn(() =>
+        of([
+          request('a', ContactRequestStatus.New),
+          request('b', ContactRequestStatus.Handled),
+          request('c', ContactRequestStatus.Closed),
+        ]),
+      ),
       updateStatus: vi.fn(() => of(undefined)),
-      delete: vi.fn(() => of(undefined))
+      delete: vi.fn(() => of(undefined)),
     };
     toast = { add: vi.fn() };
     confirmed = undefined;
@@ -48,9 +54,12 @@ describe('ContactRequestsComponent', () => {
       providers: [
         { provide: ContactRequestsService, useValue: service },
         { provide: MessageService, useValue: toast },
-        { provide: ConfirmationService, useValue: { confirm: (c: Confirmation) => (confirmed = c) } },
-        { provide: Router, useValue: { navigate } }
-      ]
+        {
+          provide: ConfirmationService,
+          useValue: { confirm: (c: Confirmation) => (confirmed = c) },
+        },
+        { provide: Router, useValue: { navigate } },
+      ],
     });
     component = TestBed.createComponent(ContactRequestsComponent).componentInstance;
     component.ngOnInit();
@@ -58,7 +67,7 @@ describe('ContactRequestsComponent', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  const ids = () => component['visible']().map(c => c.id);
+  const ids = () => component['visible']().map((c) => c.id);
 
   it('נפתח על הפניות החדשות', () => {
     expect(component['loading']()).toBe(false);
@@ -94,7 +103,7 @@ describe('ContactRequestsComponent', () => {
 
     expect(service.updateStatus).toHaveBeenCalledWith('a', ContactRequestStatus.Handled);
     expect(ids()).toEqual([]);
-    expect(component['all']().find(c => c.id === 'a')!.status).toBe(ContactRequestStatus.Handled);
+    expect(component['all']().find((c) => c.id === 'a')!.status).toBe(ContactRequestStatus.Handled);
   });
 
   it('עדכון שנכשל משאיר את הפנייה כמו שהייתה, עם הודעה', () => {
@@ -114,7 +123,7 @@ describe('ContactRequestsComponent', () => {
     confirmed!.accept!();
 
     expect(service.delete).toHaveBeenCalledWith('a');
-    expect(component['all']().map(c => c.id)).toEqual(['b', 'c']);
+    expect(component['all']().map((c) => c.id)).toEqual(['b', 'c']);
   });
 
   it('מחיקה שנכשלה משאירה את הפנייה, עם הודעה', () => {
@@ -159,7 +168,9 @@ describe('ContactRequestsComponent', () => {
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
 
     component['openEmail'](request('a', ContactRequestStatus.New, { subject: null }));
-    expect(decodeURIComponent((open.mock.calls[0] as [string])[0])).toContain('בנוגע לפנייתך דרך תלמידון');
+    expect(decodeURIComponent((open.mock.calls[0] as [string])[0])).toContain(
+      'בנוגע לפנייתך דרך תלמידון',
+    );
 
     component['openEmail'](request('a', ContactRequestStatus.New, { email: null }));
     expect(open).toHaveBeenCalledTimes(1);

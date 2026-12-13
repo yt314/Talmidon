@@ -2,7 +2,12 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ChangeRequest, ChangeRequestType, CreateLessonRequest, Lesson } from '../lessons/lessons.models';
+import {
+  ChangeRequest,
+  ChangeRequestType,
+  CreateLessonRequest,
+  Lesson,
+} from '../lessons/lessons.models';
 import { OpenCharge, Payment } from '../payments/payments.models';
 import { MyChild, ParentNote } from './parent-portal.models';
 

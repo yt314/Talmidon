@@ -16,7 +16,7 @@ import { DialogFocusHistory, RestoreFocusOnCloseDirective } from './restore-focu
     <p-dialog>
       <input id="inside" />
     </p-dialog>
-  `
+  `,
 })
 class HostComponent {
   readonly showTrigger = signal(true);
@@ -128,7 +128,7 @@ describe('DialogFocusHistory', () => {
 
   afterEach(() => {
     container.remove();
-    buttons.forEach(b => b.remove());
+    buttons.forEach((b) => b.remove());
   });
 
   it('מדלג על מה שהיה ממוקד בתוך הדיאלוג', () => {
@@ -147,9 +147,9 @@ describe('DialogFocusHistory', () => {
   });
 
   it('זוכר רק את חמשת האחרונים', () => {
-    buttons.slice(0, 6).forEach(b => b.focus());
+    buttons.slice(0, 6).forEach((b) => b.focus());
     // b0 נדחק מההיסטוריה; כל השאר הוסרו מהדף
-    buttons.slice(1, 6).forEach(b => b.remove());
+    buttons.slice(1, 6).forEach((b) => b.remove());
 
     expect(history.lastOutside(container)).toBeNull();
   });

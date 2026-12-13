@@ -2,7 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { CreateParentRequest, MyParentProfile, Parent, UpdateParentRequest } from './parents.models';
+import {
+  CreateParentRequest,
+  MyParentProfile,
+  Parent,
+  UpdateParentRequest,
+} from './parents.models';
 
 @Injectable({ providedIn: 'root' })
 export class ParentsService {

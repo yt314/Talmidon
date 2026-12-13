@@ -9,18 +9,30 @@ const at = (day: number, hour: number, minute = 0) => new Date(2026, 2, day, hou
 
 describe('CalendarEventDialogComponent', () => {
   let component: CalendarEventDialogComponent;
-  let service: { create: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> };
+  let service: {
+    create: ReturnType<typeof vi.fn>;
+    update: ReturnType<typeof vi.fn>;
+    remove: ReturnType<typeof vi.fn>;
+  };
   let confirmations: Confirmation[];
   let changed: number;
 
   beforeEach(() => {
-    service = { create: vi.fn(() => of({})), update: vi.fn(() => of({})), remove: vi.fn(() => of(undefined)) };
+    service = {
+      create: vi.fn(() => of({})),
+      update: vi.fn(() => of({})),
+      remove: vi.fn(() => of(undefined)),
+    };
     confirmations = [];
     TestBed.configureTestingModule({
       imports: [CalendarEventDialogComponent],
-      providers: [MessageService, ConfirmationService, { provide: CalendarEventsService, useValue: service }]
+      providers: [
+        MessageService,
+        ConfirmationService,
+        { provide: CalendarEventsService, useValue: service },
+      ],
     });
-    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation(c => {
+    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation((c) => {
       confirmations.push(c);
       return TestBed.inject(ConfirmationService);
     });
@@ -33,20 +45,37 @@ describe('CalendarEventDialogComponent', () => {
 
   it('אירוע חדש נשמר כחדש ומודיע ליומן', () => {
     component.open();
-    form().patchValue({ title: 'פגישה', date: at(10, 0), startTime: at(10, 9), endTime: at(10, 10) });
+    form().patchValue({
+      title: 'פגישה',
+      date: at(10, 0),
+      startTime: at(10, 9),
+      endTime: at(10, 10),
+    });
 
     component['save']();
 
-    expect(service.create).toHaveBeenCalledWith(expect.objectContaining({ title: 'פגישה', startTime: at(10, 9).toISOString() }));
+    expect(service.create).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'פגישה', startTime: at(10, 9).toISOString() }),
+    );
     expect(changed).toBe(1);
   });
 
   it('אירוע קיים נשמר כעדכון', () => {
-    component.open({ id: 'e1', title: 'חג', startTime: at(10, 0).toISOString(), endTime: at(11, 0).toISOString(), isAllDay: true, notes: null });
+    component.open({
+      id: 'e1',
+      title: 'חג',
+      startTime: at(10, 0).toISOString(),
+      endTime: at(11, 0).toISOString(),
+      isAllDay: true,
+      notes: null,
+    });
 
     component['save']();
 
-    expect(service.update).toHaveBeenCalledWith('e1', expect.objectContaining({ isAllDay: true, endTime: at(11, 0).toISOString() }));
+    expect(service.update).toHaveBeenCalledWith(
+      'e1',
+      expect.objectContaining({ isAllDay: true, endTime: at(11, 0).toISOString() }),
+    );
   });
 
   it('שעת סיום לפני שעת ההתחלה — שגיאת dateRange, ולא נשלח', () => {
@@ -61,12 +90,25 @@ describe('CalendarEventDialogComponent', () => {
 
   it('ביום שלם אין בדיקת סדר שעות', () => {
     component.open();
-    form().patchValue({ title: 'x', date: at(10, 0), isAllDay: true, startTime: at(10, 10), endTime: at(10, 9) });
+    form().patchValue({
+      title: 'x',
+      date: at(10, 0),
+      isAllDay: true,
+      startTime: at(10, 10),
+      endTime: at(10, 9),
+    });
     expect(form().errors).toBeNull();
   });
 
   it('מחיקה רק אחרי אישור', () => {
-    component.open({ id: 'e1', title: 'x', startTime: at(10, 9).toISOString(), endTime: at(10, 10).toISOString(), isAllDay: false, notes: null });
+    component.open({
+      id: 'e1',
+      title: 'x',
+      startTime: at(10, 9).toISOString(),
+      endTime: at(10, 10).toISOString(),
+      isAllDay: false,
+      notes: null,
+    });
 
     component['remove']();
     expect(service.remove).not.toHaveBeenCalled();

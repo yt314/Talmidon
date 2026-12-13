@@ -12,13 +12,26 @@ import { fieldError, isInvalid } from '../../../core/forms/validation-messages';
 import { endAfterStartValidator } from '../../../core/forms/validators';
 import { CalendarEventItem } from '../calendar-events.models';
 import { CalendarEventsService } from '../calendar-events.service';
-import { eventToFormValue, formValueToEventRequest, newEventFormValue } from '../lesson-scheduling.util';
+import {
+  eventToFormValue,
+  formValueToEventRequest,
+  newEventFormValue,
+} from '../lesson-scheduling.util';
 
 /** חלון הוספה/עריכה של אירוע ביומן שאינו שיעור — פגישה, חופשה, יום חסום. */
 @Component({
   selector: 'app-calendar-event-dialog',
-  imports: [ReactiveFormsModule, PrimeTemplate, ButtonModule, CheckboxModule, DatePickerModule, DialogModule, InputTextModule, TextareaModule],
-  templateUrl: './calendar-event-dialog.component.html'
+  imports: [
+    ReactiveFormsModule,
+    PrimeTemplate,
+    ButtonModule,
+    CheckboxModule,
+    DatePickerModule,
+    DialogModule,
+    InputTextModule,
+    TextareaModule,
+  ],
+  templateUrl: './calendar-event-dialog.component.html',
 })
 export class CalendarEventDialogComponent {
   private readonly fb = inject(FormBuilder);
@@ -43,13 +56,13 @@ export class CalendarEventDialogComponent {
       startTime: this.fb.control<Date | null>(null),
       endTime: this.fb.control<Date | null>(null),
       isAllDay: [false],
-      notes: ['', [Validators.maxLength(2000)]]
+      notes: ['', [Validators.maxLength(2000)]],
     },
     // בדיקת סדר השעות רלוונטית רק לאירוע עם שעות; ביום שלם השדות ריקים ממילא
     {
-      validators: group =>
-        group.get('isAllDay')!.value ? null : endAfterStartValidator('startTime', 'endTime')(group)
-    }
+      validators: (group) =>
+        group.get('isAllDay')!.value ? null : endAfterStartValidator('startTime', 'endTime')(group),
+    },
   );
 
   /** ריק להוספה, או מלא לעריכה. */
@@ -67,7 +80,9 @@ export class CalendarEventDialogComponent {
     }
 
     const id = this.editingId();
-    const call = id ? this.calendarEventsService.update(id, request) : this.calendarEventsService.create(request);
+    const call = id
+      ? this.calendarEventsService.update(id, request)
+      : this.calendarEventsService.create(request);
 
     this.saving.set(true);
     call.subscribe({
@@ -75,12 +90,19 @@ export class CalendarEventDialogComponent {
         this.saving.set(false);
         this.visible.set(false);
         this.changed.emit();
-        this.messageService.add({ severity: 'success', summary: id ? 'האירוע עודכן' : 'האירוע נוסף' });
+        this.messageService.add({
+          severity: 'success',
+          summary: id ? 'האירוע עודכן' : 'האירוע נוסף',
+        });
       },
-      error: err => {
+      error: (err) => {
         this.saving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'שמירת האירוע נכשלה.') });
-      }
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'שמירת האירוע נכשלה.'),
+        });
+      },
     });
   }
 
@@ -93,7 +115,7 @@ export class CalendarEventDialogComponent {
       message: 'למחוק את האירוע מהיומן?',
       acceptLabel: 'מחיקה',
       rejectLabel: 'ביטול',
-      accept: () => this.doRemove(id)
+      accept: () => this.doRemove(id),
     });
   }
 
@@ -104,8 +126,12 @@ export class CalendarEventDialogComponent {
         this.changed.emit();
         this.messageService.add({ severity: 'success', summary: 'האירוע נמחק' });
       },
-      error: err =>
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'מחיקת האירוע נכשלה.') })
+      error: (err) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'מחיקת האירוע נכשלה.'),
+        }),
     });
   }
 }

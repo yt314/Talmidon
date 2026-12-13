@@ -17,12 +17,15 @@ const UPCOMING_LIMIT = 5;
  * לא נענו אינם אמורים לקרוא "אין שיעורים קרובים" על בקשה ששלחו בעצמם. התגית
  * לצד השורה היא שמבדילה בין "מתוזמן" ל"ממתין לאישור".
  */
-export function upcomingPortalLessons<T extends PortalLesson>(lessons: T[], now: Date = new Date()): T[] {
+export function upcomingPortalLessons<T extends PortalLesson>(
+  lessons: T[],
+  now: Date = new Date(),
+): T[] {
   return lessons
     .filter(
-      l =>
+      (l) =>
         (l.status === LessonStatus.Scheduled || l.status === LessonStatus.Requested) &&
-        new Date(l.startTime) >= now
+        new Date(l.startTime) >= now,
     )
     .sort(byStartTime)
     .slice(0, UPCOMING_LIMIT);
@@ -36,9 +39,12 @@ export function upcomingPortalLessons<T extends PortalLesson>(lessons: T[], now:
  * בלי לדעת אם נדחתה או שהבקשה לא נקלטה. אחרי שהמועד עבר אין יותר מה לעשות איתה,
  * ולכן היא יורדת מעצמה.
  */
-export function declinedPortalRequests<T extends PortalLesson>(lessons: T[], now: Date = new Date()): T[] {
+export function declinedPortalRequests<T extends PortalLesson>(
+  lessons: T[],
+  now: Date = new Date(),
+): T[] {
   return lessons
-    .filter(l => l.status === LessonStatus.Declined && new Date(l.startTime) >= now)
+    .filter((l) => l.status === LessonStatus.Declined && new Date(l.startTime) >= now)
     .sort(byStartTime)
     .slice(0, UPCOMING_LIMIT);
 }

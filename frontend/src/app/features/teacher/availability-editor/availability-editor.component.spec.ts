@@ -12,11 +12,11 @@ describe('AvailabilityEditorComponent', () => {
   beforeEach(() => {
     service = {
       getAvailability: vi.fn(() => of([{ dayOfWeek: 0, startTime: '16:00', endTime: '19:00' }])),
-      updateAvailability: vi.fn(() => of(undefined))
+      updateAvailability: vi.fn(() => of(undefined)),
     };
     TestBed.configureTestingModule({
       imports: [AvailabilityEditorComponent],
-      providers: [MessageService, { provide: TeacherProfileService, useValue: service }]
+      providers: [MessageService, { provide: TeacherProfileService, useValue: service }],
     });
     component = TestBed.createComponent(AvailabilityEditorComponent).componentInstance;
     component.ngOnInit();
@@ -33,7 +33,9 @@ describe('AvailabilityEditorComponent', () => {
 
     component['save']();
 
-    expect(service.updateAvailability).toHaveBeenCalledWith([{ dayOfWeek: 3, startTime: '09:00', endTime: '10:00' }]);
+    expect(service.updateAvailability).toHaveBeenCalledWith([
+      { dayOfWeek: 3, startTime: '09:00', endTime: '10:00' },
+    ]);
   });
 
   it('חלון שבו הסיום אינו אחרי ההתחלה — לא נשמר כלום', () => {
@@ -65,19 +67,25 @@ describe('AvailabilityEditorComponent', () => {
       const el: HTMLElement = fixture.nativeElement;
 
       expect(el.querySelector('[role="alert"]')!.textContent).toContain('לא נטענו');
-      const saveButton = [...el.querySelectorAll('button')].find(b => b.textContent?.includes('שמור זמינות'))!;
+      const saveButton = [...el.querySelectorAll('button')].find((b) =>
+        b.textContent?.includes('שמור זמינות'),
+      )!;
       expect(saveButton.disabled).toBe(true);
     });
 
     it('"נסה שוב" שמצליח טוען את השעות ומשחרר את השמירה', () => {
-      service.getAvailability.mockReturnValue(of([{ dayOfWeek: 2, startTime: '10:00', endTime: '12:00' }]));
+      service.getAvailability.mockReturnValue(
+        of([{ dayOfWeek: 2, startTime: '10:00', endTime: '12:00' }]),
+      );
 
       component['load']();
 
       expect(component['loadFailed']()).toBe(false);
       expect(component['windowsForDay'](2)).toHaveLength(1);
       component['save']();
-      expect(service.updateAvailability).toHaveBeenCalledWith([{ dayOfWeek: 2, startTime: '10:00', endTime: '12:00' }]);
+      expect(service.updateAvailability).toHaveBeenCalledWith([
+        { dayOfWeek: 2, startTime: '10:00', endTime: '12:00' },
+      ]);
     });
   });
 });

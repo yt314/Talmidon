@@ -1,4 +1,8 @@
-<app-page-header title="הגדרות פרופיל" icon="pi-id-card" subtitle="הפרטים שמופיעים בספרייה הציבורית, שעות הזמינות ומדיניות הביטולים." />
+<app-page-header
+  title="הגדרות פרופיל"
+  icon="pi-id-card"
+  subtitle="הפרטים שמופיעים בספרייה הציבורית, שעות הזמינות ומדיניות הביטולים."
+/>
 
 @if (loading()) {
   <p-card class="block" [style]="{ 'max-width': '640px' }">
@@ -28,7 +32,8 @@
             [outlined]="true"
             size="small"
             [loading]="photo.busy()"
-            (onClick)="photoInput.click()" />
+            (onClick)="photoInput.click()"
+          />
           @if (photo.url()) {
             <p-button
               label="הסרה"
@@ -37,10 +42,13 @@
               [text]="true"
               size="small"
               [disabled]="photo.busy()"
-              (onClick)="photo.remove()" />
+              (onClick)="photo.remove()"
+            />
           }
         </div>
-        <p class="photo-editor-hint">בלי תמונה יוצגו ראשי התיבות שלך. התמונה נחתכת לריבוע אוטומטית.</p>
+        <p class="photo-editor-hint">
+          בלי תמונה יוצגו ראשי התיבות שלך. התמונה נחתכת לריבוע אוטומטית.
+        </p>
         @if (photo.error(); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -61,7 +69,13 @@
       <div class="flex gap-3">
         <div class="field flex-1">
           <label for="t-city">עיר</label>
-          <input pInputText id="t-city" formControlName="city" class="w-full" [invalid]="isInvalid(form.controls.city)" />
+          <input
+            pInputText
+            id="t-city"
+            formControlName="city"
+            class="w-full"
+            [invalid]="isInvalid(form.controls.city)"
+          />
           @if (fieldError(form.controls.city); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
@@ -69,7 +83,13 @@
 
         <div class="field flex-1">
           <label for="t-neighborhood">שכונה</label>
-          <input pInputText id="t-neighborhood" formControlName="neighborhood" class="w-full" [invalid]="isInvalid(form.controls.neighborhood)" />
+          <input
+            pInputText
+            id="t-neighborhood"
+            formControlName="neighborhood"
+            class="w-full"
+            [invalid]="isInvalid(form.controls.neighborhood)"
+          />
           @if (fieldError(form.controls.neighborhood); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
@@ -79,7 +99,13 @@
       <div class="flex gap-3">
         <div class="field flex-1">
           <label for="t-phone">טלפון</label>
-          <input pInputText id="t-phone" formControlName="phone" class="w-full" [invalid]="isInvalid(form.controls.phone)" />
+          <input
+            pInputText
+            id="t-phone"
+            formControlName="phone"
+            class="w-full"
+            [invalid]="isInvalid(form.controls.phone)"
+          />
           @if (fieldError(form.controls.phone); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
@@ -87,7 +113,14 @@
 
         <div class="field flex-1">
           <label for="t-contact-email">מייל ליצירת קשר</label>
-          <input pInputText id="t-contact-email" type="email" formControlName="contactEmail" class="w-full" [invalid]="isInvalid(form.controls.contactEmail)" />
+          <input
+            pInputText
+            id="t-contact-email"
+            type="email"
+            formControlName="contactEmail"
+            class="w-full"
+            [invalid]="isInvalid(form.controls.contactEmail)"
+          />
           @if (fieldError(form.controls.contactEmail); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
@@ -99,7 +132,14 @@
 
       <div class="field">
         <label for="t-bio">תקציר (מוצג בספרייה הציבורית)</label>
-        <textarea pTextarea id="t-bio" formControlName="bio" rows="3" class="w-full" [invalid]="isInvalid(form.controls.bio)"></textarea>
+        <textarea
+          pTextarea
+          id="t-bio"
+          formControlName="bio"
+          rows="3"
+          class="w-full"
+          [invalid]="isInvalid(form.controls.bio)"
+        ></textarea>
         @if (fieldError(form.controls.bio); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -115,7 +155,8 @@
             [min]="0"
             styleClass="w-full"
             inputStyleClass="w-full"
-            [invalid]="isInvalid(form.controls.defaultPricePerLesson)" />
+            [invalid]="isInvalid(form.controls.defaultPricePerLesson)"
+          />
           @if (fieldError(form.controls.defaultPricePerLesson); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
@@ -128,7 +169,8 @@
             mode="decimal"
             [min]="0"
             styleClass="w-full"
-            inputStyleClass="w-full" />
+            inputStyleClass="w-full"
+          />
         </div>
         <div class="field">
           <label for="t-price-30">מחיר ל-30 דקות (₪)</label>
@@ -138,7 +180,8 @@
             mode="decimal"
             [min]="0"
             styleClass="w-full"
-            inputStyleClass="w-full" />
+            inputStyleClass="w-full"
+          />
         </div>
         <div class="field">
           <label for="t-duration">משך שיעור (דקות) *</label>
@@ -150,17 +193,28 @@
             [suffix]="' דק׳'"
             styleClass="w-full"
             inputStyleClass="w-full"
-            [invalid]="isInvalid(form.controls.defaultDurationMinutes)" />
+            [invalid]="isInvalid(form.controls.defaultDurationMinutes)"
+          />
           @if (fieldError(form.controls.defaultDurationMinutes); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
         </div>
       </div>
-      <small class="block -mt-2 mb-3 text-color-secondary">משמשים כברירת מחדל בקביעת שיעור חדש ובחישוב הסכום בסיום שיעור. מחיר ל-45 או ל-30 דקות שנשאר ריק יחושב יחסית למחיר לשעה. ניתן לקבוע ערך שונה לכל תלמיד בכרטיס שלו.</small>
+      <small class="block -mt-2 mb-3 text-color-secondary"
+        >משמשים כברירת מחדל בקביעת שיעור חדש ובחישוב הסכום בסיום שיעור. מחיר ל-45 או ל-30 דקות שנשאר
+        ריק יחושב יחסית למחיר לשעה. ניתן לקבוע ערך שונה לכל תלמיד בכרטיס שלו.</small
+      >
 
       <div class="field">
         <label for="t-rules">כללי ביטול ותשלום</label>
-        <textarea pTextarea id="t-rules" formControlName="rulesText" rows="3" class="w-full" [invalid]="isInvalid(form.controls.rulesText)"></textarea>
+        <textarea
+          pTextarea
+          id="t-rules"
+          formControlName="rulesText"
+          rows="3"
+          class="w-full"
+          [invalid]="isInvalid(form.controls.rulesText)"
+        ></textarea>
         @if (fieldError(form.controls.rulesText); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -172,7 +226,11 @@
       </div>
 
       <div class="field flex align-items-center gap-2">
-        <p-checkbox inputId="t-acceptingStudents" formControlName="acceptingStudents" [binary]="true" />
+        <p-checkbox
+          inputId="t-acceptingStudents"
+          formControlName="acceptingStudents"
+          [binary]="true"
+        />
         <label for="t-acceptingStudents" class="m-0">מקבלת תלמידות חדשות</label>
       </div>
       <small class="block -mt-2 mb-3" style="color: var(--p-text-muted-color)">
@@ -193,13 +251,16 @@
       inputId="t-subjects"
       [selected]="subjectNames()"
       (selectedChange)="onSubjectsChange($event)"
-      [suggestions]="allSuggestions()" />
+      [suggestions]="allSuggestions()"
+    />
 
     @if (subjectsError(); as msg) {
       <small role="alert" class="field-error block mt-1">{{ msg }}</small>
     }
     @if (subjectsSaved()) {
-      <small class="block mt-2 text-color-secondary"><i class="pi pi-check text-xs"></i> התחומים נשמרו</small>
+      <small class="block mt-2 text-color-secondary"
+        ><i class="pi pi-check text-xs"></i> התחומים נשמרו</small
+      >
     }
   </p-card>
 

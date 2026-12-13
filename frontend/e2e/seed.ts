@@ -46,7 +46,7 @@ function sharePassword(fromEmail: string, toEmail: string): void {
     `update "AspNetUsers" u set "PasswordHash" = t."PasswordHash", "EmailConfirmed" = true
      from "AspNetUsers" t
      where t."NormalizedEmail" = upper('${fromEmail}') and u."NormalizedEmail" = upper('${toEmail}')
-     returning 1`
+     returning 1`,
   );
   expect(updated, `no account for ${toEmail}`).toBe('1');
 }
@@ -60,7 +60,7 @@ export async function seedPractice(): Promise<Practice> {
   const notes = {
     private: `הערה פרטית של המורה ${run}`,
     forParent: `הערה להורים בלבד ${run}`,
-    forStudent: `הערה לתלמידה ${run}`
+    forStudent: `הערה לתלמידה ${run}`,
   };
   const resourceTitle = `דף תרגול שברים ${run}`;
   const charge = 180;
@@ -70,54 +70,85 @@ export async function seedPractice(): Promise<Practice> {
   confirmEmail(teacherEmail);
   const { accessToken } = await post<{ accessToken: string }>(anonymous, 'auth/login', {
     email: teacherEmail,
-    password
+    password,
   });
   await anonymous.dispose();
 
   const api = await request.newContext({
     baseURL: `${environment.apiUrl}/`,
-    extraHTTPHeaders: { Authorization: `Bearer ${accessToken}` }
+    extraHTTPHeaders: { Authorization: `Bearer ${accessToken}` },
   });
 
   const { id: parentId } = await post<{ id: string }>(api, 'parents', {
     fullName: parent.name,
     gender: 0,
-    email: parent.email
+    email: parent.email,
   });
   const { id: studentId } = await post<{ id: string }>(api, 'students', {
     fullName: student.name,
     gender: 1,
     loginEmail: student.email,
-    parentIds: [parentId]
+    parentIds: [parentId],
   });
 
   // שיעור שהתקיים אתמול ונרשם לו חיוב, ושיעור מחר.
-  const past = await post<{ id: string }>(api, 'lessons', { studentId, startTime: at(-1, 10), endTime: at(-1, 11) });
+  const past = await post<{ id: string }>(api, 'lessons', {
+    studentId,
+    startTime: at(-1, 10),
+    endTime: at(-1, 11),
+  });
   await post(api, `lessons/${past.id}/complete`, {
     completed: true,
     paymentRequired: true,
     amount: charge,
     noteVisibleToStudent: false,
-    noteVisibleToParent: false
+    noteVisibleToParent: false,
   });
   await post(api, 'lessons', { studentId, startTime: at(1, 16), endTime: at(1, 17) });
 
-  await post(api, 'notes', { studentId, content: notes.private, visibleToStudent: false, visibleToParent: false });
-  await post(api, 'notes', { studentId, content: notes.forParent, visibleToStudent: false, visibleToParent: true });
+  await post(api, 'notes', {
+    studentId,
+    content: notes.private,
+    visibleToStudent: false,
+    visibleToParent: false,
+  });
+  await post(api, 'notes', {
+    studentId,
+    content: notes.forParent,
+    visibleToStudent: false,
+    visibleToParent: true,
+  });
   // מסומנת לתלמידה בלבד — השרת מסמן כל הערה שגלויה לתלמידה כגלויה גם להורה.
-  await post(api, 'notes', { studentId, content: notes.forStudent, visibleToStudent: true, visibleToParent: false });
+  await post(api, 'notes', {
+    studentId,
+    content: notes.forStudent,
+    visibleToStudent: true,
+    visibleToParent: false,
+  });
 
-  await post(api, `students/${studentId}/resources`, { title: resourceTitle, url: 'https://example.com/fractions' });
+  await post(api, `students/${studentId}/resources`, {
+    title: resourceTitle,
+    url: 'https://example.com/fractions',
+  });
   await api.dispose();
 
   const teacherApi = () =>
     request.newContext({
       baseURL: `${environment.apiUrl}/`,
-      extraHTTPHeaders: { Authorization: `Bearer ${accessToken}` }
+      extraHTTPHeaders: { Authorization: `Bearer ${accessToken}` },
     });
 
   sharePassword(teacherEmail, parent.email);
   sharePassword(teacherEmail, student.email);
 
-  return { password, teacherApi, teacher: { email: teacherEmail, name: teacherName }, parent, student, notes, resourceTitle, charge };
+  return {
+    password,
+    teacherApi,
+    teacher: { email: teacherEmail, name: teacherName },
+    parent,
+    student,
+    notes,
+    resourceTitle,
+    charge,
+  };
 }

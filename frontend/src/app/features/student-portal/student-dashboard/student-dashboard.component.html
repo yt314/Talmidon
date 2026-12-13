@@ -8,8 +8,15 @@
       icon="pi-calendar"
       tone="primary"
       link="/student/lessons"
-      [value]="nextLesson() ? (nextLesson()!.startTime | ilDate: 'dd/MM HH:mm') : (lessons() === null ? null : '—')"
-      [hint]="nextLessonHint()" />
+      [value]="
+        nextLesson()
+          ? (nextLesson()!.startTime | ilDate: 'dd/MM HH:mm')
+          : lessons() === null
+            ? null
+            : '—'
+      "
+      [hint]="nextLessonHint()"
+    />
   </div>
 
   @if (recentHomework(); as hw) {
@@ -21,7 +28,8 @@
         tone="info"
         link="/student/lessons"
         variant="text"
-        [value]="hw.homework" />
+        [value]="hw.homework"
+      />
     </div>
   }
 </div>
@@ -45,7 +53,8 @@
       [outlined]="true"
       styleClass="mt-3"
       routerLink="/student/lessons"
-      [queryParams]="{ request: 1 }" />
+      [queryParams]="{ request: 1 }"
+    />
   </p-card>
 }
 

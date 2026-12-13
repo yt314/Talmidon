@@ -7,14 +7,16 @@
     (ngModelChange)="onMonthChange($event)"
     [showIcon]="true"
     [readonlyInput]="true"
-    styleClass="w-12rem" />
+    styleClass="w-12rem"
+  />
   <p-button
     label="ייצוא CSV"
     icon="pi pi-download"
     severity="secondary"
     [outlined]="true"
     [disabled]="!report() || report()!.byStudent.length === 0"
-    (onClick)="exportCsv()" />
+    (onClick)="exportCsv()"
+  />
 </app-page-header>
 
 @if (loading()) {
@@ -29,7 +31,8 @@
         label="שיעורים שהתקיימו"
         icon="pi-check-circle"
         tone="primary"
-        [value]="r.completedLessons" />
+        [value]="r.completedLessons"
+      />
     </div>
     <div class="col-6 lg:col-3">
       <app-stat-card
@@ -39,7 +42,8 @@
         label="סה״כ חויב"
         icon="pi-file-edit"
         tone="info"
-        [value]="r.totalCharged + ' ₪'" />
+        [value]="r.totalCharged + ' ₪'"
+      />
     </div>
     <div class="col-6 lg:col-3">
       <app-stat-card
@@ -49,7 +53,8 @@
         label="שולם"
         icon="pi-check-square"
         tone="success"
-        [value]="r.totalPaid + ' ₪'" />
+        [value]="r.totalPaid + ' ₪'"
+      />
     </div>
     <div class="col-6 lg:col-3">
       <app-stat-card
@@ -60,7 +65,8 @@
         icon="pi-wallet"
         [tone]="r.totalOutstanding > 0 ? 'warn' : 'success'"
         [value]="r.totalOutstanding + ' ₪'"
-        [badge]="r.totalOutstanding > 0 ? 'לגבייה' : null" />
+        [badge]="r.totalOutstanding > 0 ? 'לגבייה' : null"
+      />
     </div>
   </div>
 
@@ -89,7 +95,9 @@
                 <td class="text-center">{{ s.lessons }}</td>
                 <td class="text-center">{{ s.charged }} ₪</td>
                 <td class="text-center success-text">{{ s.paid }} ₪</td>
-                <td class="text-center" [class.warn-text]="s.charged - s.paid > 0">{{ s.charged - s.paid }} ₪</td>
+                <td class="text-center" [class.warn-text]="s.charged - s.paid > 0">
+                  {{ s.charged - s.paid }} ₪
+                </td>
               </tr>
             }
           </tbody>
@@ -117,21 +125,46 @@
         [outlined]="true"
         size="small"
         [disabled]="a.byStudent.length === 0"
-        (onClick)="exportAttendanceCsv()" />
+        (onClick)="exportAttendanceCsv()"
+      />
     </div>
 
     <div class="grid mb-3">
       <div class="col-6 lg:col-3">
-        <app-stat-card class="block h-full" label="שעות שלימדת" icon="pi-clock" tone="primary" [value]="a.hours" />
+        <app-stat-card
+          class="block h-full"
+          label="שעות שלימדת"
+          icon="pi-clock"
+          tone="primary"
+          [value]="a.hours"
+        />
       </div>
       <div class="col-6 lg:col-3">
-        <app-stat-card class="block h-full" label="התקיימו" icon="pi-check-circle" tone="success" [value]="a.completed" />
+        <app-stat-card
+          class="block h-full"
+          label="התקיימו"
+          icon="pi-check-circle"
+          tone="success"
+          [value]="a.completed"
+        />
       </div>
       <div class="col-6 lg:col-3">
-        <app-stat-card class="block h-full" label="בוטלו" icon="pi-times-circle" tone="warn" [value]="a.cancelled" />
+        <app-stat-card
+          class="block h-full"
+          label="בוטלו"
+          icon="pi-times-circle"
+          tone="warn"
+          [value]="a.cancelled"
+        />
       </div>
       <div class="col-6 lg:col-3">
-        <app-stat-card class="block h-full" label="לא הגיעו" icon="pi-user-minus" [tone]="a.noShow > 0 ? 'warn' : 'success'" [value]="a.noShow" />
+        <app-stat-card
+          class="block h-full"
+          label="לא הגיעו"
+          icon="pi-user-minus"
+          [tone]="a.noShow > 0 ? 'warn' : 'success'"
+          [value]="a.noShow"
+        />
       </div>
     </div>
 

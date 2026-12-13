@@ -15,8 +15,17 @@ import { ignoreError } from '../../../core/http/ignore-error';
 
 @Component({
   selector: 'app-parent-shell',
-  imports: [RouterLink, RouterOutlet, MenubarModule, ButtonModule, ToastModule, ThemeToggleComponent, UserMenuComponent, MessagesIconComponent],
-  templateUrl: './parent-shell.component.html'
+  imports: [
+    RouterLink,
+    RouterOutlet,
+    MenubarModule,
+    ButtonModule,
+    ToastModule,
+    ThemeToggleComponent,
+    UserMenuComponent,
+    MessagesIconComponent,
+  ],
+  templateUrl: './parent-shell.component.html',
 })
 export class ParentShellComponent implements OnInit {
   private readonly auth = inject(AuthService);
@@ -30,7 +39,8 @@ export class ParentShellComponent implements OnInit {
 
   /** "אמא של רותם, איתי" — התיאור מתחת לשם בתפריט המשתמש. */
   protected readonly roleLabel = computed(() => {
-    const relation = this.gender() === Gender.Male ? 'אבא' : this.gender() === Gender.Female ? 'אמא' : 'הורה';
+    const relation =
+      this.gender() === Gender.Male ? 'אבא' : this.gender() === Gender.Female ? 'אמא' : 'הורה';
     const names = this.childrenNames();
     return names.length > 0 ? `${relation} של ${names.join(', ')}` : relation;
   });
@@ -41,21 +51,21 @@ export class ParentShellComponent implements OnInit {
     { label: 'הערות', icon: 'pi pi-book', routerLink: '/parent/notes' },
     { label: 'הודעות', icon: 'pi pi-comments', routerLink: '/parent/messages' },
     { label: 'חומרי לימוד', icon: 'pi pi-folder-open', routerLink: '/parent/resources' },
-    { label: 'תשלומים', icon: 'pi pi-wallet', routerLink: '/parent/payments' }
+    { label: 'תשלומים', icon: 'pi pi-wallet', routerLink: '/parent/payments' },
   ];
 
   ngOnInit(): void {
     // Only the name, greeting and children's names in the top bar: the portal works without them
     this.parentsService.myProfile().subscribe({
-      next: profile => {
+      next: (profile) => {
         this.fullName.set(profile.fullName);
         this.gender.set(profile.gender);
       },
-      error: ignoreError
+      error: ignoreError,
     });
     this.portalService.myChildren().subscribe({
-      next: children => this.childrenNames.set(children.map(c => c.fullName)),
-      error: ignoreError
+      next: (children) => this.childrenNames.set(children.map((c) => c.fullName)),
+      error: ignoreError,
     });
   }
 

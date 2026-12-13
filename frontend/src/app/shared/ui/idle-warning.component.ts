@@ -22,7 +22,8 @@ import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.di
       [draggable]="false"
       header="עוד רגע מתנתקים"
       [style]="{ width: '26rem', maxWidth: '92vw' }"
-      appendTo="body">
+      appendTo="body"
+    >
       <p class="m-0 mb-3">
         לא הייתה פעילות בחשבון זמן מה, ומטעמי אבטחה נתנתק בעוד
         <strong>{{ idle.secondsLeft() }}</strong> שניות.
@@ -32,7 +33,7 @@ import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.di
         <p-button label="אני כאן, להישאר מחוברת" icon="pi pi-check" (onClick)="idle.keepAlive()" />
       </ng-template>
     </p-dialog>
-  `
+  `,
 })
 export class IdleWarningComponent {
   protected readonly idle = inject(IdleLogoutService);

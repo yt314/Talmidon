@@ -12,11 +12,11 @@ describe('upcomingPortalLessons', () => {
   it('כולל בקשה שממתינה לאישור לצד שיעור מתוזמן', () => {
     const lessons = [
       lesson(LessonStatus.Scheduled, '2026-03-12T14:00:00Z'),
-      lesson(LessonStatus.Requested, '2026-03-11T14:00:00Z')
+      lesson(LessonStatus.Requested, '2026-03-11T14:00:00Z'),
     ];
-    expect(upcomingPortalLessons(lessons, now).map(l => l.status)).toEqual([
+    expect(upcomingPortalLessons(lessons, now).map((l) => l.status)).toEqual([
       LessonStatus.Requested,
-      LessonStatus.Scheduled
+      LessonStatus.Scheduled,
     ]);
   });
 
@@ -29,14 +29,14 @@ describe('upcomingPortalLessons', () => {
     const lessons = [
       lesson(LessonStatus.Cancelled, '2026-03-12T14:00:00Z'),
       lesson(LessonStatus.Completed, '2026-03-12T15:00:00Z'),
-      lesson(LessonStatus.Declined, '2026-03-12T16:00:00Z')
+      lesson(LessonStatus.Declined, '2026-03-12T16:00:00Z'),
     ];
     expect(upcomingPortalLessons(lessons, now)).toEqual([]);
   });
 
   it('מגביל לחמישה, הקרוב ביותר ראשון', () => {
     const lessons = Array.from({ length: 8 }, (_, i) =>
-      lesson(LessonStatus.Scheduled, `2026-03-${20 - i}T14:00:00Z`)
+      lesson(LessonStatus.Scheduled, `2026-03-${20 - i}T14:00:00Z`),
     );
     const result = upcomingPortalLessons(lessons, now);
     expect(result).toHaveLength(5);
@@ -58,7 +58,7 @@ describe('declinedPortalRequests', () => {
   it('אינו מערבב בקשה שעדיין ממתינה או שיעור שבוטל', () => {
     const lessons = [
       lesson(LessonStatus.Requested, '2026-03-12T14:00:00Z'),
-      lesson(LessonStatus.Cancelled, '2026-03-12T15:00:00Z')
+      lesson(LessonStatus.Cancelled, '2026-03-12T15:00:00Z'),
     ];
     expect(declinedPortalRequests(lessons, now)).toEqual([]);
   });
@@ -66,11 +66,11 @@ describe('declinedPortalRequests', () => {
   it('מסדר לפי מועד, הקרוב ביותר ראשון', () => {
     const lessons = [
       lesson(LessonStatus.Declined, '2026-03-14T14:00:00Z'),
-      lesson(LessonStatus.Declined, '2026-03-11T14:00:00Z')
+      lesson(LessonStatus.Declined, '2026-03-11T14:00:00Z'),
     ];
-    expect(declinedPortalRequests(lessons, now).map(l => l.startTime)).toEqual([
+    expect(declinedPortalRequests(lessons, now).map((l) => l.startTime)).toEqual([
       '2026-03-11T14:00:00Z',
-      '2026-03-14T14:00:00Z'
+      '2026-03-14T14:00:00Z',
     ]);
   });
 });

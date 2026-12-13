@@ -13,8 +13,14 @@ import { StudentsService } from '../students.service';
 import { StudentsListComponent } from './students-list.component';
 
 const contact = {
-  id: 'c1', fullName: 'רחל לוי', phone: '0501234567', email: 'rachel@example.com',
-  subject: null, message: 'שלום', status: ContactRequestStatus.New, createdAt: '2026-03-10T10:00:00Z'
+  id: 'c1',
+  fullName: 'רחל לוי',
+  phone: '0501234567',
+  email: 'rachel@example.com',
+  subject: null,
+  message: 'שלום',
+  status: ContactRequestStatus.New,
+  createdAt: '2026-03-10T10:00:00Z',
 };
 
 /**
@@ -36,9 +42,12 @@ describe('StudentsListComponent', () => {
         { provide: StudentsService, useValue: students },
         { provide: ParentsService, useValue: parents },
         { provide: ContactRequestsService, useValue: contacts },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } } },
-        { provide: Router, useValue: { navigate } }
-      ]
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } },
+        },
+        { provide: Router, useValue: { navigate } },
+      ],
     });
     toast = vi.spyOn(TestBed.inject(MessageService), 'add');
     const component = TestBed.createComponent(StudentsListComponent).componentInstance;
@@ -47,12 +56,16 @@ describe('StudentsListComponent', () => {
   }
 
   beforeEach(() => {
-    students = { list: vi.fn(() => of([])), create: vi.fn(() => of({})), resendInvitation: vi.fn(() => of(undefined)) };
+    students = {
+      list: vi.fn(() => of([])),
+      create: vi.fn(() => of({})),
+      resendInvitation: vi.fn(() => of(undefined)),
+    };
     parents = {
       list: vi.fn(() => of([])),
       create: vi.fn(() => of({ id: 'p-new', fullName: 'רחל לוי', email: 'rachel@example.com' })),
       update: vi.fn(() => of(undefined)),
-      resendInvitation: vi.fn(() => of(undefined))
+      resendInvitation: vi.fn(() => of(undefined)),
     };
     contacts = { get: vi.fn(() => of(contact)), updateStatus: vi.fn(() => of(undefined)) };
     navigate = vi.fn(() => Promise.resolve(true));
@@ -65,7 +78,11 @@ describe('StudentsListComponent', () => {
 
     expect(component['showParentDialog']()).toBe(true);
     expect(component['showStudentDialog']()).toBe(false);
-    expect(component['parentForm'].getRawValue()).toMatchObject({ fullName: 'רחל לוי', email: 'rachel@example.com', phone: '0501234567' });
+    expect(component['parentForm'].getRawValue()).toMatchObject({
+      fullName: 'רחל לוי',
+      email: 'rachel@example.com',
+      phone: '0501234567',
+    });
   });
 
   it('ההורה שנוצר מקושר לטופס התלמידה, שנפתח מיד', () => {
@@ -80,11 +97,22 @@ describe('StudentsListComponent', () => {
 
   it('אחרי שמירת התלמידה הפנייה מסומנת "טופלה"', () => {
     const component = create({ fromContact: 'c1' });
-    component['studentForm'].patchValue({ fullName: 'נועה לוי', gender: Gender.Female, birthDate: new Date(2015, 4, 3) });
+    component['studentForm'].patchValue({
+      fullName: 'נועה לוי',
+      gender: Gender.Female,
+      birthDate: new Date(2015, 4, 3),
+    });
 
     component.saveStudent();
 
-    expect(students.create).toHaveBeenCalledWith(expect.objectContaining({ fullName: 'נועה לוי', birthDate: '2015-05-03', gradeLevel: null, loginEmail: null }));
+    expect(students.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        fullName: 'נועה לוי',
+        birthDate: '2015-05-03',
+        gradeLevel: null,
+        loginEmail: null,
+      }),
+    );
     expect(contacts.updateStatus).toHaveBeenCalledWith('c1', ContactRequestStatus.Handled);
   });
 
@@ -173,8 +201,15 @@ describe('StudentsListComponent', () => {
   });
 
   describe('הורים', () => {
-    const parent = (id: string, fullName: string): Parent =>
-      ({ id, fullName, gender: Gender.Female, email: `${id}@example.com`, phone: null, studentCount: 1, accountActivated: false });
+    const parent = (id: string, fullName: string): Parent => ({
+      id,
+      fullName,
+      gender: Gender.Female,
+      email: `${id}@example.com`,
+      phone: null,
+      studentCount: 1,
+      accountActivated: false,
+    });
 
     it('הורה מהלשונית "הורים" לא פותח טופס תלמידה, ונכנס לרשימה לפי הא״ב', () => {
       parents.list = vi.fn(() => of([parent('p1', 'אביבה'), parent('p2', 'תמר')]));
@@ -183,13 +218,22 @@ describe('StudentsListComponent', () => {
       // הרענון מהשרת עוד לא חזר: ההורה צריך להופיע ברשימה כבר עכשיו
       parents.list.mockReturnValue(NEVER);
       component.openParentDialog();
-      component['parentForm'].patchValue({ fullName: 'מרים', gender: Gender.Female, email: 'p3@example.com' });
+      component['parentForm'].patchValue({
+        fullName: 'מרים',
+        gender: Gender.Female,
+        email: 'p3@example.com',
+      });
 
       component.saveParent();
 
-      expect(parents.create).toHaveBeenCalledWith({ fullName: 'מרים', gender: Gender.Female, email: 'p3@example.com', phone: null });
+      expect(parents.create).toHaveBeenCalledWith({
+        fullName: 'מרים',
+        gender: Gender.Female,
+        email: 'p3@example.com',
+        phone: null,
+      });
       expect(component['showStudentDialog']()).toBe(false);
-      expect(component['parents']().map(p => p.fullName)).toEqual(['אביבה', 'מרים', 'תמר']);
+      expect(component['parents']().map((p) => p.fullName)).toEqual(['אביבה', 'מרים', 'תמר']);
     });
 
     it('הורה חדש מתוך טופס התלמידה מצטרף להורים שכבר נבחרו', () => {
@@ -197,7 +241,11 @@ describe('StudentsListComponent', () => {
       component.openStudentDialog();
       component['studentForm'].controls.parentIds.setValue(['p1']);
       component.openParentDialogForStudent();
-      component['parentForm'].patchValue({ fullName: 'רחל', gender: Gender.Female, email: 'r@example.com' });
+      component['parentForm'].patchValue({
+        fullName: 'רחל',
+        gender: Gender.Female,
+        email: 'r@example.com',
+      });
 
       component.saveParent();
 
@@ -212,22 +260,36 @@ describe('StudentsListComponent', () => {
       expect(component['parentForm'].controls.email.touched).toBe(true);
 
       parents.create = vi.fn(() => throwError(() => ({ error: { message: 'המייל כבר רשום' } })));
-      component['parentForm'].patchValue({ fullName: 'רחל', gender: Gender.Female, email: 'r@example.com' });
+      component['parentForm'].patchValue({
+        fullName: 'רחל',
+        gender: Gender.Female,
+        email: 'r@example.com',
+      });
       component.saveParent();
       expect(component['savingParent']()).toBe(false);
       expect(component['showParentDialog']()).toBe(true);
-      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'המייל כבר רשום' }));
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ severity: 'error', detail: 'המייל כבר רשום' }),
+      );
     });
 
     it('עריכת הורה: הטופס נפתח עם הפרטים, וטלפון ריק נשמר כ-null', () => {
       const component = create();
       component.openEditParentDialog({ ...parent('p1', 'אביבה'), phone: '050-1111111' });
-      expect(component['editParentForm'].getRawValue()).toEqual({ fullName: 'אביבה', gender: Gender.Female, phone: '050-1111111' });
+      expect(component['editParentForm'].getRawValue()).toEqual({
+        fullName: 'אביבה',
+        gender: Gender.Female,
+        phone: '050-1111111',
+      });
 
       component['editParentForm'].patchValue({ phone: '' });
       component.saveEditParent();
 
-      expect(parents.update).toHaveBeenCalledWith('p1', { fullName: 'אביבה', gender: Gender.Female, phone: null });
+      expect(parents.update).toHaveBeenCalledWith('p1', {
+        fullName: 'אביבה',
+        gender: Gender.Female,
+        phone: null,
+      });
       expect(component['showEditParentDialog']()).toBe(false);
       expect(parents.list).toHaveBeenCalledTimes(2);
     });
@@ -257,7 +319,9 @@ describe('StudentsListComponent', () => {
       component.resendParentInvitation(parent('p1', 'אביבה'));
       expect(parents.resendInvitation).toHaveBeenCalledWith('p1');
       expect(component['resendingId']()).toBeNull();
-      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', detail: 'p1@example.com' }));
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ severity: 'success', detail: 'p1@example.com' }),
+      );
 
       parents.resendInvitation = vi.fn(() => throwError(() => new Error('x')));
       component.resendParentInvitation(parent('p1', 'אביבה'));
@@ -269,8 +333,16 @@ describe('StudentsListComponent', () => {
 
   describe('תלמידות', () => {
     const item = (extra: Partial<StudentListItem> = {}): StudentListItem => ({
-      id: 's1', fullName: 'נועה כהן', gradeLevel: "ה'", isActive: true, hasLogin: true, parentCount: 2,
-      defaultPricePerLesson: 150, defaultDurationMinutes: 45, accountActivated: false, ...extra
+      id: 's1',
+      fullName: 'נועה כהן',
+      gradeLevel: "ה'",
+      isActive: true,
+      hasLogin: true,
+      parentCount: 2,
+      defaultPricePerLesson: 150,
+      defaultDurationMinutes: 45,
+      accountActivated: false,
+      ...extra,
     });
 
     it('שליחה חוזרת של הזמנה לתלמידה לא פותחת גם את הכרטיס שלה', () => {
@@ -282,7 +354,9 @@ describe('StudentsListComponent', () => {
 
       expect(stop).toHaveBeenCalled();
       expect(students.resendInvitation).toHaveBeenCalledWith('s1');
-      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', detail: 'נועה כהן' }));
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ severity: 'success', detail: 'נועה כהן' }),
+      );
     });
 
     it('שליחה חוזרת שנכשלה — הודעה, והרשימה מתרעננת', () => {
@@ -329,31 +403,54 @@ describe('StudentsListComponent', () => {
     it('טעינה שנכשלה לא משאירה את המסך בטעינה, ומודיעה — כדי שלא תיראה כמו "אין תלמידים"', () => {
       students.list = vi.fn(() => throwError(() => new Error('x')));
       expect(create()['loading']()).toBe(false);
-      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'טעינת התלמידים נכשלה.' }));
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ severity: 'error', detail: 'טעינת התלמידים נכשלה.' }),
+      );
     });
 
     it('רשימת הורים שלא נטענה — הודעה, ולא "אין הורים עדיין" בשקט', () => {
       parents.list = vi.fn(() => throwError(() => new Error('x')));
       const component = create();
       expect(component['parents']()).toEqual([]);
-      expect(toast).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'טעינת ההורים נכשלה.' }));
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({ severity: 'error', detail: 'טעינת ההורים נכשלה.' }),
+      );
     });
 
     it('ייצוא: שורה לכל תלמידה, עם ערכים חסרים כריקים', async () => {
-      students.list = vi.fn(() => of([item(), item({ id: 's2', fullName: 'איתי', gradeLevel: null, isActive: false, defaultPricePerLesson: null, defaultDurationMinutes: null })]));
+      students.list = vi.fn(() =>
+        of([
+          item(),
+          item({
+            id: 's2',
+            fullName: 'איתי',
+            gradeLevel: null,
+            isActive: false,
+            defaultPricePerLesson: null,
+            defaultDurationMinutes: null,
+          }),
+        ]),
+      );
       let blob: Blob | undefined;
-      vi.spyOn(URL, 'createObjectURL').mockImplementation(b => { blob = b as Blob; return 'blob:x'; });
+      vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => {
+        blob = b as Blob;
+        return 'blob:x';
+      });
       vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
-      const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+      const click = vi
+        .spyOn(HTMLAnchorElement.prototype, 'click')
+        .mockImplementation(() => undefined);
       const component = create();
 
       component.exportStudents();
 
-      expect((click.mock.instances[0] as unknown as HTMLAnchorElement).download).toBe('תלמידים.csv');
+      expect((click.mock.instances[0] as unknown as HTMLAnchorElement).download).toBe(
+        'תלמידים.csv',
+      );
       expect((await blob!.text()).split('\r\n')).toEqual([
         'שם,כיתה,סטטוס,מספר הורים,מחיר לשיעור,משך (דק׳)',
         "נועה כהן,ה',פעיל,2,150,45",
-        'איתי,,לא פעיל,2,,'
+        'איתי,,לא פעיל,2,,',
       ]);
     });
   });

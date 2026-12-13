@@ -1,4 +1,8 @@
-<app-page-header title="הודעות" icon="pi-comments" subtitle="כאן אפשר לכתוב למורה ולקרוא את מה שהיא עונה.">
+<app-page-header
+  title="הודעות"
+  icon="pi-comments"
+  subtitle="כאן אפשר לכתוב למורה ולקרוא את מה שהיא עונה."
+>
   <p-button label="פנייה חדשה" icon="pi pi-pencil" (onClick)="composeOpen.set(true)" />
 </app-page-header>
 
@@ -9,7 +13,8 @@
   <app-empty-state
     icon="pi-comments"
     title="אין עדיין הודעות"
-    hint="אפשר לשאול את המורה שאלה, לבקש משהו, או להגיב על הערה שקיבלת.">
+    hint="אפשר לשאול את המורה שאלה, לבקש משהו, או להגיב על הערה שקיבלת."
+  >
     <p-button label="פנייה חדשה" icon="pi pi-pencil" (onClick)="composeOpen.set(true)" />
   </app-empty-state>
 } @else {
@@ -19,7 +24,8 @@
         [threads]="threads()"
         [selectedId]="selected()?.id ?? null"
         perspective="portal"
-        (select)="open($event)" />
+        (select)="open($event)"
+      />
     </aside>
 
     <div class="messages-pane messages-pane-conversation">
@@ -29,7 +35,8 @@
           [me]="me"
           [sending]="sending()"
           (send)="send($event)"
-          (back)="close()" />
+          (back)="close()"
+        />
       } @else {
         <div class="messages-placeholder">
           <i class="pi pi-comments"></i>
@@ -45,7 +52,8 @@
   [(visible)]="composeOpen"
   [modal]="true"
   [draggable]="false"
-  [style]="{ width: '32rem', maxWidth: '95vw' }">
+  [style]="{ width: '32rem', maxWidth: '95vw' }"
+>
   <div class="flex flex-column gap-3">
     @if (isParent) {
       <div class="flex flex-column gap-1">
@@ -59,7 +67,8 @@
           (ngModelChange)="childId.set($event)"
           placeholder="בחירת ילד"
           appendTo="body"
-          styleClass="w-full" />
+          styleClass="w-full"
+        />
       </div>
     }
 
@@ -77,7 +86,8 @@
         id="pm-subject"
         maxlength="200"
         [ngModel]="subject()"
-        (ngModelChange)="subject.set($event)" />
+        (ngModelChange)="subject.set($event)"
+      />
     </div>
 
     <div class="flex flex-column gap-1">
@@ -88,12 +98,19 @@
         rows="5"
         maxlength="4000"
         [ngModel]="body()"
-        (ngModelChange)="body.set($event)"></textarea>
+        (ngModelChange)="body.set($event)"
+      ></textarea>
     </div>
   </div>
 
   <ng-template pTemplate="footer">
     <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="composeOpen.set(false)" />
-    <p-button label="שליחה" icon="pi pi-send" [loading]="sending()" [disabled]="!canSend()" (onClick)="startThread()" />
+    <p-button
+      label="שליחה"
+      icon="pi pi-send"
+      [loading]="sending()"
+      [disabled]="!canSend()"
+      (onClick)="startThread()"
+    />
   </ng-template>
 </p-dialog>

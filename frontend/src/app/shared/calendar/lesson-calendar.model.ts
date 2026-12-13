@@ -1,4 +1,5 @@
-export type CalendarEventKind = 'lesson' | 'request' | 'change-reschedule' | 'change-cancel' | 'personal';
+export type CalendarEventKind =
+  'lesson' | 'request' | 'change-reschedule' | 'change-cancel' | 'personal';
 
 export interface CalendarEventExtendedProps {
   kind: CalendarEventKind;

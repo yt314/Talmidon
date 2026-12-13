@@ -14,8 +14,17 @@ import { ReportsService } from './reports.service';
 
 @Component({
   selector: 'app-reports',
-  imports: [FormsModule, ButtonModule, CardModule, DatePickerModule, SkeletonModule, PageHeaderComponent, StatCardComponent, SpotlightDirective],
-  templateUrl: './reports.component.html'
+  imports: [
+    FormsModule,
+    ButtonModule,
+    CardModule,
+    DatePickerModule,
+    SkeletonModule,
+    PageHeaderComponent,
+    StatCardComponent,
+    SpotlightDirective,
+  ],
+  templateUrl: './reports.component.html',
 })
 export class ReportsComponent implements OnInit {
   private readonly reportsService = inject(ReportsService);
@@ -40,18 +49,18 @@ export class ReportsComponent implements OnInit {
     const date = this.month();
     this.loading.set(true);
     this.reportsService.attendanceReport(date.getFullYear(), date.getMonth() + 1).subscribe({
-      next: report => this.attendance.set(report),
-      error: () => this.attendance.set(null)
+      next: (report) => this.attendance.set(report),
+      error: () => this.attendance.set(null),
     });
     this.reportsService.incomeReport(date.getFullYear(), date.getMonth() + 1).subscribe({
-      next: report => {
+      next: (report) => {
         this.report.set(report);
         this.loading.set(false);
       },
       error: () => {
         this.report.set(null);
         this.loading.set(false);
-      }
+      },
     });
   }
 
@@ -61,8 +70,15 @@ export class ReportsComponent implements OnInit {
 
     const rows: (string | number)[][] = [
       ['תלמיד', 'התקיימו', 'בוטלו', 'לא הגיע', 'שעות', 'אחוז החמצה'],
-      ...report.byStudent.map(s => [s.studentName, s.completed, s.cancelled, s.noShow, s.hours, s.missedPercent + '%']),
-      ['סה״כ', report.completed, report.cancelled, report.noShow, report.hours, '']
+      ...report.byStudent.map((s) => [
+        s.studentName,
+        s.completed,
+        s.cancelled,
+        s.noShow,
+        s.hours,
+        s.missedPercent + '%',
+      ]),
+      ['סה״כ', report.completed, report.cancelled, report.noShow, report.hours, ''],
     ];
     downloadCsv(`נוכחות-${report.year}-${String(report.month).padStart(2, '0')}.csv`, rows);
   }
@@ -73,8 +89,20 @@ export class ReportsComponent implements OnInit {
 
     const rows: (string | number)[][] = [
       ['תלמיד', 'שיעורים', 'חויב (₪)', 'שולם (₪)', 'נותר (₪)'],
-      ...report.byStudent.map(s => [s.studentName, s.lessons, s.charged, s.paid, s.charged - s.paid]),
-      ['סה״כ', report.completedLessons, report.totalCharged, report.totalPaid, report.totalOutstanding]
+      ...report.byStudent.map((s) => [
+        s.studentName,
+        s.lessons,
+        s.charged,
+        s.paid,
+        s.charged - s.paid,
+      ]),
+      [
+        'סה״כ',
+        report.completedLessons,
+        report.totalCharged,
+        report.totalPaid,
+        report.totalOutstanding,
+      ],
     ];
     const name = `דוח-הכנסות-${report.year}-${String(report.month).padStart(2, '0')}.csv`;
     downloadCsv(name, rows);

@@ -19,7 +19,7 @@ export class TeacherPhoto {
 
   constructor(
     private readonly profileService: TeacherProfileService,
-    private readonly onUploaded: () => void = () => undefined
+    private readonly onUploaded: () => void = () => undefined,
   ) {}
 
   show(teacherId: string, photoVersion: number | null): void {
@@ -43,12 +43,12 @@ export class TeacherPhoto {
     try {
       const square = await cropToSquareJpeg(file);
       this.profileService.uploadPhoto(square).subscribe({
-        next: result => {
+        next: (result) => {
           this.busy.set(false);
           this.url.set(teacherPhotoUrl(this.teacherId, result.photoVersion));
           this.onUploaded();
         },
-        error: err => this.fail(err, 'העלאת התמונה נכשלה.')
+        error: (err) => this.fail(err, 'העלאת התמונה נכשלה.'),
       });
     } catch {
       this.busy.set(false);
@@ -63,7 +63,7 @@ export class TeacherPhoto {
         this.busy.set(false);
         this.url.set(null);
       },
-      error: err => this.fail(err, 'מחיקת התמונה נכשלה.')
+      error: (err) => this.fail(err, 'מחיקת התמונה נכשלה.'),
     });
   }
 

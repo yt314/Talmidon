@@ -1,8 +1,14 @@
-
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
-import { PortalResource, StudentResource, resourceColor, resourceHost, resourceIcon, resourceKindLabel } from './resources.models';
+import {
+  PortalResource,
+  StudentResource,
+  resourceColor,
+  resourceHost,
+  resourceIcon,
+  resourceKindLabel,
+} from './resources.models';
 import { IsraelDatePipe } from '../../core/i18n/israel-date.pipe';
 
 /**
@@ -12,7 +18,7 @@ import { IsraelDatePipe } from '../../core/i18n/israel-date.pipe';
  */
 @Component({
   selector: 'app-resource-list',
-  imports: [ ButtonModule, TooltipModule, IsraelDatePipe],
+  imports: [ButtonModule, TooltipModule, IsraelDatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ul class="resource-list">
@@ -22,7 +28,13 @@ import { IsraelDatePipe } from '../../core/i18n/israel-date.pipe';
 
           <div class="resource-body">
             <!-- noopener/noreferrer: הקישור חיצוני ומגיע מתוכן שהמורה הזינה -->
-            <a class="resource-title" [href]="resource.url" target="_blank" rel="noopener noreferrer">{{ resource.title }}</a>
+            <a
+              class="resource-title"
+              [href]="resource.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              >{{ resource.title }}</a
+            >
             <span class="resource-meta">
               {{ kindLabel(resource.url) }} · {{ host(resource.url) }}
               @if (showStudentName()) {
@@ -44,12 +56,13 @@ import { IsraelDatePipe } from '../../core/i18n/israel-date.pipe';
               pTooltip="מחיקה"
               tooltipPosition="top"
               [ariaLabel]="'מחיקת ' + resource.title"
-              (onClick)="remove.emit(resource)" />
+              (onClick)="remove.emit(resource)"
+            />
           }
         </li>
       }
     </ul>
-  `
+  `,
 })
 export class ResourceListComponent {
   readonly resources = input.required<readonly StudentResource[]>();

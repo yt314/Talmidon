@@ -17,13 +17,13 @@ export class AiService {
   loadAvailability(): void {
     if (this.availability() !== null) return;
     this.http.get<AiAvailability>(`${this.api}/availability`).subscribe({
-      next: value => {
+      next: (value) => {
         this.availability.set(value);
         this.lessonPlannerAvailable.set(value.lessonPlanner);
         this.provider.set(value.provider);
       },
       // תקלה ברשת אינה סיבה להסתיר את הכפתור לתמיד — פשוט לא נדע, וננסה שוב בכניסה הבאה
-      error: () => undefined
+      error: () => undefined,
     });
   }
 

@@ -14,8 +14,16 @@ import { passwordPolicyValidator, passwordsMatchValidator } from '../../../core/
 
 @Component({
   selector: 'app-account-settings',
-  imports: [ReactiveFormsModule, ButtonModule, CardModule, MessageModule, PasswordModule, PageHeaderComponent, DataExportComponent],
-  templateUrl: './account-settings.component.html'
+  imports: [
+    ReactiveFormsModule,
+    ButtonModule,
+    CardModule,
+    MessageModule,
+    PasswordModule,
+    PageHeaderComponent,
+    DataExportComponent,
+  ],
+  templateUrl: './account-settings.component.html',
 })
 export class AccountSettingsComponent {
   private readonly fb = inject(FormBuilder);
@@ -33,9 +41,9 @@ export class AccountSettingsComponent {
     {
       currentPassword: ['', [Validators.required]],
       newPassword: ['', [Validators.required, Validators.maxLength(100), passwordPolicyValidator]],
-      confirmNewPassword: ['', [Validators.required]]
+      confirmNewPassword: ['', [Validators.required]],
     },
-    { validators: passwordsMatchValidator('newPassword', 'confirmNewPassword') }
+    { validators: passwordsMatchValidator('newPassword', 'confirmNewPassword') },
   );
 
   submit(): void {
@@ -51,10 +59,10 @@ export class AccountSettingsComponent {
         this.auth.clearSession();
         this.router.navigate(['/login'], { queryParams: { passwordChanged: 1 } });
       },
-      error: err => {
+      error: (err) => {
         this.saving.set(false);
         this.error.set(extractErrorMessage(err, 'שינוי הסיסמה נכשל.'));
-      }
+      },
     });
   }
 }

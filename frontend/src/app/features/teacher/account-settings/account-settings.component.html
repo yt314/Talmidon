@@ -22,7 +22,8 @@
         styleClass="w-full"
         inputStyleClass="w-full"
         autocomplete="current-password"
-        [invalid]="isInvalid(form.controls.currentPassword)" />
+        [invalid]="isInvalid(form.controls.currentPassword)"
+      />
       @if (fieldError(form.controls.currentPassword); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -41,7 +42,8 @@
         styleClass="w-full"
         inputStyleClass="w-full"
         autocomplete="new-password"
-        [invalid]="isInvalid(form.controls.newPassword)" />
+        [invalid]="isInvalid(form.controls.newPassword)"
+      />
       @if (fieldError(form.controls.newPassword); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -57,13 +59,20 @@
         styleClass="w-full"
         inputStyleClass="w-full"
         autocomplete="new-password"
-        [invalid]="isInvalid(form.controls.confirmNewPassword)" />
+        [invalid]="isInvalid(form.controls.confirmNewPassword)"
+      />
       @if (fieldError(form.controls.confirmNewPassword); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
     </div>
 
-    <p-button type="submit" label="עדכון סיסמה" icon="pi pi-lock" [loading]="saving()" styleClass="w-full" />
+    <p-button
+      type="submit"
+      label="עדכון סיסמה"
+      icon="pi pi-lock"
+      [loading]="saving()"
+      styleClass="w-full"
+    />
   </form>
 </p-card>
 

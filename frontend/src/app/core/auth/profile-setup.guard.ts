@@ -27,7 +27,7 @@ export const profileSetupGuard: CanActivateChildFn = (_childRoute, state) => {
   if (known !== null) return of(known ? true : router.createUrlTree(['/app/setup']));
 
   return setup.load().pipe(
-    map(profile => (profile.isProfileComplete ? true : router.createUrlTree(['/app/setup']))),
-    catchError(() => of(true))
+    map((profile) => (profile.isProfileComplete ? true : router.createUrlTree(['/app/setup']))),
+    catchError(() => of(true)),
   ) as Observable<boolean | UrlTree>;
 };

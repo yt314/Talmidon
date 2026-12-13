@@ -12,7 +12,7 @@ const at = (day: number, hour: number, minute = 0) => new Date(2026, 2, day, hou
 
 const students = [
   { id: 's1', fullName: 'דנה', defaultDurationMinutes: 45 },
-  { id: 's2', fullName: 'יעל', defaultDurationMinutes: null }
+  { id: 's2', fullName: 'יעל', defaultDurationMinutes: null },
 ] as StudentListItem[];
 
 describe('AddLessonDialogComponent', () => {
@@ -27,9 +27,13 @@ describe('AddLessonDialogComponent', () => {
     confirmations = [];
     TestBed.configureTestingModule({
       imports: [AddLessonDialogComponent],
-      providers: [MessageService, ConfirmationService, { provide: LessonsService, useValue: { create, createSeries } }]
+      providers: [
+        MessageService,
+        ConfirmationService,
+        { provide: LessonsService, useValue: { create, createSeries } },
+      ],
     });
-    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation(c => {
+    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation((c) => {
       confirmations.push(c);
       return TestBed.inject(ConfirmationService);
     });
@@ -65,17 +69,31 @@ describe('AddLessonDialogComponent', () => {
 
     component['save']();
 
-    expect(create).toHaveBeenCalledWith({ studentId: 's1', startTime: at(10, 14).toISOString(), endTime: at(10, 15).toISOString() });
+    expect(create).toHaveBeenCalledWith({
+      studentId: 's1',
+      startTime: at(10, 14).toISOString(),
+      endTime: at(10, 15).toISOString(),
+    });
     expect(confirmations).toHaveLength(0);
   });
 
   it('מזהיר על שיעור קיים באותה שעה, וקובע רק אחרי אישור', () => {
-    const existing = { id: 'x', studentName: 'יעל', status: LessonStatus.Scheduled, startTime: at(10, 14).toISOString(), endTime: at(10, 15).toISOString() } as Lesson;
+    const existing = {
+      id: 'x',
+      studentName: 'יעל',
+      status: LessonStatus.Scheduled,
+      startTime: at(10, 14).toISOString(),
+      endTime: at(10, 15).toISOString(),
+    } as Lesson;
     const fixture = TestBed.createComponent(AddLessonDialogComponent);
     fixture.componentRef.setInput('lessons', [existing]);
     const dialog = fixture.componentInstance;
     dialog.open('s1');
-    dialog['form'].patchValue({ date: at(10, 0), startTime: at(10, 14, 30), endTime: at(10, 15, 30) });
+    dialog['form'].patchValue({
+      date: at(10, 0),
+      startTime: at(10, 14, 30),
+      endTime: at(10, 15, 30),
+    });
 
     dialog['save']();
 
@@ -87,20 +105,35 @@ describe('AddLessonDialogComponent', () => {
 
   it('שיעור חוזר נשלח כסדרה עם מספר השיעורים', () => {
     component.open('s1');
-    form().patchValue({ date: at(10, 0), startTime: at(10, 14), endTime: at(10, 15), recurring: true, occurrenceCount: 8 });
+    form().patchValue({
+      date: at(10, 0),
+      startTime: at(10, 14),
+      endTime: at(10, 15),
+      recurring: true,
+      occurrenceCount: 8,
+    });
 
     component['save']();
 
     expect(create).not.toHaveBeenCalled();
-    expect(createSeries).toHaveBeenCalledWith(expect.objectContaining({
-      studentId: 's1', endCondition: LessonSeriesEndCondition.Count, occurrenceCount: 8, endDate: null
-    }));
+    expect(createSeries).toHaveBeenCalledWith(
+      expect.objectContaining({
+        studentId: 's1',
+        endCondition: LessonSeriesEndCondition.Count,
+        occurrenceCount: 8,
+        endDate: null,
+      }),
+    );
   });
 
   it('סדרה "עד תאריך" בלי תאריך אינה נשלחת', () => {
     component.open('s1');
     form().patchValue({
-      date: at(10, 0), startTime: at(10, 14), endTime: at(10, 15), recurring: true, endCondition: LessonSeriesEndCondition.EndDate
+      date: at(10, 0),
+      startTime: at(10, 14),
+      endTime: at(10, 15),
+      recurring: true,
+      endCondition: LessonSeriesEndCondition.EndDate,
     });
 
     component['save']();

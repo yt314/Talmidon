@@ -16,7 +16,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       }
       <div class="empty-state-action"><ng-content /></div>
     </div>
-  `
+  `,
 })
 export class EmptyStateComponent {
   readonly icon = input('pi-inbox');

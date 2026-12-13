@@ -1,9 +1,5 @@
 @if (activeGame() === null) {
-  <app-page-header
-    title="משחקים"
-    icon="pi-star"
-    subtitle="תרגול קצר בחשבון, אנגלית והבנת הנקרא."
-  />
+  <app-page-header title="משחקים" icon="pi-star" subtitle="תרגול קצר בחשבון, אנגלית והבנת הנקרא." />
 
   <div class="game-grid">
     @for (game of games; track game.id) {
@@ -18,7 +14,13 @@
   </div>
 } @else {
   <app-page-header [title]="gameTitle()" icon="pi-star">
-    <p-button label="חזרה למשחקים" icon="pi pi-arrow-right" severity="secondary" [text]="true" (onClick)="back()" />
+    <p-button
+      label="חזרה למשחקים"
+      icon="pi pi-arrow-right"
+      severity="secondary"
+      [text]="true"
+      (onClick)="back()"
+    />
   </app-page-header>
 
   <p-card>
@@ -39,7 +41,9 @@
           </p>
         }
         @if (best() > 0) {
-          <p class="mt-3 mb-0"><p-tag [value]="'השיא שלך: ' + best()" severity="warn" icon="pi pi-star-fill" /></p>
+          <p class="mt-3 mb-0">
+            <p-tag [value]="'השיא שלך: ' + best()" severity="warn" icon="pi pi-star-fill" />
+          </p>
         }
         <div class="mt-4">
           <p-button label="התחלה" icon="pi pi-play" size="large" (onClick)="start()" />
@@ -55,7 +59,9 @@
         </div>
         @if (activeGame() !== 'reading') {
           <div class="text-center">
-            <div class="game-stat-value" [class.game-timer-low]="secondsLeft() <= 10">{{ secondsLeft() }}</div>
+            <div class="game-stat-value" [class.game-timer-low]="secondsLeft() <= 10">
+              {{ secondsLeft() }}
+            </div>
             <div class="game-stat-label">שניות</div>
           </div>
           <div class="text-center">
@@ -139,7 +145,12 @@
         }
         <div class="mt-4 flex gap-2 justify-content-center flex-wrap">
           <p-button label="עוד סבב" icon="pi pi-replay" (onClick)="start()" />
-          <p-button label="חזרה למשחקים" severity="secondary" [outlined]="true" (onClick)="back()" />
+          <p-button
+            label="חזרה למשחקים"
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="back()"
+          />
         </div>
       </div>
     }

@@ -26,12 +26,18 @@ import { AutoCompleteModule, AutoCompleteSelectEvent } from 'primeng/autocomplet
       [showEmptyMessage]="false"
       [placeholder]="placeholder()"
       styleClass="w-full"
-      inputStyleClass="w-full" />
+      inputStyleClass="w-full"
+    />
 
     @if (selected().length > 0) {
       <div class="chip-row mt-2">
         @for (name of selected(); track name) {
-          <button type="button" class="subject-chip" (click)="remove(name)" [attr.aria-label]="'הסרת ' + name">
+          <button
+            type="button"
+            class="subject-chip"
+            (click)="remove(name)"
+            [attr.aria-label]="'הסרת ' + name"
+          >
             {{ name }}
             <i class="pi pi-times"></i>
           </button>
@@ -52,7 +58,7 @@ import { AutoCompleteModule, AutoCompleteSelectEvent } from 'primeng/autocomplet
         </div>
       </div>
     }
-  `
+  `,
 })
 export class SubjectPickerComponent {
   /** התחומים שנבחרו. דו-כיווני — ההורה מקבל כל שינוי. */
@@ -70,15 +76,19 @@ export class SubjectPickerComponent {
 
   /** מה שעדיין לא נבחר — משמש גם לרשימה הנפתחת וגם לרשת הלחיצה. */
   private readonly available = computed(() => {
-    const chosen = new Set(this.selected().map(n => n.toLowerCase()));
-    return this.suggestions().filter(name => !chosen.has(name.toLowerCase()));
+    const chosen = new Set(this.selected().map((n) => n.toLowerCase()));
+    return this.suggestions().filter((name) => !chosen.has(name.toLowerCase()));
   });
 
   protected readonly quickPicks = computed(() => this.available().slice(0, this.quickPickCount()));
 
   protected filter(event: { query: string }): void {
     const query = event.query.trim().toLowerCase();
-    this.filtered.set(this.available().filter(name => !query || name.toLowerCase().includes(query)).slice(0, 20));
+    this.filtered.set(
+      this.available()
+        .filter((name) => !query || name.toLowerCase().includes(query))
+        .slice(0, 20),
+    );
   }
 
   protected pick(event: AutoCompleteSelectEvent): void {
@@ -97,7 +107,7 @@ export class SubjectPickerComponent {
   protected add(name: string): void {
     const clean = name.trim();
     if (!clean) return;
-    if (this.selected().some(n => n.toLowerCase() === clean.toLowerCase())) {
+    if (this.selected().some((n) => n.toLowerCase() === clean.toLowerCase())) {
       this.query = '';
       return;
     }
@@ -106,6 +116,6 @@ export class SubjectPickerComponent {
   }
 
   protected remove(name: string): void {
-    this.selected.set(this.selected().filter(n => n !== name));
+    this.selected.set(this.selected().filter((n) => n !== name));
   }
 }

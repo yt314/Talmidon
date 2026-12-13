@@ -1,4 +1,13 @@
-import { DOCUMENT, Component, ChangeDetectionStrategy, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  DOCUMENT,
+  Component,
+  ChangeDetectionStrategy,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { MessageService } from 'primeng/api';
@@ -29,7 +38,8 @@ import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.di
           [icon]="copied() ? 'pi pi-check' : 'pi pi-copy'"
           size="small"
           [outlined]="!copied()"
-          (onClick)="copy()" />
+          (onClick)="copy()"
+        />
         <p-button
           icon="pi pi-whatsapp"
           severity="success"
@@ -38,7 +48,8 @@ import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.di
           pTooltip="שליחה בוואטסאפ"
           tooltipPosition="top"
           ariaLabel="שליחה בוואטסאפ"
-          (onClick)="shareWhatsapp()" />
+          (onClick)="shareWhatsapp()"
+        />
         <p-button
           icon="pi pi-envelope"
           severity="secondary"
@@ -47,7 +58,8 @@ import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.di
           pTooltip="שליחה במייל"
           tooltipPosition="top"
           ariaLabel="שליחה במייל"
-          (onClick)="shareEmail()" />
+          (onClick)="shareEmail()"
+        />
         <p-button
           icon="pi pi-qrcode"
           severity="secondary"
@@ -56,39 +68,42 @@ import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.di
           pTooltip="קוד סריקה להדפסה"
           tooltipPosition="top"
           ariaLabel="קוד סריקה להדפסה"
-          (onClick)="qrOpen.set(true)" />
+          (onClick)="qrOpen.set(true)"
+        />
       </div>
     </div>
 
     @if (qrOpen()) {
-    <p-dialog
-      [visible]="true"
-      (visibleChange)="qrOpen.set($event)"
-      header="קוד סריקה לכרטיס שלך"
-      [modal]="true"
-      [draggable]="false"
-      appendTo="body"
-      [style]="{ width: '22rem' }">
-      <div class="share-qr">
-        @if (qrDataUrl(); as src) {
-          <img [src]="src" alt="קוד QR לכרטיס הציבורי" />
-        } @else {
-          <div class="skeleton" style="width: 220px; height: 220px"></div>
-        }
-        <p class="m-0 text-sm text-color-secondary">
-          מי שסורק מגיע ישירות לכרטיס שלך. אפשר להדפיס על מודעה או לשלוח כתמונה.
-        </p>
-        <p-button
-          label="הורדת התמונה"
-          icon="pi pi-download"
-          size="small"
-          [outlined]="true"
-          [disabled]="!qrDataUrl()"
-          (onClick)="downloadQr()" />
-      </div>
-    </p-dialog>
+      <p-dialog
+        [visible]="true"
+        (visibleChange)="qrOpen.set($event)"
+        header="קוד סריקה לכרטיס שלך"
+        [modal]="true"
+        [draggable]="false"
+        appendTo="body"
+        [style]="{ width: '22rem' }"
+      >
+        <div class="share-qr">
+          @if (qrDataUrl(); as src) {
+            <img [src]="src" alt="קוד QR לכרטיס הציבורי" />
+          } @else {
+            <div class="skeleton" style="width: 220px; height: 220px"></div>
+          }
+          <p class="m-0 text-sm text-color-secondary">
+            מי שסורק מגיע ישירות לכרטיס שלך. אפשר להדפיס על מודעה או לשלוח כתמונה.
+          </p>
+          <p-button
+            label="הורדת התמונה"
+            icon="pi pi-download"
+            size="small"
+            [outlined]="true"
+            [disabled]="!qrDataUrl()"
+            (onClick)="downloadQr()"
+          />
+        </div>
+      </p-dialog>
     }
-  `
+  `,
 })
 export class ShareProfileComponent {
   private readonly document = inject(DOCUMENT);
@@ -103,7 +118,7 @@ export class ShareProfileComponent {
 
   /** נבנה מהמקור החי ולא מהגדרה, כדי שהקישור יהיה נכון בכל סביבה. */
   protected readonly url = computed(
-    () => `${this.document.location.origin}/teachers/${this.teacherId()}`
+    () => `${this.document.location.origin}/teachers/${this.teacherId()}`,
   );
 
   constructor() {
@@ -150,7 +165,11 @@ export class ShareProfileComponent {
   protected shareEmail(): void {
     const subject = encodeURIComponent(`שיעורים פרטיים — ${this.teacherName()}`.trim());
     const body = encodeURIComponent(this.shareText());
-    this.document.defaultView!.open(`mailto:?subject=${subject}&body=${body}`, '_blank', 'noopener');
+    this.document.defaultView!.open(
+      `mailto:?subject=${subject}&body=${body}`,
+      '_blank',
+      'noopener',
+    );
   }
 
   protected downloadQr(): void {

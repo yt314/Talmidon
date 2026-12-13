@@ -1,4 +1,15 @@
-import { DOCUMENT, Component, ChangeDetectionStrategy, HostListener, computed, effect, inject, signal, viewChild, ElementRef } from '@angular/core';
+import {
+  DOCUMENT,
+  Component,
+  ChangeDetectionStrategy,
+  HostListener,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+  ElementRef,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -24,8 +35,13 @@ const SCREENS: { label: string; icon: string; path: string; keywords: string }[]
   { label: 'תשלומים', icon: 'pi-wallet', path: '/app/payments', keywords: 'כסף חיובים גבייה' },
   { label: 'דוחות', icon: 'pi-chart-bar', path: '/app/reports', keywords: 'הכנסות סיכום' },
   { label: 'פניות', icon: 'pi-inbox', path: '/app/contact-requests', keywords: 'לידים הורים' },
-  { label: 'פרופיל ציבורי', icon: 'pi-id-card', path: '/app/profile', keywords: 'הגדרות כרטיס ספרייה' },
-  { label: 'חשבון וסיסמה', icon: 'pi-lock', path: '/app/account', keywords: 'הגדרות סיסמה' }
+  {
+    label: 'פרופיל ציבורי',
+    icon: 'pi-id-card',
+    path: '/app/profile',
+    keywords: 'הגדרות כרטיס ספרייה',
+  },
+  { label: 'חשבון וסיסמה', icon: 'pi-lock', path: '/app/account', keywords: 'הגדרות סיסמה' },
 ];
 
 /**
@@ -49,70 +65,76 @@ const SCREENS: { label: string; icon: string; path: string; keywords: string }[]
       (click)="open()"
       aria-label="חיפוש מהיר"
       pTooltip="חיפוש מהיר · Ctrl+K"
-      tooltipPosition="bottom">
+      tooltipPosition="bottom"
+    >
       <i class="pi pi-search"></i>
       <span class="quick-search-trigger-label">חיפוש</span>
     </button>
 
     <!-- נבנה רק כשהוא פתוח: רשימת התוצאות אינה מרונדרת ברקע בכל מסך במערכת -->
     @if (visible()) {
-    <p-dialog
-      [visible]="true"
-      (visibleChange)="visible.set($event)"
-      [modal]="true"
-      [draggable]="false"
-      [showHeader]="false"
-      [dismissableMask]="true"
-      appendTo="body"
-      styleClass="quick-search-dialog"
-      [style]="{ width: '32rem' }">
-      <div class="quick-search-field">
-        <i class="pi pi-search"></i>
-        <input
-          #box
-          pInputText
-          type="text"
-          placeholder="חיפוש תלמידה או מסך…"
-          aria-label="חיפוש מהיר"
-          [value]="term()"
-          (input)="term.set($any($event.target).value)"
-          (keydown)="onKey($event)" />
-      </div>
+      <p-dialog
+        [visible]="true"
+        (visibleChange)="visible.set($event)"
+        [modal]="true"
+        [draggable]="false"
+        [showHeader]="false"
+        [dismissableMask]="true"
+        appendTo="body"
+        styleClass="quick-search-dialog"
+        [style]="{ width: '32rem' }"
+      >
+        <div class="quick-search-field">
+          <i class="pi pi-search"></i>
+          <input
+            #box
+            pInputText
+            type="text"
+            placeholder="חיפוש תלמידה או מסך…"
+            aria-label="חיפוש מהיר"
+            [value]="term()"
+            (input)="term.set($any($event.target).value)"
+            (keydown)="onKey($event)"
+          />
+        </div>
 
-      <div class="quick-search-hintbar">
-        <span><kbd>↑</kbd><kbd>↓</kbd> לניווט</span>
-        <span><kbd>Enter</kbd> לפתיחה</span>
-        <span><kbd>Esc</kbd> לסגירה</span>
-      </div>
+        <div class="quick-search-hintbar">
+          <span><kbd>↑</kbd><kbd>↓</kbd> לניווט</span>
+          <span><kbd>Enter</kbd> לפתיחה</span>
+          <span><kbd>Esc</kbd> לסגירה</span>
+        </div>
 
-      @if (results().length === 0) {
-        <p class="quick-search-empty">לא נמצאה התאמה.</p>
-      } @else {
-        <ul class="quick-search-list">
-          @for (item of results(); track item.path; let i = $index) {
-            <li>
-              <a
-                [routerLink]="item.path"
-                [class.is-active]="i === active()"
-                (click)="visible.set(false)"
-                (mouseenter)="active.set(i)">
-                @if (item.initials; as initials) {
-                  <span class="quick-search-avatar" [style.background]="item.color">{{ initials }}</span>
-                } @else {
-                  <span class="quick-search-icon"><i class="pi {{ item.icon }}"></i></span>
-                }
-                <span class="quick-search-label">{{ item.label }}</span>
-                @if (item.hint; as hint) {
-                  <span class="quick-search-hint">{{ hint }}</span>
-                }
-              </a>
-            </li>
-          }
-        </ul>
-      }
-    </p-dialog>
+        @if (results().length === 0) {
+          <p class="quick-search-empty">לא נמצאה התאמה.</p>
+        } @else {
+          <ul class="quick-search-list">
+            @for (item of results(); track item.path; let i = $index) {
+              <li>
+                <a
+                  [routerLink]="item.path"
+                  [class.is-active]="i === active()"
+                  (click)="visible.set(false)"
+                  (mouseenter)="active.set(i)"
+                >
+                  @if (item.initials; as initials) {
+                    <span class="quick-search-avatar" [style.background]="item.color">{{
+                      initials
+                    }}</span>
+                  } @else {
+                    <span class="quick-search-icon"><i class="pi {{ item.icon }}"></i></span>
+                  }
+                  <span class="quick-search-label">{{ item.label }}</span>
+                  @if (item.hint; as hint) {
+                    <span class="quick-search-hint">{{ hint }}</span>
+                  }
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      </p-dialog>
     }
-  `
+  `,
 })
 export class QuickSearchComponent {
   private readonly students = inject(StudentsService);
@@ -129,9 +151,18 @@ export class QuickSearchComponent {
   protected readonly results = computed(() => {
     const term = this.term().trim().toLowerCase();
     const screens = SCREENS.filter(
-      s => !term || s.label.toLowerCase().includes(term) || s.keywords.includes(term)
-    ).map<QuickResult>(s => ({ label: s.label, hint: 'מסך', icon: s.icon, path: s.path, initials: null, color: null }));
-    const students = this.studentRows().filter(s => !term || s.label.toLowerCase().includes(term));
+      (s) => !term || s.label.toLowerCase().includes(term) || s.keywords.includes(term),
+    ).map<QuickResult>((s) => ({
+      label: s.label,
+      hint: 'מסך',
+      icon: s.icon,
+      path: s.path,
+      initials: null,
+      color: null,
+    }));
+    const students = this.studentRows().filter(
+      (s) => !term || s.label.toLowerCase().includes(term),
+    );
     // התלמידות קודם כשמחפשים בפועל; בלי חיפוש הרשימה היא ניווט מהיר
     return (term ? [...students, ...screens] : [...screens, ...students]).slice(0, 8);
   });
@@ -190,19 +221,19 @@ export class QuickSearchComponent {
     if (this.loaded) return;
     this.loaded = true;
     this.students.list().subscribe({
-      next: rows =>
+      next: (rows) =>
         this.studentRows.set(
-          rows.map(s => ({
+          rows.map((s) => ({
             label: s.fullName,
             hint: s.gradeLevel,
             icon: 'pi-user',
             path: `/app/students/${s.id}`,
             initials: getInitials(s.fullName),
-            color: getAvatarColor(s.fullName)
-          }))
+            color: getAvatarColor(s.fullName),
+          })),
         ),
       // כשל בטעינה משאיר את המסכים לחיפוש; אין טעם להטריד על כך
-      error: () => (this.loaded = false)
+      error: () => (this.loaded = false),
     });
   }
 }

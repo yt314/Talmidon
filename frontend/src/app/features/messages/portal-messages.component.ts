@@ -38,10 +38,11 @@ import { markRead, moveToTop, withSentMessage } from './thread-list.util';
     EmptyStateComponent,
     PageHeaderComponent,
     ThreadListComponent,
-    ConversationComponent
-  , RestoreFocusOnCloseDirective],
+    ConversationComponent,
+    RestoreFocusOnCloseDirective,
+  ],
   templateUrl: './portal-messages.component.html',
-  styleUrls: ['./messages.scss', './messages-screen.scss']
+  styleUrls: ['./messages.scss', './messages-screen.scss'],
 })
 export class PortalMessagesComponent implements OnInit {
   private readonly service = inject(MessagesService);
@@ -73,23 +74,27 @@ export class PortalMessagesComponent implements OnInit {
     () =>
       this.subject().trim().length > 0 &&
       this.body().trim().length > 0 &&
-      (!this.isParent || this.childId() !== null)
+      (!this.isParent || this.childId() !== null),
   );
 
   ngOnInit(): void {
     if (this.isParent) {
       this.parentPortal.myChildren().subscribe({
-        next: list => {
-          this.children.set(list.map(c => ({ id: c.id, fullName: c.fullName })));
+        next: (list) => {
+          this.children.set(list.map((c) => ({ id: c.id, fullName: c.fullName })));
           // הורה לילד יחיד לא צריך לבחור — הבחירה כבר נעשתה
           if (list.length === 1 && this.childId() === null) this.childId.set(list[0].id);
         },
         // בלי ההודעה, כפתור השליחה בפנייה חדשה נשאר כבוי בלי הסבר: אין ילד לבחור
-        error: err => this.toast.add({
-          severity: 'error',
-          summary: 'שגיאה',
-          detail: extractErrorMessage(err, 'רשימת הילדים לא נטענה, ולכן אי אפשר לפתוח פנייה חדשה כרגע.')
-        })
+        error: (err) =>
+          this.toast.add({
+            severity: 'error',
+            summary: 'שגיאה',
+            detail: extractErrorMessage(
+              err,
+              'רשימת הילדים לא נטענה, ולכן אי אפשר לפתוח פנייה חדשה כרגע.',
+            ),
+          }),
       });
     }
 
@@ -109,11 +114,11 @@ export class PortalMessagesComponent implements OnInit {
 
   protected open(thread: ThreadSummary): void {
     this.service.myThread(thread.id).subscribe({
-      next: detail => {
+      next: (detail) => {
         this.selected.set(detail);
-        this.threads.update(list => markRead(list, detail.id));
+        this.threads.update((list) => markRead(list, detail.id));
       },
-      error: err => this.fail(err, 'לא הצלחנו לפתוח את השיחה.')
+      error: (err) => this.fail(err, 'לא הצלחנו לפתוח את השיחה.'),
     });
   }
 
@@ -127,16 +132,18 @@ export class PortalMessagesComponent implements OnInit {
 
     this.sending.set(true);
     this.service.myReply(thread.id, body).subscribe({
-      next: message => {
+      next: (message) => {
         this.sending.set(false);
         this.conversation()?.clearDraft();
         this.selected.set({ ...thread, isClosed: false, messages: [...thread.messages, message] });
-        this.threads.update(list => moveToTop(withSentMessage(list, thread.id, message, this.me), thread.id));
+        this.threads.update((list) =>
+          moveToTop(withSentMessage(list, thread.id, message, this.me), thread.id),
+        );
       },
-      error: err => {
+      error: (err) => {
         this.sending.set(false);
         this.fail(err, 'ההודעה לא נשלחה.');
-      }
+      },
     });
   }
 
@@ -149,10 +156,10 @@ export class PortalMessagesComponent implements OnInit {
         studentId: this.isParent ? this.childId() : null,
         relatedNoteId: this.noteId(),
         subject: this.subject().trim(),
-        body: this.body().trim()
+        body: this.body().trim(),
       })
       .subscribe({
-        next: detail => {
+        next: (detail) => {
           this.sending.set(false);
           this.composeOpen.set(false);
           this.subject.set('');
@@ -162,25 +169,29 @@ export class PortalMessagesComponent implements OnInit {
           this.load();
           this.toast.add({ severity: 'success', summary: 'נשלח', detail: 'הפנייה נשלחה למורה.' });
         },
-        error: err => {
+        error: (err) => {
           this.sending.set(false);
           this.fail(err, 'הפנייה לא נשלחה.');
-        }
+        },
       });
   }
 
   private load(): void {
     this.loading.set(true);
     this.service.myThreads().subscribe({
-      next: list => {
+      next: (list) => {
         this.threads.set(list);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 
   private fail(err: unknown, fallback: string): void {
-    this.toast.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, fallback) });
+    this.toast.add({
+      severity: 'error',
+      summary: 'שגיאה',
+      detail: extractErrorMessage(err, fallback),
+    });
   }
 }

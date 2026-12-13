@@ -11,7 +11,8 @@
     <app-empty-state
       icon="pi-file-edit"
       title="אין הערות עדיין"
-      hint="תיעוד קצר אחרי כל שיעור הופך את המעקב לתמונה שלמה לאורך זמן.">
+      hint="תיעוד קצר אחרי כל שיעור הופך את המעקב לתמונה שלמה לאורך זמן."
+    >
       <p-button label="הוסף הערה ראשונה" icon="pi pi-plus" (onClick)="openAdd()" />
     </app-empty-state>
   } @else {
@@ -21,14 +22,34 @@
           <div class="flex justify-content-between align-items-start gap-2">
             <p class="m-0 flex-1" style="white-space: pre-wrap">{{ note.content }}</p>
             <div class="flex gap-1">
-              <p-button icon="pi pi-pencil" severity="secondary" [text]="true" (onClick)="openEdit(note)" [ariaLabel]="'עריכת ההערה מ־' + (note.createdAt | ilDate: 'dd/MM/yyyy HH:mm')" />
-              <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="confirmDelete(note)" [ariaLabel]="'מחיקת ההערה מ־' + (note.createdAt | ilDate: 'dd/MM/yyyy HH:mm')" />
+              <p-button
+                icon="pi pi-pencil"
+                severity="secondary"
+                [text]="true"
+                (onClick)="openEdit(note)"
+                [ariaLabel]="'עריכת ההערה מ־' + (note.createdAt | ilDate: 'dd/MM/yyyy HH:mm')"
+              />
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [text]="true"
+                (onClick)="confirmDelete(note)"
+                [ariaLabel]="'מחיקת ההערה מ־' + (note.createdAt | ilDate: 'dd/MM/yyyy HH:mm')"
+              />
             </div>
           </div>
           <div class="flex gap-2 mt-2 align-items-center">
-            <p-tag [value]="note.visibleToStudent ? 'גלוי לתלמיד' : 'מוסתר מתלמיד'" [severity]="note.visibleToStudent ? 'success' : 'secondary'" />
-            <p-tag [value]="note.visibleToParent ? 'גלוי להורה' : 'מוסתר מהורה'" [severity]="note.visibleToParent ? 'success' : 'secondary'" />
-            <span class="text-sm text-color-secondary">{{ note.createdAt | ilDate: 'dd/MM/yyyy HH:mm' }}</span>
+            <p-tag
+              [value]="note.visibleToStudent ? 'גלוי לתלמיד' : 'מוסתר מתלמיד'"
+              [severity]="note.visibleToStudent ? 'success' : 'secondary'"
+            />
+            <p-tag
+              [value]="note.visibleToParent ? 'גלוי להורה' : 'מוסתר מהורה'"
+              [severity]="note.visibleToParent ? 'success' : 'secondary'"
+            />
+            <span class="text-sm text-color-secondary">{{
+              note.createdAt | ilDate: 'dd/MM/yyyy HH:mm'
+            }}</span>
           </div>
         </li>
       }
@@ -36,7 +57,12 @@
   }
 </p-card>
 
-<p-dialog [header]="editingId() ? 'עריכת הערה' : 'הוספת הערה'" [(visible)]="showDialog" [modal]="true" [style]="{ width: '480px' }">
+<p-dialog
+  [header]="editingId() ? 'עריכת הערה' : 'הוספת הערה'"
+  [(visible)]="showDialog"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+>
   <form [formGroup]="form" (ngSubmit)="save()">
     <div class="field">
       <label for="n-content">תוכן ההערה *</label>
@@ -46,7 +72,8 @@
         formControlName="content"
         rows="4"
         class="w-full"
-        [invalid]="isInvalid(form.controls.content)"></textarea>
+        [invalid]="isInvalid(form.controls.content)"
+      ></textarea>
       @if (fieldError(form.controls.content); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -56,17 +83,26 @@
         inputId="n-visibleToStudent"
         formControlName="visibleToStudent"
         [binary]="true"
-        (onChange)="onVisibleToStudentChange($event.checked)" />
+        (onChange)="onVisibleToStudentChange($event.checked)"
+      />
       <label for="n-visibleToStudent" class="m-0">גלוי לתלמיד</label>
     </div>
     <div class="field flex align-items-center gap-2">
       <p-checkbox inputId="n-visibleToParent" formControlName="visibleToParent" [binary]="true" />
       <label for="n-visibleToParent" class="m-0">גלוי להורה</label>
     </div>
-    <p class="text-sm text-color-secondary mt-0">הערה שמסומנת "גלוי לתלמיד" גלויה אוטומטית גם להורה.</p>
+    <p class="text-sm text-color-secondary mt-0">
+      הערה שמסומנת "גלוי לתלמיד" גלויה אוטומטית גם להורה.
+    </p>
 
     <div class="flex justify-content-end gap-2 mt-4">
-      <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="showDialog.set(false)" type="button" />
+      <p-button
+        label="ביטול"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showDialog.set(false)"
+        type="button"
+      />
       <p-button label="שמירה" icon="pi pi-check" type="submit" [loading]="saving()" />
     </div>
   </form>

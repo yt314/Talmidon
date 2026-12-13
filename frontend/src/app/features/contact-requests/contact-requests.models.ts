@@ -1,7 +1,7 @@
 export enum ContactRequestStatus {
   New = 0,
   Handled = 1,
-  Closed = 2
+  Closed = 2,
 }
 
 export interface ContactRequest {
@@ -26,11 +26,12 @@ export interface CreateContactRequest {
 export const CONTACT_STATUS_LABELS: Record<ContactRequestStatus, string> = {
   [ContactRequestStatus.New]: 'חדשה',
   [ContactRequestStatus.Handled]: 'בטיפול',
-  [ContactRequestStatus.Closed]: 'נסגרה'
+  [ContactRequestStatus.Closed]: 'נסגרה',
 };
 
-export const CONTACT_STATUS_SEVERITY: Record<ContactRequestStatus, 'warn' | 'info' | 'secondary'> = {
-  [ContactRequestStatus.New]: 'warn',
-  [ContactRequestStatus.Handled]: 'info',
-  [ContactRequestStatus.Closed]: 'secondary'
-};
+export const CONTACT_STATUS_SEVERITY: Record<ContactRequestStatus, 'warn' | 'info' | 'secondary'> =
+  {
+    [ContactRequestStatus.New]: 'warn',
+    [ContactRequestStatus.Handled]: 'info',
+    [ContactRequestStatus.Closed]: 'secondary',
+  };

@@ -14,7 +14,7 @@ const notification = (id: string, extra: Partial<AppNotification> = {}): AppNoti
   linkPath: '/app/lessons',
   isRead: false,
   createdAt: '2026-03-01T10:00:00Z',
-  ...extra
+  ...extra,
 });
 
 /**
@@ -22,7 +22,10 @@ const notification = (id: string, extra: Partial<AppNotification> = {}): AppNoti
  * ולחיצה על התראה שמסמנת אותה כנקראה ומובילה למקום שלה.
  */
 describe('NotificationsBellComponent', () => {
-  let service: Record<'list' | 'unreadCount' | 'markRead' | 'markAllRead', ReturnType<typeof vi.fn>>;
+  let service: Record<
+    'list' | 'unreadCount' | 'markRead' | 'markAllRead',
+    ReturnType<typeof vi.fn>
+  >;
   let navigateByUrl: ReturnType<typeof vi.fn>;
   let visibility: DocumentVisibilityState;
   let fixture: ComponentFixture<NotificationsBellComponent>;
@@ -36,15 +39,15 @@ describe('NotificationsBellComponent', () => {
       list: vi.fn(() => of([notification('n1'), notification('n2', { linkPath: null })])),
       unreadCount: vi.fn(() => of({ count: 2 })),
       markRead: vi.fn(() => of(undefined)),
-      markAllRead: vi.fn(() => of(undefined))
+      markAllRead: vi.fn(() => of(undefined)),
     };
     navigateByUrl = vi.fn(() => Promise.resolve(true));
     TestBed.configureTestingModule({
       imports: [NotificationsBellComponent],
       providers: [
         { provide: NotificationsService, useValue: service },
-        { provide: Router, useValue: { navigateByUrl } }
-      ]
+        { provide: Router, useValue: { navigateByUrl } },
+      ],
     });
     fixture = TestBed.createComponent(NotificationsBellComponent);
     component = fixture.componentInstance;
@@ -106,7 +109,7 @@ describe('NotificationsBellComponent', () => {
     component.toggle(click);
 
     expect(service.list).toHaveBeenCalledTimes(1);
-    expect(component['notifications']().map(n => n.id)).toEqual(['n1', 'n2']);
+    expect(component['notifications']().map((n) => n.id)).toEqual(['n1', 'n2']);
     expect(component['loading']()).toBe(false);
     expect(toggle).toHaveBeenCalledWith(click);
   });
@@ -131,7 +134,7 @@ describe('NotificationsBellComponent', () => {
     component.open(notification('n1'));
 
     expect(service.markRead).toHaveBeenCalledWith('n1');
-    expect(component['notifications']().map(n => n.isRead)).toEqual([true, false]);
+    expect(component['notifications']().map((n) => n.isRead)).toEqual([true, false]);
     expect(component['unreadCount']()).toBe(1);
     expect(hide).toHaveBeenCalled();
     expect(navigateByUrl).toHaveBeenCalledWith('/app/lessons');
@@ -178,7 +181,7 @@ describe('NotificationsBellComponent', () => {
 
     expect(service.markAllRead).toHaveBeenCalled();
     expect(component['unreadCount']()).toBe(0);
-    expect(component['notifications']().every(n => n.isRead)).toBe(true);
+    expect(component['notifications']().every((n) => n.isRead)).toBe(true);
   });
 
   it('סוג התראה שהגרסה הזו לא מכירה מקבל פעמון, ולא class ריק', () => {

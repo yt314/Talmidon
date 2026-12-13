@@ -1,5 +1,15 @@
 import type { Page } from '@playwright/test';
-import { closePickers, confirmEmail, dialog, expect, expectNoProblems, test, toast, uniqueEmail, watchForProblems } from './support';
+import {
+  closePickers,
+  confirmEmail,
+  dialog,
+  expect,
+  expectNoProblems,
+  test,
+  toast,
+  uniqueEmail,
+  watchForProblems,
+} from './support';
 
 /**
  * הדרך של מורה חדשה מההרשמה ועד תשלום ראשון — דרך הדפדפן, מול השרת והמסד האמיתיים,
@@ -21,7 +31,9 @@ const visitorName = `פונה ${run}`;
 const yesterday = () => {
   const d = new Date();
   d.setDate(d.getDate() - 1);
-  return [d.getDate(), d.getMonth() + 1, d.getFullYear()].map(n => String(n).padStart(2, '0')).join('/');
+  return [d.getDate(), d.getMonth() + 1, d.getFullYear()]
+    .map((n) => String(n).padStart(2, '0'))
+    .join('/');
 };
 
 test.describe('מורה חדשה', () => {
@@ -147,7 +159,9 @@ test.describe('מורה חדשה', () => {
     const visitorProblems = await watchForProblems(visitor);
 
     await visitor.goto('/');
-    await visitor.getByRole('textbox', { name: 'חיפוש מורה לפי שם, עיר או שכונה' }).fill(teacherName);
+    await visitor
+      .getByRole('textbox', { name: 'חיפוש מורה לפי שם, עיר או שכונה' })
+      .fill(teacherName);
     await expect(visitor.getByText('נמצאה מורה אחת')).toBeVisible();
     await visitor.getByRole('link', { name: 'לפרופיל המלא' }).click();
 

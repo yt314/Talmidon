@@ -6,7 +6,8 @@
   [badge]="unreadCount() > 0 ? unreadCount().toString() : undefined"
   badgeSeverity="danger"
   ariaLabel="התראות"
-  (onClick)="toggle($event)" />
+  (onClick)="toggle($event)"
+/>
 
 <p-popover #panel>
   <div class="notif-panel">
@@ -21,17 +22,28 @@
       <div class="skeleton skeleton-line"></div>
       <div class="skeleton skeleton-line"></div>
     } @else if (notifications().length === 0) {
-      <app-empty-state icon="pi-check-circle" title="אין התראות" hint="בקשות חדשות מהורים יופיעו כאן." />
+      <app-empty-state
+        icon="pi-check-circle"
+        title="אין התראות"
+        hint="בקשות חדשות מהורים יופיעו כאן."
+      />
     } @else {
       <ul class="notif-list">
         @for (n of notifications(); track n.id) {
           <li>
-            <button type="button" class="notif-item" [class.notif-unread]="!n.isRead" (click)="open(n)">
+            <button
+              type="button"
+              class="notif-item"
+              [class.notif-unread]="!n.isRead"
+              (click)="open(n)"
+            >
               <i [class]="icon(n.type)"></i>
               <span class="flex-1">
                 <span class="block font-medium">{{ n.title }}</span>
                 <span class="block text-sm text-color-secondary">{{ n.message }}</span>
-                <span class="block text-xs text-color-secondary mt-1">{{ n.createdAt | ilDate: 'dd/MM/yyyy HH:mm' }}</span>
+                <span class="block text-xs text-color-secondary mt-1">{{
+                  n.createdAt | ilDate: 'dd/MM/yyyy HH:mm'
+                }}</span>
               </span>
             </button>
           </li>

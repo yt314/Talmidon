@@ -5,7 +5,8 @@
     optionValue="value"
     [allowEmpty]="false"
     [ngModel]="filter()"
-    (ngModelChange)="filter.set($event)" />
+    (ngModelChange)="filter.set($event)"
+  />
 </app-page-header>
 
 @if (loading()) {
@@ -15,14 +16,16 @@
   <app-empty-state
     icon="pi-filter"
     title="אין פניות במצב הזה"
-    hint="יש פניות אחרות בתיבה — הן פשוט לא במצב שנבחר.">
+    hint="יש פניות אחרות בתיבה — הן פשוט לא במצב שנבחר."
+  >
     <p-button label="הצגת כל הפניות" icon="pi pi-list" [outlined]="true" (onClick)="showAll()" />
   </app-empty-state>
 } @else if (visible().length === 0) {
   <app-empty-state
     icon="pi-inbox"
     title="אין פניות להצגה"
-    hint="פניות שיגיעו מהכרטיס שלך בספרייה הציבורית יופיעו כאן." />
+    hint="פניות שיגיעו מהכרטיס שלך בספרייה הציבורית יופיעו כאן."
+  />
 } @else {
   <div class="contact-list">
     @for (contact of visible(); track contact.id) {
@@ -37,33 +40,82 @@
               }
             </span>
           </div>
-          <p-tag [value]="statusLabel(contact.status)" [severity]="statusSeverity(contact.status)" />
+          <p-tag
+            [value]="statusLabel(contact.status)"
+            [severity]="statusSeverity(contact.status)"
+          />
         </div>
 
         <p class="contact-message">{{ contact.message }}</p>
 
         <div class="flex align-items-center gap-2 flex-wrap mt-3">
-          <a [href]="'tel:' + contact.phone" class="contact-link"><i class="pi pi-phone text-xs"></i> {{ contact.phone }}</a>
+          <a [href]="'tel:' + contact.phone" class="contact-link"
+            ><i class="pi pi-phone text-xs"></i> {{ contact.phone }}</a
+          >
           @if (contact.email) {
-            <a [href]="'mailto:' + contact.email" class="contact-link"><i class="pi pi-envelope text-xs"></i> {{ contact.email }}</a>
+            <a [href]="'mailto:' + contact.email" class="contact-link"
+              ><i class="pi pi-envelope text-xs"></i> {{ contact.email }}</a
+            >
           }
         </div>
 
         <div class="flex gap-2 flex-wrap mt-3">
           @if (hasWhatsapp(contact.phone)) {
-            <p-button label="וואטסאפ" icon="pi pi-whatsapp" severity="success" [outlined]="true" size="small" (onClick)="openWhatsapp(contact)" />
+            <p-button
+              label="וואטסאפ"
+              icon="pi pi-whatsapp"
+              severity="success"
+              [outlined]="true"
+              size="small"
+              (onClick)="openWhatsapp(contact)"
+            />
           }
           @if (hasEmail(contact.email)) {
-            <p-button label="מייל" icon="pi pi-envelope" severity="secondary" [outlined]="true" size="small" (onClick)="openEmail(contact)" />
+            <p-button
+              label="מייל"
+              icon="pi pi-envelope"
+              severity="secondary"
+              [outlined]="true"
+              size="small"
+              (onClick)="openEmail(contact)"
+            />
           }
-          <p-button label="הוספה כתלמידה" icon="pi pi-user-plus" size="small" (onClick)="openAsStudent(contact)" />
+          <p-button
+            label="הוספה כתלמידה"
+            icon="pi pi-user-plus"
+            size="small"
+            (onClick)="openAsStudent(contact)"
+          />
           @if (contact.status === Status.New) {
-            <p-button label="סמן בטיפול" icon="pi pi-check" severity="secondary" [outlined]="true" size="small" (onClick)="setStatus(contact, Status.Handled)" />
+            <p-button
+              label="סמן בטיפול"
+              icon="pi pi-check"
+              severity="secondary"
+              [outlined]="true"
+              size="small"
+              (onClick)="setStatus(contact, Status.Handled)"
+            />
           }
           @if (contact.status !== Status.Closed) {
-            <p-button label="סגירה" icon="pi pi-times-circle" severity="secondary" [text]="true" size="small" (onClick)="setStatus(contact, Status.Closed)" />
+            <p-button
+              label="סגירה"
+              icon="pi pi-times-circle"
+              severity="secondary"
+              [text]="true"
+              size="small"
+              (onClick)="setStatus(contact, Status.Closed)"
+            />
           }
-          <p-button icon="pi pi-trash" severity="danger" [text]="true" size="small" [ariaLabel]="'מחיקת הפנייה של ' + contact.fullName" pTooltip="מחיקה" tooltipPosition="top" (onClick)="confirmDelete(contact)" />
+          <p-button
+            icon="pi pi-trash"
+            severity="danger"
+            [text]="true"
+            size="small"
+            [ariaLabel]="'מחיקת הפנייה של ' + contact.fullName"
+            pTooltip="מחיקה"
+            tooltipPosition="top"
+            (onClick)="confirmDelete(contact)"
+          />
         </div>
       </p-card>
     }

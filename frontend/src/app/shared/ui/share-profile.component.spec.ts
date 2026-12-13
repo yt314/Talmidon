@@ -17,7 +17,7 @@ describe('ShareProfileComponent', () => {
     toast = { add: vi.fn() };
     TestBed.configureTestingModule({
       imports: [ShareProfileComponent],
-      providers: [{ provide: MessageService, useValue: toast }]
+      providers: [{ provide: MessageService, useValue: toast }],
     });
     fixture = TestBed.createComponent(ShareProfileComponent);
     fixture.componentRef.setInput('teacherId', 't-123');
@@ -51,7 +51,7 @@ describe('ShareProfileComponent', () => {
   it('העתקה שנחסמה מסבירה איך להעתיק ידנית', async () => {
     Object.defineProperty(navigator, 'clipboard', {
       value: { writeText: () => Promise.reject(new Error('denied')) },
-      configurable: true
+      configurable: true,
     });
 
     await component['copy']();
@@ -85,7 +85,9 @@ describe('ShareProfileComponent', () => {
     component['shareWhatsapp']();
 
     const [url] = open.mock.calls[0] as [string];
-    expect(decodeURIComponent(url.split('text=')[1])).toBe(`שיעורים פרטיים\n${location.origin}/teachers/t-123`);
+    expect(decodeURIComponent(url.split('text=')[1])).toBe(
+      `שיעורים פרטיים\n${location.origin}/teachers/t-123`,
+    );
   });
 
   it('קוד הסריקה נוצר רק כשפותחים את החלון, ואז אפשר להוריד אותו', async () => {
@@ -96,7 +98,9 @@ describe('ShareProfileComponent', () => {
     TestBed.tick();
     await vi.waitFor(() => expect(component['qrDataUrl']()).toMatch(/^data:image\/png;base64,/));
 
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
     component['downloadQr']();
     const link = click.mock.instances[0] as unknown as HTMLAnchorElement;
     expect(link.download).toBe('talmidon-qr.png');

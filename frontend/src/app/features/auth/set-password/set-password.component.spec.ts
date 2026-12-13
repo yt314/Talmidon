@@ -17,8 +17,11 @@ describe('SetPasswordComponent', () => {
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: auth },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } } }
-      ]
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } },
+        },
+      ],
     });
     const component = TestBed.createComponent(SetPasswordComponent).componentInstance;
     component.ngOnInit();
@@ -30,15 +33,22 @@ describe('SetPasswordComponent', () => {
     auth = { setPassword: vi.fn(() => of({ message: 'ok' })) };
   });
 
-  it.each<Record<string, string>>([{}, { userId: 'u1' }, { token: 't' }])('קישור בלי מזהה ואסימון (%j) מוצג כלא תקין', params => {
-    expect(create(params)['linkInvalid']()).toBe(true);
-  });
+  it.each<Record<string, string>>([{}, { userId: 'u1' }, { token: 't' }])(
+    'קישור בלי מזהה ואסימון (%j) מוצג כלא תקין',
+    (params) => {
+      expect(create(params)['linkInvalid']()).toBe(true);
+    },
+  );
 
   it('שולח את המזהה והאסימון מהקישור יחד עם הסיסמה', () => {
     const component = create({ userId: 'u1', token: 'tok' });
     component['form'].setValue({ password: 'Secret123', confirmPassword: 'Secret123' });
     component.submit();
-    expect(auth.setPassword).toHaveBeenCalledWith({ userId: 'u1', token: 'tok', password: 'Secret123' });
+    expect(auth.setPassword).toHaveBeenCalledWith({
+      userId: 'u1',
+      token: 'tok',
+      password: 'Secret123',
+    });
     expect(component['done']()).toBe(true);
   });
 
@@ -50,7 +60,9 @@ describe('SetPasswordComponent', () => {
   });
 
   it('קישור שפג — ההסבר מוצג', () => {
-    auth.setPassword.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 400, error: {} })));
+    auth.setPassword.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 400, error: {} })),
+    );
     const component = create({ userId: 'u1', token: 'tok' });
     component['form'].setValue({ password: 'Secret123', confirmPassword: 'Secret123' });
     component.submit();

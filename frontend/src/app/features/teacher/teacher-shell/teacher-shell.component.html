@@ -21,7 +21,12 @@
           <app-messages-icon mode="teacher" link="/app/messages" />
           <app-notifications-bell />
           <app-theme-toggle />
-          <app-user-menu [name]="fullName()" roleLabel="מורה" [links]="accountMenu" (logout)="logout()" />
+          <app-user-menu
+            [name]="fullName()"
+            roleLabel="מורה"
+            [links]="accountMenu"
+            (logout)="logout()"
+          />
         </div>
       </ng-template>
     </p-menubar>
@@ -35,7 +40,12 @@
           הפרופיל הציבורי שלך עדיין לא מלא — בלעדיו הכרטיס שלך בספרייה חסר.
         </span>
         <span class="flex align-items-center gap-1">
-          <p-button label="להשלמת הפרופיל" icon="pi pi-arrow-left" size="small" routerLink="/app/setup" />
+          <p-button
+            label="להשלמת הפרופיל"
+            icon="pi pi-arrow-left"
+            size="small"
+            routerLink="/app/setup"
+          />
           <p-button
             icon="pi pi-times"
             severity="secondary"
@@ -44,7 +54,8 @@
             ariaLabel="סגירת התזכורת"
             pTooltip="סגירה עד הכניסה הבאה"
             tooltipPosition="bottom"
-            (onClick)="dismissSetupBanner()" />
+            (onClick)="dismissSetupBanner()"
+          />
         </span>
       </div>
     }

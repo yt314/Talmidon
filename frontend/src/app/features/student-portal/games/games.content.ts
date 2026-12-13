@@ -70,7 +70,7 @@ export const WORD_PAIRS: readonly WordPair[] = [
   { english: 'refuse', hebrew: 'לסרב', level: 'hard' },
   { english: 'measure', hebrew: 'למדוד', level: 'hard' },
   { english: 'discover', hebrew: 'לגלות', level: 'hard' },
-  { english: 'imagine', hebrew: 'לדמיין', level: 'hard' }
+  { english: 'imagine', hebrew: 'לדמיין', level: 'hard' },
 ];
 
 export const READING_PASSAGES: readonly ReadingPassage[] = [
@@ -84,24 +84,19 @@ export const READING_PASSAGES: readonly ReadingPassage[] = [
       {
         question: 'מה אספה הדבורה מהפרחים?',
         options: ['צוף', 'מים', 'עלים', 'זרעים'],
-        correctIndex: 0
+        correctIndex: 0,
       },
       {
         question: 'כיצד עזרה הדבורה לפרחים?',
-        options: [
-          'השקתה אותם',
-          'העבירה אבקה מפרח לפרח',
-          'הגנה עליהם מהשמש',
-          'שתלה אותם מחדש'
-        ],
-        correctIndex: 1
+        options: ['השקתה אותם', 'העבירה אבקה מפרח לפרח', 'הגנה עליהם מהשמש', 'שתלה אותם מחדש'],
+        correctIndex: 1,
       },
       {
         question: 'מה נעשה מהצוף?',
         options: ['שעווה', 'דבש', 'שמן', 'קמח'],
-        correctIndex: 1
-      }
-    ]
+        correctIndex: 1,
+      },
+    ],
   },
   {
     title: 'הגשר של הנהר',
@@ -114,12 +109,12 @@ export const READING_PASSAGES: readonly ReadingPassage[] = [
       {
         question: 'כמה זמן לקחה הדרך לפני שנבנה הגשר?',
         options: ['חמש דקות', 'חצי שעה', 'שעה שלמה', 'יום שלם'],
-        correctIndex: 2
+        correctIndex: 2,
       },
       {
         question: 'מי בנה את הגשר?',
         options: ['התושבים יחד', 'פועלים מהעיר', 'ילדי הכפר', 'איש אחד לבדו'],
-        correctIndex: 0
+        correctIndex: 0,
       },
       {
         question: 'מה אפשר ללמוד מהסיפור?',
@@ -127,11 +122,11 @@ export const READING_PASSAGES: readonly ReadingPassage[] = [
           'שעדיף לוותר על דרכים ארוכות',
           'שעבודה משותפת מקצרת את הדרך לכולם',
           'שנהרות מסוכנים',
-          'שכדאי לגור קרוב לנהר'
+          'שכדאי לגור קרוב לנהר',
         ],
-        correctIndex: 1
-      }
-    ]
+        correctIndex: 1,
+      },
+    ],
   },
   {
     title: 'המפתח האבוד',
@@ -144,7 +139,7 @@ export const READING_PASSAGES: readonly ReadingPassage[] = [
       {
         question: 'היכן נמצא המפתח בסוף?',
         options: ['בתיק', 'במקרר', 'בכיס המעיל', 'על השולחן'],
-        correctIndex: 1
+        correctIndex: 1,
       },
       {
         question: 'מה שינתה יעל בדרך החיפוש שלה?',
@@ -152,9 +147,9 @@ export const READING_PASSAGES: readonly ReadingPassage[] = [
           'ביקשה עזרה',
           'חיפשה מהר יותר',
           'שחזרה מה עשתה קודם במקום לחפש בכל מקום',
-          'הזמינה מפתח חדש'
+          'הזמינה מפתח חדש',
         ],
-        correctIndex: 2
+        correctIndex: 2,
       },
       {
         question: 'מה המסר של הסיפור?',
@@ -162,11 +157,11 @@ export const READING_PASSAGES: readonly ReadingPassage[] = [
           'שכדאי לשמור מפתח רזרבי',
           'שמחשבה מסודרת עוזרת יותר מחיפוש אקראי',
           'שאסור לפתוח את המקרר',
-          'שצריך לסדר את הבית'
+          'שצריך לסדר את הבית',
         ],
-        correctIndex: 1
-      }
-    ]
+        correctIndex: 1,
+      },
+    ],
   },
   {
     title: 'שתי הכדים',
@@ -178,18 +173,13 @@ export const READING_PASSAGES: readonly ReadingPassage[] = [
     questions: [
       {
         question: 'מדוע התבייש הכד הסדוק?',
-        options: [
-          'כי היה כבד',
-          'כי איבד חצי מהמים בדרך',
-          'כי היה קטן מהשני',
-          'כי היה ישן'
-        ],
-        correctIndex: 1
+        options: ['כי היה כבד', 'כי איבד חצי מהמים בדרך', 'כי היה קטן מהשני', 'כי היה ישן'],
+        correctIndex: 1,
       },
       {
         question: 'מה גדל בצד של הכד הסדוק?',
         options: ['עשבים', 'פרחים', 'עצים', 'ירקות'],
-        correctIndex: 1
+        correctIndex: 1,
       },
       {
         question: 'מה רצה האיכר להראות לכד?',
@@ -197,11 +187,11 @@ export const READING_PASSAGES: readonly ReadingPassage[] = [
           'שצריך לתקן אותו',
           'שגם החיסרון שלו הביא תועלת',
           'שהכד השני טוב ממנו',
-          'שהדרך לבאר ארוכה'
+          'שהדרך לבאר ארוכה',
         ],
-        correctIndex: 1
-      }
-    ]
+        correctIndex: 1,
+      },
+    ],
   },
   {
     title: 'הזמן של הספרייה',
@@ -218,9 +208,9 @@ export const READING_PASSAGES: readonly ReadingPassage[] = [
           'ששעות הפתיחה אינן נוחות',
           'שחסרים ספרים חדשים',
           'שהספרייה רחוקה מדי',
-          'שהתושבים אינם אוהבים לקרוא'
+          'שהתושבים אינם אוהבים לקרוא',
         ],
-        correctIndex: 1
+        correctIndex: 1,
       },
       {
         question: 'מה גילה הסקר?',
@@ -228,9 +218,9 @@ export const READING_PASSAGES: readonly ReadingPassage[] = [
           'שהספרים אינם מעניינים',
           'שהמחיר גבוה',
           'שהספרייה נסגרה בשעה שבה אנשים עוד בעבודה',
-          'שאין מקום לשבת'
+          'שאין מקום לשבת',
         ],
-        correctIndex: 2
+        correctIndex: 2,
       },
       {
         question: 'מה הלקח המרכזי מהקטע?',
@@ -238,10 +228,10 @@ export const READING_PASSAGES: readonly ReadingPassage[] = [
           'שכדאי לקנות ספרים חדשים',
           'שעדיף לשאול את האנשים לפני שמשקיעים בפתרון משוער',
           'שספריות צריכות להיות פתוחות תמיד',
-          'שסקרים אינם אמינים'
+          'שסקרים אינם אמינים',
         ],
-        correctIndex: 1
-      }
-    ]
-  }
+        correctIndex: 1,
+      },
+    ],
+  },
 ];

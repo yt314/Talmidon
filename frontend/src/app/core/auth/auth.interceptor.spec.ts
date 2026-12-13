@@ -1,4 +1,9 @@
-import { HttpClient, HttpErrorResponse, provideHttpClient, withInterceptors } from '@angular/common/http';
+import {
+  HttpClient,
+  HttpErrorResponse,
+  provideHttpClient,
+  withInterceptors,
+} from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
@@ -30,15 +35,15 @@ describe('authInterceptor', () => {
       accessToken: vi.fn(() => 'old-token'),
       refreshTokenValue: vi.fn(() => 'refresh-token'),
       refresh: vi.fn(),
-      clearSession: vi.fn()
+      clearSession: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: AuthService, useValue: auth }
-      ]
+        { provide: AuthService, useValue: auth },
+      ],
     });
     http = TestBed.inject(HttpClient);
     backend = TestBed.inject(HttpTestingController);
@@ -50,11 +55,15 @@ describe('authInterceptor', () => {
 
   /** הרענון כבקשה אמיתית לכתובת שלו, כדי שאפשר יהיה לבדוק כמה פעמים נקרא ומתי הוא עונה. */
   const refreshThroughBackend = () =>
-    auth.refresh.mockImplementation(() => TestBed.inject(HttpClient).post<string>(`${api}/auth/refresh`, null));
+    auth.refresh.mockImplementation(() =>
+      TestBed.inject(HttpClient).post<string>(`${api}/auth/refresh`, null),
+    );
 
   it('מצרף את אסימון הגישה לבקשות רגילות', () => {
     http.get(`${api}/students`).subscribe();
-    expect(backend.expectOne(`${api}/students`).request.headers.get('Authorization')).toBe('Bearer old-token');
+    expect(backend.expectOne(`${api}/students`).request.headers.get('Authorization')).toBe(
+      'Bearer old-token',
+    );
   });
 
   it('לא מצרף אסימון לקריאות ההתחברות עצמן', () => {
@@ -66,7 +75,7 @@ describe('authInterceptor', () => {
     refreshThroughBackend();
     let result: unknown;
 
-    http.get(`${api}/students`).subscribe(body => (result = body));
+    http.get(`${api}/students`).subscribe((body) => (result = body));
     backend.expectOne(`${api}/students`).flush(null, unauthorized);
     backend.expectOne(`${api}/auth/refresh`).flush('new-token');
     const retry = backend.expectOne(`${api}/students`);
@@ -81,8 +90,8 @@ describe('authInterceptor', () => {
     refreshThroughBackend();
     const results: unknown[] = [];
 
-    http.get(`${api}/students`).subscribe(body => results.push(body));
-    http.get(`${api}/lessons`).subscribe(body => results.push(body));
+    http.get(`${api}/students`).subscribe((body) => results.push(body));
+    http.get(`${api}/lessons`).subscribe((body) => results.push(body));
     backend.expectOne(`${api}/students`).flush(null, unauthorized);
     backend.expectOne(`${api}/lessons`).flush(null, unauthorized);
 
@@ -103,12 +112,14 @@ describe('authInterceptor', () => {
     vi.spyOn(router, 'url', 'get').mockReturnValue('/app/students/s1');
     let failed: HttpErrorResponse | undefined;
 
-    http.get(`${api}/students`).subscribe({ error: e => (failed = e) });
+    http.get(`${api}/students`).subscribe({ error: (e) => (failed = e) });
     backend.expectOne(`${api}/students`).flush(null, unauthorized);
     backend.expectOne(`${api}/auth/refresh`).flush(null, unauthorized);
 
     expect(auth.clearSession).toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { expired: 1, returnUrl: '/app/students/s1' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], {
+      queryParams: { expired: 1, returnUrl: '/app/students/s1' },
+    });
     expect(failed?.status).toBe(401);
   });
 
@@ -117,8 +128,12 @@ describe('authInterceptor', () => {
     refreshThroughBackend();
     const failures: number[] = [];
 
-    http.get(`${api}/students`).subscribe({ error: (e: HttpErrorResponse) => failures.push(e.status) });
-    http.get(`${api}/lessons`).subscribe({ error: (e: HttpErrorResponse) => failures.push(e.status) });
+    http
+      .get(`${api}/students`)
+      .subscribe({ error: (e: HttpErrorResponse) => failures.push(e.status) });
+    http
+      .get(`${api}/lessons`)
+      .subscribe({ error: (e: HttpErrorResponse) => failures.push(e.status) });
     backend.expectOne(`${api}/students`).flush(null, unauthorized);
     backend.expectOne(`${api}/lessons`).flush(null, unauthorized);
     backend.expectOne(`${api}/auth/refresh`).flush(null, unauthorized);
@@ -128,7 +143,7 @@ describe('authInterceptor', () => {
   });
 
   /** "//host" היא כתובת לאתר אחר; ו-/login עצמו אינו יעד לחזור אליו. */
-  it.each(['/login?expired=1', '//evil.example'])('לא זוכר את %s ככתובת לחזרה', url => {
+  it.each(['/login?expired=1', '//evil.example'])('לא זוכר את %s ככתובת לחזרה', (url) => {
     refreshThroughBackend();
     vi.spyOn(router, 'url', 'get').mockReturnValue(url);
 
@@ -142,7 +157,7 @@ describe('authInterceptor', () => {
   it('סיסמה שגויה בהתחברות (401) אינה מפעילה רענון', () => {
     let failed: HttpErrorResponse | undefined;
 
-    http.post(`${api}/auth/login`, {}).subscribe({ error: e => (failed = e) });
+    http.post(`${api}/auth/login`, {}).subscribe({ error: (e) => (failed = e) });
     backend.expectOne(`${api}/auth/login`).flush(null, unauthorized);
 
     expect(auth.refresh).not.toHaveBeenCalled();
@@ -153,7 +168,7 @@ describe('authInterceptor', () => {
     auth.refreshTokenValue.mockReturnValue(null);
     let failed: HttpErrorResponse | undefined;
 
-    http.get(`${api}/students`).subscribe({ error: e => (failed = e) });
+    http.get(`${api}/students`).subscribe({ error: (e) => (failed = e) });
     backend.expectOne(`${api}/students`).flush(null, unauthorized);
 
     expect(auth.refresh).not.toHaveBeenCalled();
@@ -163,7 +178,7 @@ describe('authInterceptor', () => {
   it('שגיאות אחרות לא נוגעות בהפעלה', () => {
     let failed: HttpErrorResponse | undefined;
 
-    http.get(`${api}/students`).subscribe({ error: e => (failed = e) });
+    http.get(`${api}/students`).subscribe({ error: (e) => (failed = e) });
     backend.expectOne(`${api}/students`).flush(null, { status: 500, statusText: 'Server Error' });
 
     expect(auth.refresh).not.toHaveBeenCalled();
@@ -183,15 +198,15 @@ describe('authInterceptor — בקשה שבוטלה באמצע רענון', () =
       accessToken: vi.fn(() => token),
       refreshTokenValue: vi.fn(() => 'refresh-token'),
       refresh: vi.fn(() => TestBed.inject(HttpClient).post<string>(`${api}/auth/refresh`, null)),
-      clearSession: vi.fn()
+      clearSession: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: AuthService, useValue: auth }
-      ]
+        { provide: AuthService, useValue: auth },
+      ],
     });
     const http = TestBed.inject(HttpClient);
     const backend = TestBed.inject(HttpTestingController);
@@ -206,7 +221,7 @@ describe('authInterceptor — בקשה שבוטלה באמצע רענון', () =
     token = 'new-token';
 
     let result: unknown;
-    http.get(`${api}/students`).subscribe(body => (result = body));
+    http.get(`${api}/students`).subscribe((body) => (result = body));
     const next = backend.expectOne(`${api}/students`);
     next.flush(['ok']);
 
@@ -220,15 +235,15 @@ describe('authInterceptor — בקשה שבוטלה באמצע רענון', () =
       accessToken: vi.fn(() => 'old-token'),
       refreshTokenValue: vi.fn(() => 'refresh-token'),
       refresh: vi.fn(() => TestBed.inject(HttpClient).post<string>(`${api}/auth/refresh`, null)),
-      clearSession: vi.fn()
+      clearSession: vi.fn(),
     };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withInterceptors([authInterceptor])),
         provideHttpClientTesting(),
         provideRouter([]),
-        { provide: AuthService, useValue: auth }
-      ]
+        { provide: AuthService, useValue: auth },
+      ],
     });
     const http = TestBed.inject(HttpClient);
     const backend = TestBed.inject(HttpTestingController);
@@ -239,7 +254,7 @@ describe('authInterceptor — בקשה שבוטלה באמצע רענון', () =
     poll.unsubscribe();
 
     let result: unknown;
-    http.get(`${api}/students`).subscribe(body => (result = body));
+    http.get(`${api}/students`).subscribe((body) => (result = body));
     backend.expectOne(`${api}/students`).flush(null, unauthorized);
     refresh.flush('new-token');
     backend.expectOne(`${api}/students`).flush(['ok']);

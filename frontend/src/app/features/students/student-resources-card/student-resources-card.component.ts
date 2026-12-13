@@ -17,9 +17,18 @@ import { ResourcesService } from '../../resources/resources.service';
 /** חומרי הלימוד בכרטיס התלמיד — כל מה שנוסף כאן גלוי לתלמיד/ה ולהוריו בפורטל. */
 @Component({
   selector: 'app-student-resources-card',
-  imports: [ReactiveFormsModule, ButtonModule, CardModule, DialogModule, InputTextModule, TextareaModule, EmptyStateComponent, ResourceListComponent],
+  imports: [
+    ReactiveFormsModule,
+    ButtonModule,
+    CardModule,
+    DialogModule,
+    InputTextModule,
+    TextareaModule,
+    EmptyStateComponent,
+    ResourceListComponent,
+  ],
   templateUrl: './student-resources-card.component.html',
-  host: { class: 'block' }
+  host: { class: 'block' },
 })
 export class StudentResourcesCardComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -39,7 +48,7 @@ export class StudentResourcesCardComponent implements OnInit {
   protected readonly form = this.fb.nonNullable.group({
     title: ['', [Validators.required, Validators.maxLength(200)]],
     url: ['', [Validators.required, Validators.maxLength(2000), httpUrlValidator]],
-    description: ['', [Validators.maxLength(1000)]]
+    description: ['', [Validators.maxLength(1000)]],
   });
 
   ngOnInit(): void {
@@ -59,7 +68,11 @@ export class StudentResourcesCardComponent implements OnInit {
     const raw = this.form.getRawValue();
     this.saving.set(true);
     this.resourcesService
-      .create(this.studentId(), { title: raw.title, url: raw.url.trim(), description: raw.description || null })
+      .create(this.studentId(), {
+        title: raw.title,
+        url: raw.url.trim(),
+        description: raw.description || null,
+      })
       .subscribe({
         next: () => {
           this.saving.set(false);
@@ -67,10 +80,14 @@ export class StudentResourcesCardComponent implements OnInit {
           this.messageService.add({ severity: 'success', summary: 'החומר נוסף' });
           this.load();
         },
-        error: err => {
+        error: (err) => {
           this.saving.set(false);
-          this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'הוספת החומר נכשלה.') });
-        }
+          this.messageService.add({
+            severity: 'error',
+            summary: 'שגיאה',
+            detail: extractErrorMessage(err, 'הוספת החומר נכשלה.'),
+          });
+        },
       });
   }
 
@@ -82,7 +99,7 @@ export class StudentResourcesCardComponent implements OnInit {
       acceptLabel: 'מחק',
       rejectLabel: 'ביטול',
       acceptButtonStyleClass: 'p-button-danger',
-      accept: () => this.delete(resource.id)
+      accept: () => this.delete(resource.id),
     });
   }
 
@@ -92,19 +109,23 @@ export class StudentResourcesCardComponent implements OnInit {
         this.messageService.add({ severity: 'success', summary: 'החומר נמחק' });
         this.load();
       },
-      error: err =>
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'המחיקה נכשלה.') })
+      error: (err) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'המחיקה נכשלה.'),
+        }),
     });
   }
 
   private load(): void {
     this.loading.set(true);
     this.resourcesService.listForStudent(this.studentId()).subscribe({
-      next: resources => {
+      next: (resources) => {
         this.resources.set(resources);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 }

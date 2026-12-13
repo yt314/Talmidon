@@ -4,47 +4,50 @@ export enum LessonStatus {
   Completed = 2,
   Cancelled = 3,
   Declined = 4,
-  NoShow = 5
+  NoShow = 5,
 }
 
 export enum LessonOrigin {
   Teacher = 0,
-  Parent = 1
+  Parent = 1,
 }
 
 export enum ChangeRequestType {
   Cancel = 0,
-  Reschedule = 1
+  Reschedule = 1,
 }
 
 export enum ChangeRequestStatus {
   Pending = 0,
   Approved = 1,
-  Rejected = 2
+  Rejected = 2,
 }
 
 export const CHANGE_REQUEST_TYPE_LABELS: Record<ChangeRequestType, string> = {
   [ChangeRequestType.Cancel]: 'ביטול שיעור',
-  [ChangeRequestType.Reschedule]: 'שינוי מועד'
+  [ChangeRequestType.Reschedule]: 'שינוי מועד',
 };
 
 /** "לא אושרה" ולא "נדחתה": הבקשה היא על מועד, לא על מי ששלח אותה. */
 export const CHANGE_REQUEST_STATUS_LABELS: Record<ChangeRequestStatus, string> = {
   [ChangeRequestStatus.Pending]: 'ממתין לתשובת המורה',
   [ChangeRequestStatus.Approved]: 'אושרה',
-  [ChangeRequestStatus.Rejected]: 'לא אושרה'
+  [ChangeRequestStatus.Rejected]: 'לא אושרה',
 };
 
-export const CHANGE_REQUEST_STATUS_SEVERITY: Record<ChangeRequestStatus, 'warn' | 'success' | 'danger'> = {
+export const CHANGE_REQUEST_STATUS_SEVERITY: Record<
+  ChangeRequestStatus,
+  'warn' | 'success' | 'danger'
+> = {
   [ChangeRequestStatus.Pending]: 'warn',
   [ChangeRequestStatus.Approved]: 'success',
-  [ChangeRequestStatus.Rejected]: 'danger'
+  [ChangeRequestStatus.Rejected]: 'danger',
 };
 
 export enum LessonSeriesEndCondition {
   Count = 0,
   EndDate = 1,
-  Indefinite = 2
+  Indefinite = 2,
 }
 
 export const LESSON_STATUS_LABELS: Record<LessonStatus, string> = {
@@ -53,7 +56,7 @@ export const LESSON_STATUS_LABELS: Record<LessonStatus, string> = {
   [LessonStatus.Completed]: 'התקיים',
   [LessonStatus.Cancelled]: 'בוטל',
   [LessonStatus.Declined]: 'נדחה',
-  [LessonStatus.NoShow]: 'לא הגיע'
+  [LessonStatus.NoShow]: 'לא הגיע',
 };
 
 export type LessonStatusSeverity = 'success' | 'info' | 'warn' | 'danger' | 'secondary';
@@ -64,7 +67,7 @@ export const LESSON_STATUS_SEVERITY: Record<LessonStatus, LessonStatusSeverity> 
   [LessonStatus.Completed]: 'success',
   [LessonStatus.Cancelled]: 'danger',
   [LessonStatus.Declined]: 'danger',
-  [LessonStatus.NoShow]: 'secondary'
+  [LessonStatus.NoShow]: 'secondary',
 };
 
 /** מחלקת CSS לכל סטטוס — משמשת את נקודות המקרא, שמצוירות ב-CSS רגיל. */
@@ -74,7 +77,7 @@ export const LESSON_STATUS_CLASS: Record<LessonStatus, string> = {
   [LessonStatus.Completed]: 'lesson-cal-completed',
   [LessonStatus.Cancelled]: 'lesson-cal-cancelled',
   [LessonStatus.Declined]: 'lesson-cal-declined',
-  [LessonStatus.NoShow]: 'lesson-cal-noshow'
+  [LessonStatus.NoShow]: 'lesson-cal-noshow',
 };
 
 /** בלוקי-רפאים (ghost) של בקשות שינוי/ביטול ממתינות — אותו עיצוב "ממתין לאישור". */

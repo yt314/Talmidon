@@ -30,9 +30,9 @@ import { AiService } from './ai.service';
     InputTextModule,
     TextareaModule,
     EmptyStateComponent,
-    PageHeaderComponent
+    PageHeaderComponent,
   ],
-  templateUrl: './lesson-plan.component.html'
+  templateUrl: './lesson-plan.component.html',
 })
 export class LessonPlanComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -67,7 +67,7 @@ export class LessonPlanComponent implements OnInit {
     topic: ['', [Validators.required, Validators.maxLength(300)]],
     durationMinutes: [60, [Validators.required, Validators.min(15), Validators.max(240)]],
     gradeLevel: ['', [Validators.maxLength(100)]],
-    notes: ['', [Validators.maxLength(1000)]]
+    notes: ['', [Validators.maxLength(1000)]],
   });
 
   ngOnInit(): void {
@@ -91,28 +91,28 @@ export class LessonPlanComponent implements OnInit {
         topic: raw.topic.trim(),
         durationMinutes: raw.durationMinutes,
         gradeLevel: raw.gradeLevel.trim() || null,
-        notes: raw.notes.trim() || null
+        notes: raw.notes.trim() || null,
       })
       .subscribe({
-        next: result => {
+        next: (result) => {
           this.stopTicking();
           this.building.set(false);
           this.plan.set(result.plan);
         },
-        error: err => {
+        error: (err) => {
           const message = extractErrorMessage(err, 'בניית המערך נכשלה.');
           this.stopTicking();
           this.building.set(false);
           this.error.set(message);
           this.errorDetail.set((err as { error?: { detail?: string } })?.error?.detail ?? null);
           this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: message });
-        }
+        },
       });
   }
 
   private startTicking(): void {
     this.elapsed.set(0);
-    this.ticker = setInterval(() => this.elapsed.update(seconds => seconds + 1), 1000);
+    this.ticker = setInterval(() => this.elapsed.update((seconds) => seconds + 1), 1000);
     // עזיבת המסך באמצע בנייה השאירה מונה שרץ לנצח
     this.destroyRef.onDestroy(() => this.stopTicking());
   }
@@ -128,7 +128,12 @@ export class LessonPlanComponent implements OnInit {
 
     navigator.clipboard.writeText(text).then(
       () => this.messageService.add({ severity: 'success', summary: 'המערך הועתק' }),
-      () => this.messageService.add({ severity: 'warn', summary: 'ההעתקה נכשלה', detail: 'אפשר לסמן ולהעתיק ידנית.' })
+      () =>
+        this.messageService.add({
+          severity: 'warn',
+          summary: 'ההעתקה נכשלה',
+          detail: 'אפשר לסמן ולהעתיק ידנית.',
+        }),
     );
   }
 

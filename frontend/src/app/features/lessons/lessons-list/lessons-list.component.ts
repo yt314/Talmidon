@@ -14,7 +14,11 @@ import { PageHeaderComponent } from '../../../shared/ui/page-header.component';
 import { extractErrorMessage } from '../../../core/http/extract-error-message';
 import { fieldError, isInvalid } from '../../../core/forms/validation-messages';
 import { endAfterStartValidator } from '../../../core/forms/validators';
-import { CalendarEventDrop, CalendarEventExtendedProps, CalendarSlotSelection } from '../../../shared/calendar/lesson-calendar.model';
+import {
+  CalendarEventDrop,
+  CalendarEventExtendedProps,
+  CalendarSlotSelection,
+} from '../../../shared/calendar/lesson-calendar.model';
 import { LessonCalendarComponent } from '../../../shared/calendar/lesson-calendar.component';
 import { AiService } from '../../ai/ai.service';
 import { StudentListItem } from '../../students/students.models';
@@ -30,13 +34,17 @@ import {
   ChangeRequestStatus,
   ChangeRequestType,
   Lesson,
-  LessonStatus
+  LessonStatus,
 } from '../lessons.models';
 import { LessonsService } from '../lessons.service';
 import { CalendarEventsService } from '../calendar-events.service';
 import { CalendarEventItem } from '../calendar-events.models';
 import { IsraelDatePipe } from '../../../core/i18n/israel-date.pipe';
-import { LessonAmountSuggestion, lessonDurationMinutes, suggestLessonAmountDetailed } from '../lesson-pricing.util';
+import {
+  LessonAmountSuggestion,
+  lessonDurationMinutes,
+  suggestLessonAmountDetailed,
+} from '../lesson-pricing.util';
 import {
   combineDateTime,
   confirmAnyway,
@@ -46,7 +54,7 @@ import {
   futureOccurrencesOfSeries,
   lessonsAwaitingMark,
   nextPendingAnswer,
-  preSaveWarning
+  preSaveWarning,
 } from '../lesson-scheduling.util';
 import { AddLessonDialogComponent } from '../add-lesson-dialog/add-lesson-dialog.component';
 import { CompleteLessonDialogComponent } from '../complete-lesson-dialog/complete-lesson-dialog.component';
@@ -60,7 +68,8 @@ import { ignoreError } from '../../../core/http/ignore-error';
  */
 @Component({
   selector: 'app-lessons-list',
-  imports: [ ReactiveFormsModule,
+  imports: [
+    ReactiveFormsModule,
     FormsModule,
     PrimeTemplate,
     ButtonModule,
@@ -70,9 +79,14 @@ import { ignoreError } from '../../../core/http/ignore-error';
     MessageModule,
     SelectModule,
     TagModule,
-    LessonCalendarComponent, PageHeaderComponent, IsraelDatePipe,
-    AddLessonDialogComponent, CompleteLessonDialogComponent, CalendarEventDialogComponent],
-  templateUrl: './lessons-list.component.html'
+    LessonCalendarComponent,
+    PageHeaderComponent,
+    IsraelDatePipe,
+    AddLessonDialogComponent,
+    CompleteLessonDialogComponent,
+    CalendarEventDialogComponent,
+  ],
+  templateUrl: './lessons-list.component.html',
 })
 export class LessonsListComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -108,7 +122,13 @@ export class LessonsListComponent implements OnInit {
   protected readonly businessHours = computed(() => {
     const windows = this.availability();
     // מערך ריק גורם ל-FullCalendar לצבוע את כל היומן כאפור — לכן undefined כשאין שעות מוגדרות.
-    return windows.length ? windows.map(w => ({ daysOfWeek: [w.dayOfWeek], startTime: w.startTime, endTime: w.endTime })) : undefined;
+    return windows.length
+      ? windows.map((w) => ({
+          daysOfWeek: [w.dayOfWeek],
+          startTime: w.startTime,
+          endTime: w.endTime,
+        }))
+      : undefined;
   });
 
   /** סיכום טקסטואלי של שעות הזמינות, לתצוגה מעל היומן. */
@@ -116,7 +136,7 @@ export class LessonsListComponent implements OnInit {
     return this.availability()
       .slice()
       .sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime))
-      .map(w => `${HEBREW_DAY_NAMES[w.dayOfWeek]} ${w.startTime}–${w.endTime}`);
+      .map((w) => `${HEBREW_DAY_NAMES[w.dayOfWeek]} ${w.startTime}–${w.endTime}`);
   });
 
   protected readonly LessonStatus = LessonStatus;
@@ -139,13 +159,17 @@ export class LessonsListComponent implements OnInit {
 
   protected readonly calendarEvents = computed(() => {
     const filter = this.studentFilter();
-    const lessons = filter ? this.lessons().filter(l => l.studentId === filter) : this.lessons();
-    const requests = filter ? this.changeRequests().filter(r => r.studentId === filter) : this.changeRequests();
+    const lessons = filter ? this.lessons().filter((l) => l.studentId === filter) : this.lessons();
+    const requests = filter
+      ? this.changeRequests().filter((r) => r.studentId === filter)
+      : this.changeRequests();
     return buildTeacherCalendarEvents(lessons, requests, this.personalEvents());
   });
 
   /** שיעורים שהמועד שלהם עבר ועדיין "מתוזמן" — ממתינים לסימון (התקיים/בוטל). */
-  protected readonly pendingToMark = computed(() => lessonsAwaitingMark(this.lessons(), Date.now()));
+  protected readonly pendingToMark = computed(() =>
+    lessonsAwaitingMark(this.lessons(), Date.now()),
+  );
 
   protected readonly showEditTimeDialog = signal(false);
   protected readonly editingLessonId = signal<string | null>(null);
@@ -169,7 +193,12 @@ export class LessonsListComponent implements OnInit {
   protected readonly requestedLessonConflict = computed(() => {
     const lesson = this.selectedLesson();
     if (!lesson || lesson.status !== LessonStatus.Requested) return null;
-    return findConflict(this.lessons(), new Date(lesson.startTime), new Date(lesson.endTime), lesson.id);
+    return findConflict(
+      this.lessons(),
+      new Date(lesson.startTime),
+      new Date(lesson.endTime),
+      lesson.id,
+    );
   });
 
   /** The same, for a parent's proposed new time on an existing lesson. */
@@ -183,15 +212,15 @@ export class LessonsListComponent implements OnInit {
    * קיים. שתיהן יחד הן מה שלוח המחוונים סופר תחת "בקשות ממתינות".
    */
   protected readonly pendingLessonRequests = computed(() =>
-    this.lessons().filter(l => l.status === LessonStatus.Requested)
+    this.lessons().filter((l) => l.status === LessonStatus.Requested),
   );
 
   protected readonly pendingChangeRequests = computed(() =>
-    this.changeRequests().filter(r => r.status === ChangeRequestStatus.Pending)
+    this.changeRequests().filter((r) => r.status === ChangeRequestStatus.Pending),
   );
 
   protected readonly pendingAnswersCount = computed(
-    () => this.pendingLessonRequests().length + this.pendingChangeRequests().length
+    () => this.pendingLessonRequests().length + this.pendingChangeRequests().length,
   );
 
   protected readonly showCancelSeriesDialog = signal(false);
@@ -207,9 +236,9 @@ export class LessonsListComponent implements OnInit {
     {
       date: this.fb.control<Date | null>(null, Validators.required),
       startTime: this.fb.control<Date | null>(null, Validators.required),
-      endTime: this.fb.control<Date | null>(null, Validators.required)
+      endTime: this.fb.control<Date | null>(null, Validators.required),
     },
-    { validators: endAfterStartValidator('startTime', 'endTime') }
+    { validators: endAfterStartValidator('startTime', 'endTime') },
   );
 
   /**
@@ -217,12 +246,19 @@ export class LessonsListComponent implements OnInit {
    * הכלל עצמו ב-suggestLessonAmount, יחד עם הבדיקות שלו.
    */
   protected readonly suggestAmount = (lesson: Lesson): LessonAmountSuggestion => {
-    const student = this.students().find(s => s.id === lesson.studentId);
+    const student = this.students().find((s) => s.id === lesson.studentId);
     const defaults = this.teacherDefaults();
     return suggestLessonAmountDetailed(
       lessonDurationMinutes(lesson.startTime, lesson.endTime),
-      { pricePerHour: defaults.price, pricePer45: defaults.pricePer45, pricePer30: defaults.pricePer30 },
-      { pricePerLesson: student?.defaultPricePerLesson, durationMinutes: student?.defaultDurationMinutes }
+      {
+        pricePerHour: defaults.price,
+        pricePer45: defaults.pricePer45,
+        pricePer30: defaults.pricePer30,
+      },
+      {
+        pricePerLesson: student?.defaultPricePerLesson,
+        durationMinutes: student?.defaultDurationMinutes,
+      },
     );
   };
 
@@ -232,36 +268,42 @@ export class LessonsListComponent implements OnInit {
     this.loadChangeRequests();
     this.loadPersonalEvents();
     this.studentsService.list().subscribe({
-      next: students => {
+      next: (students) => {
         this.students.set(students);
         this.openFromQueryParam();
       },
       // Without it the add-lesson form opens with nobody to pick, and no word why
-      error: err => this.messageService.add({
-        severity: 'error',
-        summary: 'שגיאה',
-        detail: extractErrorMessage(err, 'רשימת התלמידים לא נטענה, ולכן אי אפשר לקבוע שיעור כרגע.')
-      })
+      error: (err) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(
+            err,
+            'רשימת התלמידים לא נטענה, ולכן אי אפשר לקבוע שיעור כרגע.',
+          ),
+        }),
     });
     // Only the default price and length of a new lesson: the form can be filled in without them
     this.profileService.getMyProfile().subscribe({
-      next: profile =>
+      next: (profile) =>
         this.teacherDefaults.set({
           price: profile.defaultPricePerLesson,
           pricePer45: profile.pricePer45Minutes,
           pricePer30: profile.pricePer30Minutes,
-          durationMinutes: profile.defaultDurationMinutes
+          durationMinutes: profile.defaultDurationMinutes,
         }),
-      error: ignoreError
+      error: ignoreError,
     });
     // Only for shading the calendar and the out-of-hours warning: the calendar works without it
-    this.profileService.getAvailability().subscribe({ next: windows => this.availability.set(windows), error: ignoreError });
+    this.profileService
+      .getAvailability()
+      .subscribe({ next: (windows) => this.availability.set(windows), error: ignoreError });
   }
 
   /** אם הגענו מכרטיס תלמיד (?studentId=...) — פתח ישר את דיאלוג ההוספה עם התלמיד נבחר. */
   private openFromQueryParam(): void {
     const studentId = this.route.snapshot.queryParamMap.get('studentId');
-    if (studentId && this.students().some(s => s.id === studentId)) {
+    if (studentId && this.students().some((s) => s.id === studentId)) {
       this.addLessonDialog().open(studentId);
     }
   }
@@ -291,23 +333,23 @@ export class LessonsListComponent implements OnInit {
 
   /** גרירת שיעור ללוח (רק מתוזמן ניתן לגרירה — נאכף ב-lesson-calendar.util). מבקש אישור לפני שמירה בפועל. */
   onEventDropped(drop: CalendarEventDrop): void {
-    this.onLessonTimeDragged(drop, lesson => ({
+    this.onLessonTimeDragged(drop, (lesson) => ({
       header: 'אישור שינוי מועד',
       message: `להעביר את השיעור של ${lesson.studentName} מ-${this.format(lesson.startTime, 'dd/MM/yyyy HH:mm')} ל-${this.format(drop.start, 'dd/MM/yyyy HH:mm')}?`,
       icon: 'pi pi-calendar',
       success: 'המועד עודכן',
-      failure: 'עדכון המועד נכשל.'
+      failure: 'עדכון המועד נכשל.',
     }));
   }
 
   /** גרירת קצה השיעור לשינוי משך (רק שיעור "מתוזמן" ניתן לכך — נאכף ב-lesson-calendar.util). מבקש אישור לפני שמירה בפועל. */
   onEventResized(resize: CalendarEventDrop): void {
-    this.onLessonTimeDragged(resize, lesson => ({
+    this.onLessonTimeDragged(resize, (lesson) => ({
       header: 'אישור שינוי משך',
       message: `לשנות את משך השיעור של ${lesson.studentName} כך שיסתיים ב-${this.format(resize.end, 'HH:mm')} (במקום ${this.format(lesson.endTime, 'HH:mm')})?`,
       icon: 'pi pi-clock',
       success: 'המשך עודכן',
-      failure: 'עדכון המשך נכשל.'
+      failure: 'עדכון המשך נכשל.',
     }));
   }
 
@@ -315,18 +357,18 @@ export class LessonsListComponent implements OnInit {
     switch (props.kind) {
       case 'lesson':
       case 'request': {
-        const lesson = this.lessons().find(l => l.id === props.refId);
+        const lesson = this.lessons().find((l) => l.id === props.refId);
         if (lesson) this.showLessonDetail(lesson);
         break;
       }
       case 'personal': {
-        const item = this.personalEvents().find(e => e.id === props.refId);
+        const item = this.personalEvents().find((e) => e.id === props.refId);
         if (item) this.openEventDialog(item);
         break;
       }
       case 'change-reschedule':
       case 'change-cancel': {
-        const request = this.changeRequests().find(r => r.id === props.refId);
+        const request = this.changeRequests().find((r) => r.id === props.refId);
         if (request) this.showChangeRequest(request);
         break;
       }
@@ -354,11 +396,21 @@ export class LessonsListComponent implements OnInit {
 
   // ===== דיאלוג פרטי שיעור =====
 
-  lessonDetailApprove(): void { this.fromLessonDetail(lesson => this.approveRequest(lesson)); }
-  lessonDetailDecline(): void { this.fromLessonDetail(lesson => this.declineRequest(lesson)); }
-  lessonDetailEditTime(): void { this.fromLessonDetail(lesson => this.openEditTimeDialog(lesson)); }
-  lessonDetailComplete(): void { this.fromLessonDetail(lesson => this.completeDialog().open(lesson)); }
-  lessonDetailDelete(): void { this.fromLessonDetail(lesson => this.deleteLesson(lesson)); }
+  lessonDetailApprove(): void {
+    this.fromLessonDetail((lesson) => this.approveRequest(lesson));
+  }
+  lessonDetailDecline(): void {
+    this.fromLessonDetail((lesson) => this.declineRequest(lesson));
+  }
+  lessonDetailEditTime(): void {
+    this.fromLessonDetail((lesson) => this.openEditTimeDialog(lesson));
+  }
+  lessonDetailComplete(): void {
+    this.fromLessonDetail((lesson) => this.completeDialog().open(lesson));
+  }
+  lessonDetailDelete(): void {
+    this.fromLessonDetail((lesson) => this.deleteLesson(lesson));
+  }
 
   /** The clash itself, worded once and reused by the dialogs and the prompts. */
   protected conflictText(conflict: Lesson): string {
@@ -376,11 +428,11 @@ export class LessonsListComponent implements OnInit {
         homework: null,
         noteContent: null,
         noteVisibleToStudent: false,
-        noteVisibleToParent: false
+        noteVisibleToParent: false,
       })
       .subscribe({
         next: () => this.lessonsChanged('השיעור סומן כהתקיים'),
-        error: err => this.showError(err, 'העדכון נכשל.')
+        error: (err) => this.showError(err, 'העדכון נכשל.'),
       });
   }
 
@@ -389,14 +441,14 @@ export class LessonsListComponent implements OnInit {
     this.showLessonDetailDialog.set(false);
     this.lessonsService.noShow(lesson.id).subscribe({
       next: () => this.lessonsChanged('סומן: לא הגיע'),
-      error: err => this.showError(err, 'העדכון נכשל.')
+      error: (err) => this.showError(err, 'העדכון נכשל.'),
     });
   }
 
   deleteLesson(lesson: Lesson): void {
     this.lessonsService.delete(lesson.id).subscribe({
       next: () => this.lessonsChanged('השיעור נמחק'),
-      error: err => this.showError(err, 'המחיקה נכשלה.')
+      error: (err) => this.showError(err, 'המחיקה נכשלה.'),
     });
   }
 
@@ -421,24 +473,34 @@ export class LessonsListComponent implements OnInit {
     const start = combineDateTime(raw.date!, raw.startTime!);
     const end = combineDateTime(raw.date!, raw.endTime!);
 
-    const warning = preSaveWarning(this.lessons(), this.availability(), start, end, this.locale, id);
-    if (warning) confirmAnyway(this.confirmationService, warning, () => this.doUpdateTime(id, start, end));
+    const warning = preSaveWarning(
+      this.lessons(),
+      this.availability(),
+      start,
+      end,
+      this.locale,
+      id,
+    );
+    if (warning)
+      confirmAnyway(this.confirmationService, warning, () => this.doUpdateTime(id, start, end));
     else this.doUpdateTime(id, start, end);
   }
 
   private doUpdateTime(id: string, start: Date, end: Date): void {
     this.savingTime.set(true);
-    this.lessonsService.update(id, { startTime: start.toISOString(), endTime: end.toISOString() }).subscribe({
-      next: () => {
-        this.savingTime.set(false);
-        this.showEditTimeDialog.set(false);
-        this.lessonsChanged('המועד עודכן');
-      },
-      error: err => {
-        this.savingTime.set(false);
-        this.showError(err, 'עדכון המועד נכשל.');
-      }
-    });
+    this.lessonsService
+      .update(id, { startTime: start.toISOString(), endTime: end.toISOString() })
+      .subscribe({
+        next: () => {
+          this.savingTime.set(false);
+          this.showEditTimeDialog.set(false);
+          this.lessonsChanged('המועד עודכן');
+        },
+        error: (err) => {
+          this.savingTime.set(false);
+          this.showError(err, 'עדכון המועד נכשל.');
+        },
+      });
   }
 
   // ===== ביטול סדרה =====
@@ -463,23 +525,24 @@ export class LessonsListComponent implements OnInit {
     if (!seriesId) return;
     this.cancellingSeries.set(true);
     this.lessonsService.cancelSeries(seriesId, this.cancelSeriesDeleteFuture()).subscribe({
-      next: result => {
+      next: (result) => {
         this.cancellingSeries.set(false);
         this.showCancelSeriesDialog.set(false);
         // המספר מגיע מהשרת: הוא יודע מה באמת נמחק, גם אם המסך הספיק להתיישן.
         this.messageService.add({
           severity: 'success',
           summary: 'הסדרה בוטלה',
-          detail: result.cancelledCount > 0
-            ? `${result.cancelledCount} שיעורים עתידיים בוטלו, והמשפחה קיבלה הודעה.`
-            : 'לא ייווצרו שיעורים חדשים מהסדרה. שיעורים שכבר נקבעו נשארו ביומן.'
+          detail:
+            result.cancelledCount > 0
+              ? `${result.cancelledCount} שיעורים עתידיים בוטלו, והמשפחה קיבלה הודעה.`
+              : 'לא ייווצרו שיעורים חדשים מהסדרה. שיעורים שכבר נקבעו נשארו ביומן.',
         });
         this.loadLessons();
       },
-      error: err => {
+      error: (err) => {
         this.cancellingSeries.set(false);
         this.showError(err, 'ביטול הסדרה נכשל.');
-      }
+      },
     });
   }
 
@@ -500,25 +563,56 @@ export class LessonsListComponent implements OnInit {
   }
 
   approveRequest(lesson: Lesson): void {
-    const conflict = findConflict(this.lessons(), new Date(lesson.startTime), new Date(lesson.endTime), lesson.id);
+    const conflict = findConflict(
+      this.lessons(),
+      new Date(lesson.startTime),
+      new Date(lesson.endTime),
+      lesson.id,
+    );
     this.confirmIfConflict(conflict, () =>
-      this.answerRequest(lesson.id, this.lessonsService.approveRequest(lesson.id), 'הבקשה אושרה', 'האישור נכשל.', () => this.loadLessons()));
+      this.answerRequest(
+        lesson.id,
+        this.lessonsService.approveRequest(lesson.id),
+        'הבקשה אושרה',
+        'האישור נכשל.',
+        () => this.loadLessons(),
+      ),
+    );
   }
 
   declineRequest(lesson: Lesson): void {
-    this.answerRequest(lesson.id, this.lessonsService.declineRequest(lesson.id), 'הבקשה נדחתה', 'הדחייה נכשלה.', () => this.loadLessons());
+    this.answerRequest(
+      lesson.id,
+      this.lessonsService.declineRequest(lesson.id),
+      'הבקשה נדחתה',
+      'הדחייה נכשלה.',
+      () => this.loadLessons(),
+    );
   }
 
   approveChangeRequest(request: ChangeRequest): void {
     this.confirmIfConflict(findChangeRequestConflict(this.lessons(), request), () =>
-      this.answerRequest(request.id, this.lessonsService.approveChangeRequest(request.id), 'הבקשה אושרה', 'האישור נכשל.', () => {
-        this.loadLessons();
-        this.loadChangeRequests();
-      }));
+      this.answerRequest(
+        request.id,
+        this.lessonsService.approveChangeRequest(request.id),
+        'הבקשה אושרה',
+        'האישור נכשל.',
+        () => {
+          this.loadLessons();
+          this.loadChangeRequests();
+        },
+      ),
+    );
   }
 
   rejectChangeRequest(request: ChangeRequest): void {
-    this.answerRequest(request.id, this.lessonsService.rejectChangeRequest(request.id), 'הבקשה נדחתה', 'הדחייה נכשלה.', () => this.loadChangeRequests());
+    this.answerRequest(
+      request.id,
+      this.lessonsService.rejectChangeRequest(request.id),
+      'הבקשה נדחתה',
+      'הדחייה נכשלה.',
+      () => this.loadChangeRequests(),
+    );
   }
 
   // ===== טעינה =====
@@ -526,29 +620,29 @@ export class LessonsListComponent implements OnInit {
   protected loadLessons(): void {
     this.loading.set(true);
     this.lessonsService.list().subscribe({
-      next: lessons => {
+      next: (lessons) => {
         this.lessons.set(lessons);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 
   protected loadPersonalEvents(): void {
     this.calendarEventsService.list().subscribe({
-      next: events => this.personalEvents.set(events),
-      error: () => undefined
+      next: (events) => this.personalEvents.set(events),
+      error: () => undefined,
     });
   }
 
   private loadChangeRequests(): void {
     this.changeRequestsLoading.set(true);
     this.lessonsService.listChangeRequests(ChangeRequestStatus.Pending).subscribe({
-      next: requests => {
+      next: (requests) => {
         this.changeRequests.set(requests);
         this.changeRequestsLoading.set(false);
       },
-      error: () => this.changeRequestsLoading.set(false)
+      error: () => this.changeRequestsLoading.set(false),
     });
   }
 
@@ -581,15 +675,21 @@ export class LessonsListComponent implements OnInit {
    */
   private onLessonTimeDragged(
     change: CalendarEventDrop,
-    describe: (lesson: Lesson) => { header: string; message: string; icon: string; success: string; failure: string }
+    describe: (lesson: Lesson) => {
+      header: string;
+      message: string;
+      icon: string;
+      success: string;
+      failure: string;
+    },
   ): void {
-    const personal = this.personalEvents().find(e => e.id === change.refId);
+    const personal = this.personalEvents().find((e) => e.id === change.refId);
     if (personal) {
       this.movePersonalEvent(personal, change);
       return;
     }
 
-    const lesson = this.lessons().find(l => l.id === change.refId);
+    const lesson = this.lessons().find((l) => l.id === change.refId);
     if (!lesson) {
       change.revert();
       return;
@@ -603,14 +703,19 @@ export class LessonsListComponent implements OnInit {
       acceptLabel: 'עדכן',
       rejectLabel: 'ביטול',
       accept: () =>
-        this.lessonsService.update(lesson.id, { startTime: change.start.toISOString(), endTime: change.end.toISOString() }).subscribe({
-          next: () => this.lessonsChanged(text.success),
-          error: err => {
-            change.revert();
-            this.showError(err, text.failure);
-          }
-        }),
-      reject: () => change.revert()
+        this.lessonsService
+          .update(lesson.id, {
+            startTime: change.start.toISOString(),
+            endTime: change.end.toISOString(),
+          })
+          .subscribe({
+            next: () => this.lessonsChanged(text.success),
+            error: (err) => {
+              change.revert();
+              this.showError(err, text.failure);
+            },
+          }),
+      reject: () => change.revert(),
     });
   }
 
@@ -622,19 +727,25 @@ export class LessonsListComponent implements OnInit {
         startTime: change.start.toISOString(),
         endTime: change.end.toISOString(),
         isAllDay: item.isAllDay,
-        notes: item.notes
+        notes: item.notes,
       })
       .subscribe({
         next: () => this.loadPersonalEvents(),
-        error: err => {
+        error: (err) => {
           change.revert();
           this.showError(err, 'עדכון האירוע נכשל.');
-        }
+        },
       });
   }
 
   private confirmIfConflict(conflict: Lesson | null, proceed: () => void): void {
-    if (conflict) confirmAnyway(this.confirmationService, `${this.conflictText(conflict)}. לאשר בכל זאת?`, proceed, 'אשר בכל זאת');
+    if (conflict)
+      confirmAnyway(
+        this.confirmationService,
+        `${this.conflictText(conflict)}. לאשר בכל זאת?`,
+        proceed,
+        'אשר בכל זאת',
+      );
     else proceed();
   }
 
@@ -644,7 +755,7 @@ export class LessonsListComponent implements OnInit {
     call: ReturnType<LessonsService['approveRequest']>,
     success: string,
     failure: string,
-    reload: () => void
+    reload: () => void,
   ): void {
     this.busyRequestId.set(id);
     call.subscribe({
@@ -653,10 +764,10 @@ export class LessonsListComponent implements OnInit {
         this.messageService.add({ severity: 'success', summary: success });
         reload();
       },
-      error: err => {
+      error: (err) => {
         this.busyRequestId.set(null);
         this.showError(err, failure);
-      }
+      },
     });
   }
 
@@ -666,6 +777,10 @@ export class LessonsListComponent implements OnInit {
   }
 
   private showError(err: unknown, fallback: string): void {
-    this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, fallback) });
+    this.messageService.add({
+      severity: 'error',
+      summary: 'שגיאה',
+      detail: extractErrorMessage(err, fallback),
+    });
   }
 }

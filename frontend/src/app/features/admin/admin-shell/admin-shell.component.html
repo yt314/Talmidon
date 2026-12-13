@@ -15,7 +15,12 @@
         לא תואם לשם הנגיש של הפריט. התג אדום ולא בצבע המותג — זו התראה, לא קישוט.
       -->
       <ng-template #item let-item>
-        <a [routerLink]="item.routerLink" routerLinkActive="p-menubar-item-link-active" class="p-menubar-item-link" tabindex="-1">
+        <a
+          [routerLink]="item.routerLink"
+          routerLinkActive="p-menubar-item-link-active"
+          class="p-menubar-item-link"
+          tabindex="-1"
+        >
           <span [class]="'p-menubar-item-icon ' + item.icon"></span>
           <span class="p-menubar-item-label">{{ item['text'] ?? item.label }}</span>
           @if (item.badge) {

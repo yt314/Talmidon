@@ -11,7 +11,11 @@ const failure = (message: string) => new HttpErrorResponse({ status: 400, error:
 
 /** מסך ההתחברות: לאן נכנסים, ומה מוסבר כשמשהו לא הסתדר. */
 describe('LoginComponent', () => {
-  let auth: { login: ReturnType<typeof vi.fn>; resendConfirmation: ReturnType<typeof vi.fn>; homePath: () => string };
+  let auth: {
+    login: ReturnType<typeof vi.fn>;
+    resendConfirmation: ReturnType<typeof vi.fn>;
+    homePath: () => string;
+  };
   let navigateByUrl: ReturnType<typeof vi.fn>;
 
   function create(queryParams: Record<string, string> = {}): LoginComponent {
@@ -20,10 +24,15 @@ describe('LoginComponent', () => {
       providers: [
         provideRouter([]),
         { provide: AuthService, useValue: auth },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } } }
-      ]
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } },
+        },
+      ],
     });
-    navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true) as never;
+    navigateByUrl = vi
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true) as never;
     const component = TestBed.createComponent(LoginComponent).componentInstance;
     component.ngOnInit();
     return component;
@@ -37,7 +46,7 @@ describe('LoginComponent', () => {
     auth = {
       login: vi.fn(() => of({})),
       resendConfirmation: vi.fn(() => of({ message: 'ok' })),
-      homePath: () => '/app/dashboard'
+      homePath: () => '/app/dashboard',
     };
   });
 
@@ -64,12 +73,15 @@ describe('LoginComponent', () => {
   });
 
   /** returnUrl לאתר אחר הוא הדרך הקלאסית לנצל מסך התחברות אמיתי להעברה לאתר מתחזה. */
-  it.each(['https://evil.example/login', '//evil.example'])('returnUrl חיצוני (%s) מתעלמים ממנו', returnUrl => {
-    const component = create({ returnUrl });
-    fill(component);
-    component.submit();
-    expect(navigateByUrl).toHaveBeenCalledWith('/app/dashboard');
-  });
+  it.each(['https://evil.example/login', '//evil.example'])(
+    'returnUrl חיצוני (%s) מתעלמים ממנו',
+    (returnUrl) => {
+      const component = create({ returnUrl });
+      fill(component);
+      component.submit();
+      expect(navigateByUrl).toHaveBeenCalledWith('/app/dashboard');
+    },
+  );
 
   it('כשל — ההודעה מהשרת מוצגת, והכפתור חוזר לפעול', () => {
     auth.login.mockReturnValue(throwError(() => failure('אימייל או סיסמה שגויים.')));
@@ -115,7 +127,7 @@ describe('LoginComponent', () => {
     ['confirmed', '0', 'confirmFailed'],
     ['passwordChanged', '1', 'passwordChanged'],
     ['timeout', '1', 'timedOut'],
-    ['expired', '1', 'sessionExpired']
+    ['expired', '1', 'sessionExpired'],
   ] as const)('?%s=%s מציג את ההסבר המתאים', (param, value, flag) => {
     const component = create({ [param]: value });
     expect(component[flag]()).toBe(true);

@@ -15,7 +15,8 @@
           severity="secondary"
           [outlined]="true"
           [disabled]="students().length === 0"
-          (onClick)="exportStudents()" />
+          (onClick)="exportStudents()"
+        />
         <p-button label="הוסף תלמיד" icon="pi pi-plus" (onClick)="openStudentDialog()" />
       </div>
 
@@ -33,11 +34,20 @@
           <tr style="cursor: pointer" (click)="openStudent(student)">
             <td>
               <div class="flex align-items-center gap-2">
-                <span class="avatar-circle" style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem" [style.--avatar-color]="avatarColor(student.fullName)">
+                <span
+                  class="avatar-circle"
+                  style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem"
+                  [style.--avatar-color]="avatarColor(student.fullName)"
+                >
                   {{ initials(student.fullName) }}
                 </span>
                 <!-- הקישור נותן גישה במקלדת; לחיצה על כל השורה נשארת קיצור לעכבר -->
-                <a class="row-link" [routerLink]="['/app/students', student.id]" (click)="$event.stopPropagation()">{{ student.fullName }}</a>
+                <a
+                  class="row-link"
+                  [routerLink]="['/app/students', student.id]"
+                  (click)="$event.stopPropagation()"
+                  >{{ student.fullName }}</a
+                >
               </div>
             </td>
             <td>{{ student.gradeLevel || '—' }}</td>
@@ -59,12 +69,16 @@
                     [ariaLabel]="'שליחת ההזמנה מחדש אל ' + student.fullName"
                     pTooltip="שליחת ההזמנה מחדש"
                     tooltipPosition="top"
-                    (onClick)="resendStudentInvitation($event, student)" />
+                    (onClick)="resendStudentInvitation($event, student)"
+                  />
                 </div>
               }
             </td>
             <td>
-              <p-tag [value]="student.isActive ? 'פעיל' : 'לא פעיל'" [severity]="student.isActive ? 'success' : 'danger'" />
+              <p-tag
+                [value]="student.isActive ? 'פעיל' : 'לא פעיל'"
+                [severity]="student.isActive ? 'success' : 'danger'"
+              />
             </td>
           </tr>
         </ng-template>
@@ -74,7 +88,8 @@
               <app-empty-state
                 icon="pi-users"
                 title="אין תלמידים עדיין"
-                hint="הוספת תלמיד/ה היא הצעד הראשון — משם אפשר לקבוע שיעורים, לתעד ולגבות." />
+                hint="הוספת תלמיד/ה היא הצעד הראשון — משם אפשר לקבוע שיעורים, לתעד ולגבות."
+              />
             </td>
           </tr>
         </ng-template>
@@ -100,7 +115,11 @@
           <tr>
             <td>
               <div class="flex align-items-center gap-2">
-                <span class="avatar-circle" style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem" [style.--avatar-color]="avatarColor(parent.fullName)">
+                <span
+                  class="avatar-circle"
+                  style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem"
+                  [style.--avatar-color]="avatarColor(parent.fullName)"
+                >
                   {{ initials(parent.fullName) }}
                 </span>
                 {{ parent.fullName }}
@@ -122,9 +141,16 @@
                     [ariaLabel]="'שליחת ההזמנה מחדש אל ' + parent.fullName"
                     pTooltip="שליחת ההזמנה מחדש"
                     tooltipPosition="top"
-                    (onClick)="resendParentInvitation(parent)" />
+                    (onClick)="resendParentInvitation(parent)"
+                  />
                 }
-                <p-button icon="pi pi-pencil" severity="secondary" [text]="true" (onClick)="openEditParentDialog(parent)" [ariaLabel]="'עריכת הפרטים של ' + parent.fullName" />
+                <p-button
+                  icon="pi pi-pencil"
+                  severity="secondary"
+                  [text]="true"
+                  (onClick)="openEditParentDialog(parent)"
+                  [ariaLabel]="'עריכת הפרטים של ' + parent.fullName"
+                />
               </div>
             </td>
           </tr>
@@ -135,7 +161,8 @@
               <app-empty-state
                 icon="pi-user-plus"
                 title="אין הורים עדיין"
-                hint="הורה מקושר מקבל גישה ליומן, להערות הגלויות ולמצב התשלומים." />
+                hint="הורה מקושר מקבל גישה ליומן, להערות הגלויות ולמצב התשלומים."
+              />
             </td>
           </tr>
         </ng-template>
@@ -144,7 +171,12 @@
   </p-tabpanels>
 </p-tabs>
 
-<p-dialog header="הוספת תלמיד" [(visible)]="showStudentDialog" [modal]="true" [style]="{ width: '480px' }">
+<p-dialog
+  header="הוספת תלמיד"
+  [(visible)]="showStudentDialog"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+>
   <form [formGroup]="studentForm" (ngSubmit)="saveStudent()">
     @if (fromContact(); as contact) {
       <p class="from-contact-note">
@@ -154,7 +186,13 @@
     }
     <div class="field">
       <label for="s-fullName">שם מלא *</label>
-      <input pInputText id="s-fullName" formControlName="fullName" class="w-full" [invalid]="isInvalid(studentForm.controls.fullName)" />
+      <input
+        pInputText
+        id="s-fullName"
+        formControlName="fullName"
+        class="w-full"
+        [invalid]="isInvalid(studentForm.controls.fullName)"
+      />
       @if (fieldError(studentForm.controls.fullName); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -169,14 +207,21 @@
         formControlName="gender"
         placeholder="בחר/י מגדר"
         styleClass="w-full"
-        [invalid]="isInvalid(studentForm.controls.gender)" />
+        [invalid]="isInvalid(studentForm.controls.gender)"
+      />
       @if (fieldError(studentForm.controls.gender); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
     </div>
     <div class="field">
       <label for="s-gradeLevel">כיתה</label>
-      <input pInputText id="s-gradeLevel" formControlName="gradeLevel" class="w-full" [invalid]="isInvalid(studentForm.controls.gradeLevel)" />
+      <input
+        pInputText
+        id="s-gradeLevel"
+        formControlName="gradeLevel"
+        class="w-full"
+        [invalid]="isInvalid(studentForm.controls.gradeLevel)"
+      />
       @if (fieldError(studentForm.controls.gradeLevel); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -190,11 +235,18 @@
         [showIcon]="true"
         [appendTo]="'body'"
         styleClass="w-full"
-        inputStyleClass="w-full" />
+        inputStyleClass="w-full"
+      />
     </div>
     <div class="field">
       <label for="s-generalInfo">מידע כללי</label>
-      <input pInputText id="s-generalInfo" formControlName="generalInfo" class="w-full" [invalid]="isInvalid(studentForm.controls.generalInfo)" />
+      <input
+        pInputText
+        id="s-generalInfo"
+        formControlName="generalInfo"
+        class="w-full"
+        [invalid]="isInvalid(studentForm.controls.generalInfo)"
+      />
       @if (fieldError(studentForm.controls.generalInfo); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -207,7 +259,8 @@
         type="email"
         formControlName="loginEmail"
         class="w-full"
-        [invalid]="isInvalid(studentForm.controls.loginEmail)" />
+        [invalid]="isInvalid(studentForm.controls.loginEmail)"
+      />
       @if (fieldError(studentForm.controls.loginEmail); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -224,14 +277,16 @@
           placeholder="בחר הורים (אופציונלי)"
           display="chip"
           styleClass="flex-1"
-          [style]="{ 'min-width': 0 }" />
+          [style]="{ 'min-width': 0 }"
+        />
         <p-button
           label="הורה חדש"
           icon="pi pi-user-plus"
           severity="secondary"
           [outlined]="true"
           type="button"
-          (onClick)="openParentDialogForStudent()" />
+          (onClick)="openParentDialogForStudent()"
+        />
       </div>
       <small class="text-color-secondary block mt-1">
         התשלום על השיעורים נרשם על ההורה. בלי הורה מקושר לא נוכל לגבות עליהם במסך התשלומים.
@@ -239,13 +294,26 @@
     </div>
 
     <div class="flex justify-content-end gap-2 mt-4">
-      <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="showStudentDialog.set(false)" type="button" />
+      <p-button
+        label="ביטול"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showStudentDialog.set(false)"
+        type="button"
+      />
       <p-button label="שמירה" icon="pi pi-check" type="submit" [loading]="savingStudent()" />
     </div>
   </form>
 </p-dialog>
 
-<p-dialog header="הוספת הורה" [(visible)]="showParentDialog" [modal]="true" [style]="{ width: '420px' }" (onShow)="onParentDialogShown()" (onHide)="onParentDialogHidden()">
+<p-dialog
+  header="הוספת הורה"
+  [(visible)]="showParentDialog"
+  [modal]="true"
+  [style]="{ width: '420px' }"
+  (onShow)="onParentDialogShown()"
+  (onHide)="onParentDialogHidden()"
+>
   <form [formGroup]="parentForm" (ngSubmit)="saveParent()">
     @if (fromContact(); as contact) {
       <p class="from-contact-note">
@@ -259,7 +327,14 @@
     }
     <div class="field">
       <label for="p-fullName">שם מלא *</label>
-      <input pInputText id="p-fullName" formControlName="fullName" class="w-full" [invalid]="isInvalid(parentForm.controls.fullName)" (focus)="onParentNameFocused()" />
+      <input
+        pInputText
+        id="p-fullName"
+        formControlName="fullName"
+        class="w-full"
+        [invalid]="isInvalid(parentForm.controls.fullName)"
+        (focus)="onParentNameFocused()"
+      />
       @if (fieldError(parentForm.controls.fullName); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -274,38 +349,69 @@
         formControlName="gender"
         placeholder="בחר/י מגדר"
         styleClass="w-full"
-        [invalid]="isInvalid(parentForm.controls.gender)" />
+        [invalid]="isInvalid(parentForm.controls.gender)"
+      />
       @if (fieldError(parentForm.controls.gender); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
     </div>
     <div class="field">
       <label for="p-email">אימייל *</label>
-      <input pInputText id="p-email" type="email" formControlName="email" class="w-full" [invalid]="isInvalid(parentForm.controls.email)" />
+      <input
+        pInputText
+        id="p-email"
+        type="email"
+        formControlName="email"
+        class="w-full"
+        [invalid]="isInvalid(parentForm.controls.email)"
+      />
       @if (fieldError(parentForm.controls.email); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
     </div>
     <div class="field">
       <label for="p-phone">טלפון</label>
-      <input pInputText id="p-phone" formControlName="phone" class="w-full" [invalid]="isInvalid(parentForm.controls.phone)" />
+      <input
+        pInputText
+        id="p-phone"
+        formControlName="phone"
+        class="w-full"
+        [invalid]="isInvalid(parentForm.controls.phone)"
+      />
       @if (fieldError(parentForm.controls.phone); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
     </div>
 
     <div class="flex justify-content-end gap-2 mt-4">
-      <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="showParentDialog.set(false)" type="button" />
+      <p-button
+        label="ביטול"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showParentDialog.set(false)"
+        type="button"
+      />
       <p-button label="שמירה" icon="pi pi-check" type="submit" [loading]="savingParent()" />
     </div>
   </form>
 </p-dialog>
 
-<p-dialog header="עריכת הורה" [(visible)]="showEditParentDialog" [modal]="true" [style]="{ width: '420px' }">
+<p-dialog
+  header="עריכת הורה"
+  [(visible)]="showEditParentDialog"
+  [modal]="true"
+  [style]="{ width: '420px' }"
+>
   <form [formGroup]="editParentForm" (ngSubmit)="saveEditParent()">
     <div class="field">
       <label for="ep-fullName">שם מלא *</label>
-      <input pInputText id="ep-fullName" formControlName="fullName" class="w-full" [invalid]="isInvalid(editParentForm.controls.fullName)" />
+      <input
+        pInputText
+        id="ep-fullName"
+        formControlName="fullName"
+        class="w-full"
+        [invalid]="isInvalid(editParentForm.controls.fullName)"
+      />
       @if (fieldError(editParentForm.controls.fullName); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -320,21 +426,34 @@
         formControlName="gender"
         placeholder="בחר/י מגדר"
         styleClass="w-full"
-        [invalid]="isInvalid(editParentForm.controls.gender)" />
+        [invalid]="isInvalid(editParentForm.controls.gender)"
+      />
       @if (fieldError(editParentForm.controls.gender); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
     </div>
     <div class="field">
       <label for="ep-phone">טלפון</label>
-      <input pInputText id="ep-phone" formControlName="phone" class="w-full" [invalid]="isInvalid(editParentForm.controls.phone)" />
+      <input
+        pInputText
+        id="ep-phone"
+        formControlName="phone"
+        class="w-full"
+        [invalid]="isInvalid(editParentForm.controls.phone)"
+      />
       @if (fieldError(editParentForm.controls.phone); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
     </div>
 
     <div class="flex justify-content-end gap-2 mt-4">
-      <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="showEditParentDialog.set(false)" type="button" />
+      <p-button
+        label="ביטול"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showEditParentDialog.set(false)"
+        type="button"
+      />
       <p-button label="שמירה" icon="pi pi-check" type="submit" [loading]="savingEditParent()" />
     </div>
   </form>

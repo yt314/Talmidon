@@ -1,5 +1,11 @@
 import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
-import { CalendarOptions, EventClickInfo, EventDropInfo, EventInput, EventResizeDoneInfo } from 'fullcalendar';
+import {
+  CalendarOptions,
+  EventClickInfo,
+  EventDropInfo,
+  EventInput,
+  EventResizeDoneInfo,
+} from 'fullcalendar';
 import dayGridPlugin from 'fullcalendar/daygrid';
 import listPlugin from 'fullcalendar/list';
 import interactionPlugin from 'fullcalendar/interaction';
@@ -7,7 +13,11 @@ import heLocale from 'fullcalendar/locales/he';
 import classicTheme from 'fullcalendar/themes/classic';
 import timeGridPlugin from 'fullcalendar/timegrid';
 import { FullCalendarModule } from '@fullcalendar/angular';
-import { CalendarEventDrop, CalendarEventExtendedProps, CalendarSlotSelection } from './lesson-calendar.model';
+import {
+  CalendarEventDrop,
+  CalendarEventExtendedProps,
+  CalendarSlotSelection,
+} from './lesson-calendar.model';
 
 /**
  * כותרת עמודה ליום: אות היום בשורה עליונה שקטה, ומספר התאריך מתחתיה. ביום הנוכחי
@@ -36,7 +46,7 @@ const NARROW = '(max-width: 640px)';
 @Component({
   selector: 'app-lesson-calendar',
   imports: [FullCalendarModule],
-  template: `<full-calendar [options]="calendarOptions()" />`
+  template: `<full-calendar [options]="calendarOptions()" />`,
 })
 export class LessonCalendarComponent {
   /**
@@ -45,7 +55,7 @@ export class LessonCalendarComponent {
    * קריאה חד-פעמית ל-window, כדי שסיבוב המכשיר יעדכן את התצוגה.
    */
   protected readonly isNarrow = signal(
-    typeof window !== 'undefined' && window.matchMedia(NARROW).matches
+    typeof window !== 'undefined' && window.matchMedia(NARROW).matches,
   );
 
   constructor() {
@@ -72,7 +82,9 @@ export class LessonCalendarComponent {
    */
   readonly allDaySlot = input(false);
   /** שעות עבודה להדגשה (FullCalendar businessHours). ריק/undefined = ללא הדגשה. */
-  readonly businessHours = input<{ daysOfWeek: number[]; startTime: string; endTime: string }[] | undefined>(undefined);
+  readonly businessHours = input<
+    { daysOfWeek: number[]; startTime: string; endTime: string }[] | undefined
+  >(undefined);
 
   readonly eventClicked = output<CalendarEventExtendedProps>();
   readonly slotSelected = output<CalendarSlotSelection>();
@@ -94,17 +106,17 @@ export class LessonCalendarComponent {
     firstDay: 0,
     // הדגשת היום הנוכחי — דרך המחלקות האלה ולא בסלקטור CSS, כי v7 מגבב את שמות
     // המחלקות הפנימיות שלו ואין וו יציב לתא של היום
-    dayLaneClass: info => (info.isToday ? 'cal-today-lane' : ''),
-    dayHeaderClass: info => (info.isToday ? 'cal-today-header' : ''),
+    dayLaneClass: (info) => (info.isToday ? 'cal-today-lane' : ''),
+    dayHeaderClass: (info) => (info.isToday ? 'cal-today-header' : ''),
     // אותו סיפור בכפתורי הסרגל: אין ‎.fc-button‎ ואין ‎.fc-button-group‎ לתפוס,
     // ולכן המחלקות מוזרקות מכאן ומעוצבות ב-styles.scss
     buttonGroupClass: 'cal-btn-group',
-    buttonClass: info =>
+    buttonClass: (info) =>
       [
         'cal-btn',
         info.buttonGroup ? 'cal-btn-in-group' : 'cal-btn-solo',
         info.isSelected ? 'cal-btn-selected' : '',
-        info.isIconOnly ? 'cal-btn-icon' : ''
+        info.isIconOnly ? 'cal-btn-icon' : '',
       ]
         .filter(Boolean)
         .join(' '),
@@ -124,7 +136,7 @@ export class LessonCalendarComponent {
     // כותרת עמודה בשתי שורות — אות היום מעל מספר התאריך, במקום "יום ג׳ ה-1"
     // בשורה אחת. ‎dayHeaderFormat‎ לבדו לא מספיק כי הוא מייצר מחרוזת אחת ואי אפשר
     // לעצב את שני החלקים בנפרד.
-    dayHeaderContent: info => ({ domNodes: [buildDayHeader(info.date, info.isToday)] }),
+    dayHeaderContent: (info) => ({ domNodes: [buildDayHeader(info.date, info.isToday)] }),
     nowIndicator: true,
     // נפתח על שעות הפעילות במקום על 07:00, שבדרך כלל ריק
     scrollTime: '08:00:00',
@@ -134,7 +146,7 @@ export class LessonCalendarComponent {
     editable: this.editable(),
     businessHours: this.businessHours() ?? false,
     events: this.events(),
-    select: info => {
+    select: (info) => {
       if (!info.allDay) {
         this.slotSelected.emit({ start: info.start, end: info.end });
         return;
@@ -154,7 +166,7 @@ export class LessonCalendarComponent {
         refId,
         start: info.event.start!,
         end: info.event.end!,
-        revert: info.revert
+        revert: info.revert,
       });
     },
     eventResize: (info: EventResizeDoneInfo) => {
@@ -163,8 +175,8 @@ export class LessonCalendarComponent {
         refId,
         start: info.event.start!,
         end: info.event.end!,
-        revert: info.revert
+        revert: info.revert,
       });
-    }
+    },
   }));
 }

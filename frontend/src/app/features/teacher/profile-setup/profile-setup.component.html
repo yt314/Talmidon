@@ -3,8 +3,8 @@
     <span class="setup-badge">ברוכה הבאה</span>
     <h1>נשלים את הפרופיל שלך</h1>
     <p>
-      שלושה פרטים והכרטיס שלך בספרייה מוכן: מה את מלמדת, כמה עולה שיעור, ואיך יוצרים איתך קשר.
-      את השאר — שעות זמינות ומדיניות ביטולים — אפשר להוסיף בהמשך בהגדרות.
+      שלושה פרטים והכרטיס שלך בספרייה מוכן: מה את מלמדת, כמה עולה שיעור, ואיך יוצרים איתך קשר. את
+      השאר — שעות זמינות ומדיניות ביטולים — אפשר להוסיף בהמשך בהגדרות.
     </p>
   </div>
 
@@ -20,7 +20,8 @@
           [outlined]="true"
           size="small"
           [loading]="photo.busy()"
-          (onClick)="photoInput.click()" />
+          (onClick)="photoInput.click()"
+        />
         <p class="photo-editor-hint">אופציונלי. בלי תמונה יוצגו ראשי התיבות שלך.</p>
         @if (photo.error(); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
@@ -34,7 +35,8 @@
         <app-subject-picker
           inputId="s-subjects"
           [(selected)]="subjectNames"
-          [suggestions]="allSuggestions()" />
+          [suggestions]="allSuggestions()"
+        />
       </div>
 
       <div class="field">
@@ -46,7 +48,8 @@
           [min]="0"
           styleClass="w-full"
           inputStyleClass="w-full"
-          [invalid]="isInvalid(form.controls.defaultPricePerLesson)" />
+          [invalid]="isInvalid(form.controls.defaultPricePerLesson)"
+        />
         @if (fieldError(form.controls.defaultPricePerLesson); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -55,7 +58,14 @@
       <div class="flex gap-3">
         <div class="field flex-1">
           <label for="s-city">עיר</label>
-          <input pInputText id="s-city" formControlName="city" class="w-full" placeholder="למשל: ירושלים" [invalid]="isInvalid(form.controls.city)" />
+          <input
+            pInputText
+            id="s-city"
+            formControlName="city"
+            class="w-full"
+            placeholder="למשל: ירושלים"
+            [invalid]="isInvalid(form.controls.city)"
+          />
           @if (fieldError(form.controls.city); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
@@ -63,7 +73,13 @@
 
         <div class="field flex-1">
           <label for="s-neighborhood">שכונה</label>
-          <input pInputText id="s-neighborhood" formControlName="neighborhood" class="w-full" [invalid]="isInvalid(form.controls.neighborhood)" />
+          <input
+            pInputText
+            id="s-neighborhood"
+            formControlName="neighborhood"
+            class="w-full"
+            [invalid]="isInvalid(form.controls.neighborhood)"
+          />
           @if (fieldError(form.controls.neighborhood); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
@@ -73,7 +89,13 @@
       <div class="flex gap-3">
         <div class="field flex-1">
           <label for="s-phone">טלפון</label>
-          <input pInputText id="s-phone" formControlName="phone" class="w-full" [invalid]="isInvalid(form.controls.phone)" />
+          <input
+            pInputText
+            id="s-phone"
+            formControlName="phone"
+            class="w-full"
+            [invalid]="isInvalid(form.controls.phone)"
+          />
           @if (fieldError(form.controls.phone); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
@@ -81,14 +103,23 @@
 
         <div class="field flex-1">
           <label for="s-email">מייל ליצירת קשר</label>
-          <input pInputText id="s-email" type="email" formControlName="contactEmail" class="w-full" [invalid]="isInvalid(form.controls.contactEmail)" />
+          <input
+            pInputText
+            id="s-email"
+            type="email"
+            formControlName="contactEmail"
+            class="w-full"
+            [invalid]="isInvalid(form.controls.contactEmail)"
+          />
           @if (fieldError(form.controls.contactEmail); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
         </div>
       </div>
       @if (form.hasError('noContact') && form.touched) {
-        <small role="alert" class="field-error block -mt-2 mb-3">צריך למלא טלפון או מייל — אחרת אי אפשר לפנות אלייך.</small>
+        <small role="alert" class="field-error block -mt-2 mb-3"
+          >צריך למלא טלפון או מייל — אחרת אי אפשר לפנות אלייך.</small
+        >
       }
       <small class="block -mt-2 mb-3 text-color-secondary">
         הפרטים האלה מוצגים בכרטיס שלך בספרייה הציבורית.
@@ -103,12 +134,21 @@
           rows="4"
           class="w-full"
           placeholder="ניסיון, גישה, קהל היעד — מה שיעזור להורה להחליט"
-          [invalid]="isInvalid(form.controls.bio)"></textarea>
-        <small class="block mt-1 text-color-secondary">אופציונלי, אבל זה מה שהורים קוראים ראשון.</small>
+          [invalid]="isInvalid(form.controls.bio)"
+        ></textarea>
+        <small class="block mt-1 text-color-secondary"
+          >אופציונלי, אבל זה מה שהורים קוראים ראשון.</small
+        >
       </div>
 
       <div class="flex align-items-center justify-content-between gap-2 mt-4 flex-wrap">
-        <p-button label="אמלא אחר כך" severity="secondary" [text]="true" type="button" (onClick)="skip()" />
+        <p-button
+          label="אמלא אחר כך"
+          severity="secondary"
+          [text]="true"
+          type="button"
+          (onClick)="skip()"
+        />
         <p-button label="סיימתי" icon="pi pi-check" type="submit" [loading]="saving()" />
       </div>
     </form>

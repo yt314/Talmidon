@@ -1,4 +1,3 @@
-
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
@@ -14,8 +13,15 @@ import { IsraelDatePipe } from '../../../core/i18n/israel-date.pipe';
 
 @Component({
   selector: 'app-admin-teachers',
-  imports: [ ButtonModule, TableModule, TagModule, PageHeaderComponent, EmptyStateComponent, IsraelDatePipe],
-  templateUrl: './admin-teachers.component.html'
+  imports: [
+    ButtonModule,
+    TableModule,
+    TagModule,
+    PageHeaderComponent,
+    EmptyStateComponent,
+    IsraelDatePipe,
+  ],
+  templateUrl: './admin-teachers.component.html',
 })
 export class AdminTeachersComponent implements OnInit {
   private readonly adminService = inject(AdminService);
@@ -40,7 +46,7 @@ export class AdminTeachersComponent implements OnInit {
       acceptLabel: 'נעל',
       rejectLabel: 'ביטול',
       acceptButtonStyleClass: 'p-button-danger',
-      accept: () => this.setLock(teacher, true)
+      accept: () => this.setLock(teacher, true),
     });
   }
 
@@ -51,34 +57,43 @@ export class AdminTeachersComponent implements OnInit {
       icon: 'pi pi-lock-open',
       acceptLabel: 'שחרר',
       rejectLabel: 'ביטול',
-      accept: () => this.setLock(teacher, false)
+      accept: () => this.setLock(teacher, false),
     });
   }
 
   private setLock(teacher: AdminTeacher, lock: boolean): void {
     this.busyTeacherId.set(teacher.id);
-    const request$ = lock ? this.adminService.lockTeacher(teacher.id) : this.adminService.unlockTeacher(teacher.id);
+    const request$ = lock
+      ? this.adminService.lockTeacher(teacher.id)
+      : this.adminService.unlockTeacher(teacher.id);
     request$.subscribe({
       next: () => {
         this.busyTeacherId.set(null);
-        this.messageService.add({ severity: 'success', summary: lock ? 'החשבון ננעל' : 'הנעילה שוחררה' });
+        this.messageService.add({
+          severity: 'success',
+          summary: lock ? 'החשבון ננעל' : 'הנעילה שוחררה',
+        });
         this.load();
       },
-      error: err => {
+      error: (err) => {
         this.busyTeacherId.set(null);
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'הפעולה נכשלה.') });
-      }
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'הפעולה נכשלה.'),
+        });
+      },
     });
   }
 
   private load(): void {
     this.loading.set(true);
     this.adminService.listTeachers().subscribe({
-      next: teachers => {
+      next: (teachers) => {
         this.teachers.set(teachers);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 }

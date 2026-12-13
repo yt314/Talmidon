@@ -3,25 +3,50 @@
 </app-page-header>
 
 <div class="calendar-card">
-  <app-lesson-calendar [events]="calendarEvents()" [selectable]="false" (eventClicked)="onEventClicked($event)" />
+  <app-lesson-calendar
+    [events]="calendarEvents()"
+    [selectable]="false"
+    (eventClicked)="onEventClicked($event)"
+  />
 </div>
 
-<p-dialog header="פרטי שיעור" [(visible)]="showLessonDetailDialog" [modal]="true" [style]="{ width: '380px' }">
+<p-dialog
+  header="פרטי שיעור"
+  [(visible)]="showLessonDetailDialog"
+  [modal]="true"
+  [style]="{ width: '380px' }"
+>
   @if (selectedLesson(); as lesson) {
     <div class="flex flex-column gap-2">
-      <div><strong>מועד:</strong> {{ lesson.startTime | ilDate: 'dd/MM/yyyy HH:mm' }} – {{ lesson.endTime | ilDate: 'HH:mm' }}</div>
-      <div><strong>סטטוס:</strong> <p-tag [value]="statusLabel(lesson.status)" [severity]="statusSeverity(lesson.status)" /></div>
+      <div>
+        <strong>מועד:</strong> {{ lesson.startTime | ilDate: 'dd/MM/yyyy HH:mm' }} –
+        {{ lesson.endTime | ilDate: 'HH:mm' }}
+      </div>
+      <div>
+        <strong>סטטוס:</strong>
+        <p-tag [value]="statusLabel(lesson.status)" [severity]="statusSeverity(lesson.status)" />
+      </div>
       @if (lesson.homework) {
         <div><strong>שיעורי בית:</strong> {{ lesson.homework }}</div>
       }
     </div>
     <div class="flex justify-content-end mt-4">
-      <p-button label="סגירה" severity="secondary" [text]="true" (onClick)="showLessonDetailDialog.set(false)" />
+      <p-button
+        label="סגירה"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showLessonDetailDialog.set(false)"
+      />
     </div>
   }
 </p-dialog>
 
-<p-dialog header="בקשת שיעור חדש" [(visible)]="showRequestDialog" [modal]="true" [style]="{ width: 'min(28rem, 92vw)' }">
+<p-dialog
+  header="בקשת שיעור חדש"
+  [(visible)]="showRequestDialog"
+  [modal]="true"
+  [style]="{ width: 'min(28rem, 92vw)' }"
+>
   <form [formGroup]="requestForm" (ngSubmit)="submitRequest()">
     <p class="mt-0 text-sm" style="color: var(--p-text-muted-color)">
       הבקשה נשלחת למורה, והשיעור ייקבע רק אחרי שהיא תאשר.
@@ -66,7 +91,9 @@
     </div>
 
     @if (requestForm.errors?.['dateRange']) {
-      <small role="alert" class="field-error block mb-3">שעת הסיום חייבת להיות אחרי שעת ההתחלה.</small>
+      <small role="alert" class="field-error block mb-3"
+        >שעת הסיום חייבת להיות אחרי שעת ההתחלה.</small
+      >
     }
 
     <div class="field">

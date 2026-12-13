@@ -1,4 +1,3 @@
-
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -17,7 +16,7 @@ import {
   CONTACT_STATUS_LABELS,
   CONTACT_STATUS_SEVERITY,
   ContactRequest,
-  ContactRequestStatus
+  ContactRequestStatus,
 } from './contact-requests.models';
 import { ContactRequestsService } from './contact-requests.service';
 import { IsraelDatePipe } from '../../core/i18n/israel-date.pipe';
@@ -25,15 +24,18 @@ import { IsraelDatePipe } from '../../core/i18n/israel-date.pipe';
 /** תיבת הפניות שהגיעו מהספרייה הציבורית. */
 @Component({
   selector: 'app-contact-requests',
-  imports: [ FormsModule,
+  imports: [
+    FormsModule,
     ButtonModule,
     CardModule,
     SelectButtonModule,
     TagModule,
     TooltipModule,
     EmptyStateComponent,
-    PageHeaderComponent, IsraelDatePipe],
-  templateUrl: './contact-requests.component.html'
+    PageHeaderComponent,
+    IsraelDatePipe,
+  ],
+  templateUrl: './contact-requests.component.html',
 })
 export class ContactRequestsComponent implements OnInit {
   private readonly service = inject(ContactRequestsService);
@@ -65,15 +67,17 @@ export class ContactRequestsComponent implements OnInit {
     { label: 'חדשות', value: ContactRequestStatus.New },
     { label: 'בטיפול', value: ContactRequestStatus.Handled },
     { label: 'נסגרו', value: ContactRequestStatus.Closed },
-    { label: 'הכול', value: null }
+    { label: 'הכול', value: null },
   ];
 
   /** האם הרשימה ריקה רק בגלל המסנן — יש פניות, אבל לא במצב שנבחר. */
-  protected readonly hiddenByFilter = computed(() => this.visible().length === 0 && this.all().length > 0);
+  protected readonly hiddenByFilter = computed(
+    () => this.visible().length === 0 && this.all().length > 0,
+  );
 
   protected readonly visible = computed(() => {
     const status = this.filter();
-    return status === null ? this.all() : this.all().filter(c => c.status === status);
+    return status === null ? this.all() : this.all().filter((c) => c.status === status);
   });
 
   ngOnInit(): void {
@@ -108,9 +112,13 @@ export class ContactRequestsComponent implements OnInit {
 
   protected setStatus(contact: ContactRequest, status: ContactRequestStatus): void {
     this.service.updateStatus(contact.id, status).subscribe({
-      next: () => this.all.set(this.all().map(c => (c.id === contact.id ? { ...c, status } : c))),
-      error: err =>
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'העדכון נכשל.') })
+      next: () => this.all.set(this.all().map((c) => (c.id === contact.id ? { ...c, status } : c))),
+      error: (err) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'העדכון נכשל.'),
+        }),
     });
   }
 
@@ -124,21 +132,25 @@ export class ContactRequestsComponent implements OnInit {
       acceptButtonStyleClass: 'p-button-danger',
       accept: () =>
         this.service.delete(contact.id).subscribe({
-          next: () => this.all.set(this.all().filter(c => c.id !== contact.id)),
-          error: err =>
-            this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'המחיקה נכשלה.') })
-        })
+          next: () => this.all.set(this.all().filter((c) => c.id !== contact.id)),
+          error: (err) =>
+            this.messageService.add({
+              severity: 'error',
+              summary: 'שגיאה',
+              detail: extractErrorMessage(err, 'המחיקה נכשלה.'),
+            }),
+        }),
     });
   }
 
   private load(): void {
     this.loading.set(true);
     this.service.list().subscribe({
-      next: items => {
+      next: (items) => {
         this.all.set(items);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 }

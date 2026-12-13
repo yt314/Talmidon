@@ -19,7 +19,10 @@ import { fieldError, isInvalid } from '../../../core/forms/validation-messages';
 import { GENDER_OPTIONS, Gender } from '../../../core/models/gender';
 import { getAvatarColor, getInitials } from '../../../shared/avatar/avatar.util';
 import { downloadCsv } from '../../../shared/export/csv.util';
-import { ContactRequest, ContactRequestStatus } from '../../contact-requests/contact-requests.models';
+import {
+  ContactRequest,
+  ContactRequestStatus,
+} from '../../contact-requests/contact-requests.models';
 import { ContactRequestsService } from '../../contact-requests/contact-requests.service';
 import { Parent } from '../../parents/parents.models';
 import { ParentsService } from '../../parents/parents.service';
@@ -30,7 +33,8 @@ import { toDateOnly } from '../../../shared/dates/date-only.util';
 
 @Component({
   selector: 'app-students-list',
-  imports: [ReactiveFormsModule,
+  imports: [
+    ReactiveFormsModule,
     RouterLink,
     ButtonModule,
     DatePickerModule,
@@ -41,8 +45,12 @@ import { toDateOnly } from '../../../shared/dates/date-only.util';
     TableModule,
     TabsModule,
     TagModule,
-    TooltipModule, PageHeaderComponent, EmptyStateComponent, RestoreFocusOnCloseDirective],
-  templateUrl: './students-list.component.html'
+    TooltipModule,
+    PageHeaderComponent,
+    EmptyStateComponent,
+    RestoreFocusOnCloseDirective,
+  ],
+  templateUrl: './students-list.component.html',
 })
 export class StudentsListComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -86,20 +94,20 @@ export class StudentsListComponent implements OnInit {
     birthDate: this.fb.control<Date | null>(null),
     generalInfo: ['', [Validators.maxLength(4000)]],
     loginEmail: ['', [Validators.email, Validators.maxLength(256)]],
-    parentIds: this.fb.control<string[]>([])
+    parentIds: this.fb.control<string[]>([]),
   });
 
   protected readonly parentForm = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.maxLength(200)]],
     gender: this.fb.control<Gender | null>(null, Validators.required),
     email: ['', [Validators.required, Validators.email, Validators.maxLength(256)]],
-    phone: ['', [Validators.maxLength(40)]]
+    phone: ['', [Validators.maxLength(40)]],
   });
 
   protected readonly editParentForm = this.fb.nonNullable.group({
     fullName: ['', [Validators.required, Validators.maxLength(200)]],
     gender: this.fb.control<Gender | null>(null, Validators.required),
-    phone: ['', [Validators.maxLength(40)]]
+    phone: ['', [Validators.maxLength(40)]],
   });
 
   ngOnInit(): void {
@@ -117,7 +125,7 @@ export class StudentsListComponent implements OnInit {
    */
   private startFromContact(contactId: string): void {
     this.contactRequestsService.get(contactId).subscribe({
-      next: contact => {
+      next: (contact) => {
         this.fromContact.set(contact);
         // רק טופס ההורה נפתח. שני דיאלוגים בבת אחת גזלו את המיקוד זה מזה, וטופס
         // התלמידה הספיק להיות focus-then-blur — כלומר הציג "שדה חובה" עוד לפני
@@ -128,12 +136,12 @@ export class StudentsListComponent implements OnInit {
           fullName: contact.fullName,
           gender: null,
           email: contact.email ?? '',
-          phone: contact.phone
+          phone: contact.phone,
         });
         this.showParentDialog.set(true);
       },
       // פנייה שנמחקה בינתיים — פותחים טופס רגיל במקום להשאיר מסך שלא הגיב
-      error: () => this.openStudentDialog()
+      error: () => this.openStudentDialog(),
     });
   }
 
@@ -147,7 +155,7 @@ export class StudentsListComponent implements OnInit {
     this.contactRequestsService.updateStatus(contact.id, ContactRequestStatus.Handled).subscribe({
       error: () => {
         // התלמידה כבר נוספה; הפנייה תסומן ידנית. אין טעם להטריד על כך.
-      }
+      },
     });
   }
 
@@ -157,7 +165,15 @@ export class StudentsListComponent implements OnInit {
   }
 
   private resetStudentForm(): void {
-    this.studentForm.reset({ fullName: '', gender: null, gradeLevel: '', birthDate: null, generalInfo: '', loginEmail: '', parentIds: [] });
+    this.studentForm.reset({
+      fullName: '',
+      gender: null,
+      gradeLevel: '',
+      birthDate: null,
+      generalInfo: '',
+      loginEmail: '',
+      parentIds: [],
+    });
   }
 
   openParentDialog(): void {
@@ -217,17 +233,21 @@ export class StudentsListComponent implements OnInit {
     this.parentsService.resendInvitation(parent.id).subscribe({
       next: () => {
         this.resendingId.set(null);
-        this.messageService.add({ severity: 'success', summary: 'ההזמנה נשלחה שוב', detail: parent.email });
+        this.messageService.add({
+          severity: 'success',
+          summary: 'ההזמנה נשלחה שוב',
+          detail: parent.email,
+        });
       },
-      error: err => {
+      error: (err) => {
         this.resendingId.set(null);
         this.messageService.add({
           severity: 'error',
           summary: 'שגיאה',
-          detail: extractErrorMessage(err, 'שליחת ההזמנה נכשלה.')
+          detail: extractErrorMessage(err, 'שליחת ההזמנה נכשלה.'),
         });
         this.loadParents();
-      }
+      },
     });
   }
 
@@ -238,23 +258,31 @@ export class StudentsListComponent implements OnInit {
     this.studentsService.resendInvitation(student.id).subscribe({
       next: () => {
         this.resendingId.set(null);
-        this.messageService.add({ severity: 'success', summary: 'ההזמנה נשלחה שוב', detail: student.fullName });
+        this.messageService.add({
+          severity: 'success',
+          summary: 'ההזמנה נשלחה שוב',
+          detail: student.fullName,
+        });
       },
-      error: err => {
+      error: (err) => {
         this.resendingId.set(null);
         this.messageService.add({
           severity: 'error',
           summary: 'שגיאה',
-          detail: extractErrorMessage(err, 'שליחת ההזמנה נכשלה.')
+          detail: extractErrorMessage(err, 'שליחת ההזמנה נכשלה.'),
         });
         this.loadStudents();
-      }
+      },
     });
   }
 
   openEditParentDialog(parent: Parent): void {
     this.editingParentId.set(parent.id);
-    this.editParentForm.reset({ fullName: parent.fullName, gender: parent.gender, phone: parent.phone ?? '' });
+    this.editParentForm.reset({
+      fullName: parent.fullName,
+      gender: parent.gender,
+      phone: parent.phone ?? '',
+    });
     this.showEditParentDialog.set(true);
   }
 
@@ -267,18 +295,24 @@ export class StudentsListComponent implements OnInit {
     }
     this.savingEditParent.set(true);
     const raw = this.editParentForm.getRawValue();
-    this.parentsService.update(id, { fullName: raw.fullName, gender: raw.gender, phone: raw.phone || null }).subscribe({
-      next: () => {
-        this.savingEditParent.set(false);
-        this.showEditParentDialog.set(false);
-        this.messageService.add({ severity: 'success', summary: 'פרטי ההורה נשמרו' });
-        this.loadParents();
-      },
-      error: err => {
-        this.savingEditParent.set(false);
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'העדכון נכשל.') });
-      }
-    });
+    this.parentsService
+      .update(id, { fullName: raw.fullName, gender: raw.gender, phone: raw.phone || null })
+      .subscribe({
+        next: () => {
+          this.savingEditParent.set(false);
+          this.showEditParentDialog.set(false);
+          this.messageService.add({ severity: 'success', summary: 'פרטי ההורה נשמרו' });
+          this.loadParents();
+        },
+        error: (err) => {
+          this.savingEditParent.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'שגיאה',
+            detail: extractErrorMessage(err, 'העדכון נכשל.'),
+          });
+        },
+      });
   }
 
   saveStudent(): void {
@@ -296,7 +330,7 @@ export class StudentsListComponent implements OnInit {
         birthDate: raw.birthDate ? toDateOnly(raw.birthDate) : null,
         generalInfo: raw.generalInfo || null,
         loginEmail: raw.loginEmail || null,
-        parentIds: raw.parentIds
+        parentIds: raw.parentIds,
       })
       .subscribe({
         next: () => {
@@ -306,14 +340,14 @@ export class StudentsListComponent implements OnInit {
           this.loadStudents();
           this.closeContactLoop();
         },
-        error: err => {
+        error: (err) => {
           this.savingStudent.set(false);
           this.messageService.add({
             severity: 'error',
             summary: 'שגיאה',
-            detail: extractErrorMessage(err, 'הוספת התלמיד נכשלה.')
+            detail: extractErrorMessage(err, 'הוספת התלמיד נכשלה.'),
           });
-        }
+        },
       });
   }
 
@@ -324,30 +358,39 @@ export class StudentsListComponent implements OnInit {
     }
     this.savingParent.set(true);
     const raw = this.parentForm.getRawValue();
-    this.parentsService.create({ fullName: raw.fullName, gender: raw.gender, email: raw.email, phone: raw.phone || null }).subscribe({
-      next: parent => {
-        this.savingParent.set(false);
-        this.showParentDialog.set(false);
-        this.messageService.add({ severity: 'success', summary: 'ההורה נוסף בהצלחה' });
-        // ההורה כבר ברשימה המקומית, כדי שה-multiselect יוכל להציג אותו מיד
-        this.parents.set([...this.parents(), parent].sort((a, b) => a.fullName.localeCompare(b.fullName, 'he')));
-        if (this.parentDialogReturnsToStudent()) {
-          this.parentDialogReturnsToStudent.set(false);
-          const selected = this.studentForm.controls.parentIds.value ?? [];
-          this.studentForm.controls.parentIds.setValue([...selected, parent.id]);
-          this.showStudentDialog.set(true);
-        }
-        this.loadParents();
-      },
-      error: err => {
-        this.savingParent.set(false);
-        this.messageService.add({
-          severity: 'error',
-          summary: 'שגיאה',
-          detail: extractErrorMessage(err, 'הוספת ההורה נכשלה.')
-        });
-      }
-    });
+    this.parentsService
+      .create({
+        fullName: raw.fullName,
+        gender: raw.gender,
+        email: raw.email,
+        phone: raw.phone || null,
+      })
+      .subscribe({
+        next: (parent) => {
+          this.savingParent.set(false);
+          this.showParentDialog.set(false);
+          this.messageService.add({ severity: 'success', summary: 'ההורה נוסף בהצלחה' });
+          // ההורה כבר ברשימה המקומית, כדי שה-multiselect יוכל להציג אותו מיד
+          this.parents.set(
+            [...this.parents(), parent].sort((a, b) => a.fullName.localeCompare(b.fullName, 'he')),
+          );
+          if (this.parentDialogReturnsToStudent()) {
+            this.parentDialogReturnsToStudent.set(false);
+            const selected = this.studentForm.controls.parentIds.value ?? [];
+            this.studentForm.controls.parentIds.setValue([...selected, parent.id]);
+            this.showStudentDialog.set(true);
+          }
+          this.loadParents();
+        },
+        error: (err) => {
+          this.savingParent.set(false);
+          this.messageService.add({
+            severity: 'error',
+            summary: 'שגיאה',
+            detail: extractErrorMessage(err, 'הוספת ההורה נכשלה.'),
+          });
+        },
+      });
   }
 
   openStudent(student: StudentListItem): void {
@@ -357,14 +400,14 @@ export class StudentsListComponent implements OnInit {
   exportStudents(): void {
     const rows: (string | number)[][] = [
       ['שם', 'כיתה', 'סטטוס', 'מספר הורים', 'מחיר לשיעור', 'משך (דק׳)'],
-      ...this.students().map(s => [
+      ...this.students().map((s) => [
         s.fullName,
         s.gradeLevel ?? '',
         s.isActive ? 'פעיל' : 'לא פעיל',
         s.parentCount,
         s.defaultPricePerLesson ?? '',
-        s.defaultDurationMinutes ?? ''
-      ])
+        s.defaultDurationMinutes ?? '',
+      ]),
     ];
     downloadCsv('תלמידים.csv', rows);
     this.messageService.add({ severity: 'success', summary: 'הקובץ יורד' });
@@ -373,21 +416,21 @@ export class StudentsListComponent implements OnInit {
   private loadStudents(): void {
     this.loading.set(true);
     this.studentsService.list().subscribe({
-      next: students => {
+      next: (students) => {
         this.students.set(students);
         this.loading.set(false);
       },
-      error: err => {
+      error: (err) => {
         this.loading.set(false);
         this.loadFailed(err, 'טעינת התלמידים נכשלה.');
-      }
+      },
     });
   }
 
   private loadParents(): void {
     this.parentsService.list().subscribe({
-      next: parents => this.parents.set(parents),
-      error: err => this.loadFailed(err, 'טעינת ההורים נכשלה.')
+      next: (parents) => this.parents.set(parents),
+      error: (err) => this.loadFailed(err, 'טעינת ההורים נכשלה.'),
     });
   }
 
@@ -396,7 +439,10 @@ export class StudentsListComponent implements OnInit {
    * "אין הורים עדיין" — והמורה עלולה להוסיף מחדש מישהו שכבר קיים.
    */
   private loadFailed(err: unknown, fallback: string): void {
-    this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, fallback) });
+    this.messageService.add({
+      severity: 'error',
+      summary: 'שגיאה',
+      detail: extractErrorMessage(err, fallback),
+    });
   }
-
 }

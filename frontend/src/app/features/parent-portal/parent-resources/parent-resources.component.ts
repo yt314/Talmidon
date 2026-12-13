@@ -17,8 +17,15 @@ import { ignoreError } from '../../../core/http/ignore-error';
  */
 @Component({
   selector: 'app-parent-resources',
-  imports: [FormsModule, CardModule, SelectModule, EmptyStateComponent, PageHeaderComponent, ResourceListComponent],
-  templateUrl: './parent-resources.component.html'
+  imports: [
+    FormsModule,
+    CardModule,
+    SelectModule,
+    EmptyStateComponent,
+    PageHeaderComponent,
+    ResourceListComponent,
+  ],
+  templateUrl: './parent-resources.component.html',
 })
 export class ParentResourcesComponent implements OnInit {
   private readonly resourcesService = inject(ResourcesService);
@@ -31,18 +38,22 @@ export class ParentResourcesComponent implements OnInit {
 
   protected readonly resources = computed(() => {
     const childId = this.selectedChildId();
-    return childId ? this.allResources().filter(r => r.studentId === childId) : this.allResources();
+    return childId
+      ? this.allResources().filter((r) => r.studentId === childId)
+      : this.allResources();
   });
 
   ngOnInit(): void {
     this.resourcesService.myChildrensResources().subscribe({
-      next: resources => {
+      next: (resources) => {
         this.allResources.set(resources);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
     // Only the child filter: the resources of all children still load without it
-    this.parentService.myChildren().subscribe({ next: children => this.children.set(children), error: ignoreError });
+    this.parentService
+      .myChildren()
+      .subscribe({ next: (children) => this.children.set(children), error: ignoreError });
   }
 }

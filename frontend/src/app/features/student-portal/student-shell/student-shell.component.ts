@@ -14,8 +14,17 @@ import { ignoreError } from '../../../core/http/ignore-error';
 
 @Component({
   selector: 'app-student-shell',
-  imports: [RouterLink, RouterOutlet, MenubarModule, ButtonModule, ToastModule, ThemeToggleComponent, UserMenuComponent, MessagesIconComponent],
-  templateUrl: './student-shell.component.html'
+  imports: [
+    RouterLink,
+    RouterOutlet,
+    MenubarModule,
+    ButtonModule,
+    ToastModule,
+    ThemeToggleComponent,
+    UserMenuComponent,
+    MessagesIconComponent,
+  ],
+  templateUrl: './student-shell.component.html',
 })
 export class StudentShellComponent implements OnInit {
   private readonly auth = inject(AuthService);
@@ -26,7 +35,11 @@ export class StudentShellComponent implements OnInit {
   private readonly gender = signal<Gender | null>(null);
 
   protected readonly roleLabel = computed(() =>
-    this.gender() === Gender.Male ? 'תלמיד' : this.gender() === Gender.Female ? 'תלמידה' : 'תלמיד/ה'
+    this.gender() === Gender.Male
+      ? 'תלמיד'
+      : this.gender() === Gender.Female
+        ? 'תלמידה'
+        : 'תלמיד/ה',
   );
 
   protected readonly menuItems: MenuItem[] = [
@@ -35,17 +48,17 @@ export class StudentShellComponent implements OnInit {
     { label: 'הערות', icon: 'pi pi-book', routerLink: '/student/notes' },
     { label: 'הודעות', icon: 'pi pi-comments', routerLink: '/student/messages' },
     { label: 'חומרי לימוד', icon: 'pi pi-folder-open', routerLink: '/student/resources' },
-    { label: 'משחקים', icon: 'pi pi-star', routerLink: '/student/games' }
+    { label: 'משחקים', icon: 'pi pi-star', routerLink: '/student/games' },
   ];
 
   ngOnInit(): void {
     // Only the name and greeting in the top bar: the portal works without them
     this.portalService.myProfile().subscribe({
-      next: profile => {
+      next: (profile) => {
         this.fullName.set(profile.fullName);
         this.gender.set(profile.gender);
       },
-      error: ignoreError
+      error: ignoreError,
     });
   }
 

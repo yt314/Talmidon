@@ -25,8 +25,8 @@ export const TalmidonPreset = definePreset(Aura, {
       sm: '6px',
       md: '10px',
       lg: '14px',
-      xl: '18px'
-    }
+      xl: '18px',
+    },
   },
 
   semantic: {
@@ -41,7 +41,7 @@ export const TalmidonPreset = definePreset(Aura, {
       700: '{teal.700}',
       800: '{teal.800}',
       900: '{teal.900}',
-      950: '{teal.950}'
+      950: '{teal.950}',
     },
 
     transitionDuration: '0.18s',
@@ -52,18 +52,18 @@ export const TalmidonPreset = definePreset(Aura, {
       style: 'solid',
       color: '{primary.color}',
       offset: '2px',
-      shadow: 'none'
+      shadow: 'none',
     },
 
     // שדות טופס מרווחים מעט יותר — נוח יותר במגע ובעברית
     formField: {
       paddingX: '0.875rem',
       paddingY: '0.625rem',
-      borderRadius: '{border.radius.md}'
+      borderRadius: '{border.radius.md}',
     },
 
     content: {
-      borderRadius: '{border.radius.lg}'
+      borderRadius: '{border.radius.lg}',
     },
 
     colorScheme: {
@@ -85,21 +85,21 @@ export const TalmidonPreset = definePreset(Aura, {
           700: '{stone.700}',
           800: '{stone.800}',
           900: '{stone.900}',
-          950: '{stone.950}'
+          950: '{stone.950}',
         },
         // טקסט לבן על teal.600 נותן רק 3.7:1; ‏700 עומד ב-AA ‏(5.5:1) גם לטקסט רגיל
         primary: {
           color: '{primary.700}',
           contrastColor: '#ffffff',
           hoverColor: '{primary.800}',
-          activeColor: '{primary.900}'
+          activeColor: '{primary.900}',
         },
         text: {
           color: '{surface.800}',
           hoverColor: '{surface.900}',
           mutedColor: '{surface.500}',
-          hoverMutedColor: '{surface.600}'
-        }
+          hoverMutedColor: '{surface.600}',
+        },
       },
 
       dark: {
@@ -120,23 +120,23 @@ export const TalmidonPreset = definePreset(Aura, {
           700: '#2c3743',
           800: '#202a34',
           900: '#171f27',
-          950: '#0f151b'
+          950: '#0f151b',
         },
         primary: {
           color: '{primary.400}',
           contrastColor: '{surface.950}',
           hoverColor: '{primary.300}',
-          activeColor: '{primary.200}'
+          activeColor: '{primary.200}',
         },
         text: {
           color: '{surface.100}',
           hoverColor: '{surface.0}',
           // surface.400 נותן פחות מ-4:1 על כרטיס כהה; 300 עומד ב-AA גם על surface.800
           mutedColor: '{surface.300}',
-          hoverMutedColor: '{surface.200}'
-        }
-      }
-    }
+          hoverMutedColor: '{surface.200}',
+        },
+      },
+    },
   },
 
   /**
@@ -149,7 +149,7 @@ export const TalmidonPreset = definePreset(Aura, {
       shadowSm: '0 1px 2px rgba(15, 23, 30, 0.06), 0 1px 3px rgba(15, 23, 30, 0.05)',
       shadowMd: '0 4px 12px -2px rgba(15, 23, 30, 0.08), 0 2px 6px -2px rgba(15, 23, 30, 0.06)',
       shadowLg: '0 12px 28px -8px rgba(15, 23, 30, 0.16), 0 6px 12px -6px rgba(15, 23, 30, 0.08)',
-      shadowXl: '0 28px 56px -16px rgba(15, 23, 30, 0.22), 0 10px 20px -10px rgba(15, 23, 30, 0.1)'
+      shadowXl: '0 28px 56px -16px rgba(15, 23, 30, 0.22), 0 10px 20px -10px rgba(15, 23, 30, 0.1)',
     },
 
     colorScheme: {
@@ -179,8 +179,8 @@ export const TalmidonPreset = definePreset(Aura, {
           infoSoft: '{blue.100}',
           infoText: '{blue.800}',
           dangerText: '{red.700}',
-          gridLine: 'color-mix(in srgb, {surface.900} 6%, transparent)'
-        }
+          gridLine: 'color-mix(in srgb, {surface.900} 6%, transparent)',
+        },
       },
 
       dark: {
@@ -208,27 +208,27 @@ export const TalmidonPreset = definePreset(Aura, {
           shadowSm: '0 1px 2px rgba(0, 0, 0, 0.4)',
           shadowMd: '0 4px 12px -2px rgba(0, 0, 0, 0.5)',
           shadowLg: '0 12px 28px -8px rgba(0, 0, 0, 0.6)',
-          shadowXl: '0 28px 56px -16px rgba(0, 0, 0, 0.7)'
-        }
-      }
-    }
+          shadowXl: '0 28px 56px -16px rgba(0, 0, 0, 0.7)',
+        },
+      },
+    },
   },
 
   components: {
     card: {
       root: {
         borderRadius: '{border.radius.xl}',
-        shadow: '{talmidon.shadow.sm}'
+        shadow: '{talmidon.shadow.sm}',
       },
       body: { padding: '1.5rem', gap: '0.75rem' },
-      title: { fontSize: '1.125rem', fontWeight: '600' }
+      title: { fontSize: '1.125rem', fontWeight: '600' },
     },
 
     button: {
       root: {
         borderRadius: '{border.radius.md}',
         label: { fontWeight: '600' },
-        paddingX: '1.1rem'
+        paddingX: '1.1rem',
       },
       // ב-Aura כפתורי danger במצב בהיר הם red 500, שנותן 3.8:1 בלבד — לבן עליו, או הוא על
       // לבן ב-outlined וב-text. red 600 עובר 4.8:1 בשני הכיוונים, וכל שלב זז אחד למטה.
@@ -242,20 +242,20 @@ export const TalmidonPreset = definePreset(Aura, {
               borderColor: '{red.600}',
               hoverBorderColor: '{red.700}',
               activeBorderColor: '{red.800}',
-              focusRing: { color: '{red.600}', shadow: 'none' }
-            }
+              focusRing: { color: '{red.600}', shadow: 'none' },
+            },
           },
           outlined: { danger: { color: '{red.600}' } },
-          text: { danger: { color: '{red.600}' } }
-        }
-      }
+          text: { danger: { color: '{red.600}' } },
+        },
+      },
     },
 
     // מספר לבן על תג אדום — אותה בעיה ואותו תיקון כמו בכפתורי danger
     badge: {
       colorScheme: {
-        light: { danger: { background: '{red.600}' } }
-      }
+        light: { danger: { background: '{red.600}' } },
+      },
     },
 
     // הרקע מגיע מהמעטפת (‎.app-shell‎) שמייצרת אפקט זכוכית — כאן רק מנטרלים את הרקע האטום
@@ -263,46 +263,46 @@ export const TalmidonPreset = definePreset(Aura, {
       root: {
         background: 'transparent',
         borderColor: 'transparent',
-        padding: '0.5rem 0'
+        padding: '0.5rem 0',
       },
       baseItem: { borderRadius: '{border.radius.md}' },
-      item: { borderRadius: '{border.radius.md}' }
+      item: { borderRadius: '{border.radius.md}' },
     },
 
     tag: {
       root: {
         fontWeight: '600',
         borderRadius: '{border.radius.xl}',
-        padding: '0.2rem 0.65rem'
-      }
+        padding: '0.2rem 0.65rem',
+      },
     },
 
     dialog: {
       root: { borderRadius: '{border.radius.xl}', shadow: '{talmidon.shadow.xl}' },
-      title: { fontSize: '1.15rem', fontWeight: '700' }
+      title: { fontSize: '1.15rem', fontWeight: '700' },
     },
 
     datatable: {
       headerCell: { padding: '0.85rem 1rem' },
       bodyCell: { padding: '0.85rem 1rem' },
-      columnTitle: { fontWeight: '700' }
+      columnTitle: { fontWeight: '700' },
     },
 
     toast: {
-      root: { borderRadius: '{border.radius.lg}' }
+      root: { borderRadius: '{border.radius.lg}' },
     },
 
     popover: {
-      root: { borderRadius: '{border.radius.lg}' }
+      root: { borderRadius: '{border.radius.lg}' },
     },
 
     // תפריט המשתמש/התראות — רדיוס תואם לשאר המעטפת
     menu: {
-      root: { borderRadius: '{border.radius.lg}' }
+      root: { borderRadius: '{border.radius.lg}' },
     },
 
     tooltip: {
-      root: { borderRadius: '{border.radius.sm}' }
-    }
-  }
+      root: { borderRadius: '{border.radius.sm}' },
+    },
+  },
 });

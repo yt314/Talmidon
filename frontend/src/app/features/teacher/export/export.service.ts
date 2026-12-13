@@ -28,13 +28,17 @@ export class DataExportService {
 
     return new Promise((resolve, reject) => {
       this.http
-        .get(`${environment.apiUrl}/export/${kind}.csv`, { params, observe: 'response', responseType: 'blob' })
+        .get(`${environment.apiUrl}/export/${kind}.csv`, {
+          params,
+          observe: 'response',
+          responseType: 'blob',
+        })
         .subscribe({
-          next: response => {
+          next: (response) => {
             this.save(response, kind);
             resolve();
           },
-          error: reject
+          error: reject,
         });
     });
   }

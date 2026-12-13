@@ -9,18 +9,18 @@ function stubSystemTheme(dark: boolean) {
   let listener: (() => void) | undefined;
   const media = {
     matches: dark,
-    addEventListener: vi.fn((_type: string, fn: () => void) => (listener = fn))
+    addEventListener: vi.fn((_type: string, fn: () => void) => (listener = fn)),
   };
   Object.defineProperty(window, 'matchMedia', {
     configurable: true,
     writable: true,
-    value: vi.fn(() => media)
+    value: vi.fn(() => media),
   });
   return {
     change(nowDark: boolean) {
       media.matches = nowDark;
       listener?.();
-    }
+    },
   };
 }
 

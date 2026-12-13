@@ -2,7 +2,7 @@ import { CalendarEventItem } from './calendar-events.models';
 import {
   buildTeacherCalendarEvents,
   lessonToCalendarEvent,
-  personalEventToCalendarEvent
+  personalEventToCalendarEvent,
 } from './lesson-calendar.util';
 import {
   ChangeRequest,
@@ -10,7 +10,7 @@ import {
   ChangeRequestType,
   Lesson,
   LessonOrigin,
-  LessonStatus
+  LessonStatus,
 } from './lessons.models';
 
 function lesson(overrides: Partial<Lesson> = {}): Lesson {
@@ -28,7 +28,7 @@ function lesson(overrides: Partial<Lesson> = {}): Lesson {
     isPaid: false,
     completedAt: null,
     seriesId: null,
-    ...overrides
+    ...overrides,
   };
 }
 
@@ -47,7 +47,7 @@ function changeRequest(overrides: Partial<ChangeRequest> = {}): ChangeRequest {
     reason: null,
     status: ChangeRequestStatus.Pending,
     createdAt: '2026-12-09T10:00:00Z',
-    ...overrides
+    ...overrides,
   };
 }
 
@@ -59,7 +59,7 @@ function personal(overrides: Partial<CalendarEventItem> = {}): CalendarEventItem
     endTime: '2026-12-10T15:00:00Z',
     isAllDay: false,
     notes: null,
-    ...overrides
+    ...overrides,
   };
 }
 
@@ -75,7 +75,7 @@ describe('lessonToCalendarEvent', () => {
       className: 'lesson-cal-scheduled',
       startEditable: true,
       durationEditable: true,
-      extendedProps: { kind: 'lesson', refId: 'l1' }
+      extendedProps: { kind: 'lesson', refId: 'l1' },
     });
   });
 
@@ -84,7 +84,9 @@ describe('lessonToCalendarEvent', () => {
   });
 
   it('שיעור מבוקש מוצג כבקשה ממתינה שאי אפשר לגרור', () => {
-    const event = lessonToCalendarEvent(lesson({ status: LessonStatus.Requested, seriesId: 'series-1' }));
+    const event = lessonToCalendarEvent(
+      lesson({ status: LessonStatus.Requested, seriesId: 'series-1' }),
+    );
 
     expect(event.title).toBe('⏳ דוד');
     expect(event.className).toBe('lesson-cal-requested lesson-cal-pending');
@@ -97,7 +99,7 @@ describe('lessonToCalendarEvent', () => {
     [LessonStatus.Cancelled, 'lesson-cal-cancelled lesson-cal-muted'],
     [LessonStatus.NoShow, 'lesson-cal-noshow lesson-cal-muted'],
     [LessonStatus.Completed, 'lesson-cal-completed'],
-    [LessonStatus.Declined, 'lesson-cal-declined']
+    [LessonStatus.Declined, 'lesson-cal-declined'],
   ])('סטטוס %s מקבל את המחלקות "%s" ונשאר במקומו', (status, className) => {
     const event = lessonToCalendarEvent(lesson({ status }));
 
@@ -118,7 +120,7 @@ describe('personalEventToCalendarEvent', () => {
       className: 'lesson-cal-personal',
       startEditable: true,
       durationEditable: true,
-      extendedProps: { kind: 'personal', refId: 'p1' }
+      extendedProps: { kind: 'personal', refId: 'p1' },
     });
   });
 
@@ -140,17 +142,17 @@ describe('buildTeacherCalendarEvents', () => {
           id: 'r2',
           type: ChangeRequestType.Reschedule,
           proposedStartTime: '2026-12-11T10:00:00Z',
-          proposedEndTime: '2026-12-11T11:00:00Z'
-        })
+          proposedEndTime: '2026-12-11T11:00:00Z',
+        }),
       ],
-      [personal()]
+      [personal()],
     );
 
-    expect(events.map(e => e.id)).toEqual(['lesson-l1', 'change-reschedule-r2', 'personal-p1']);
+    expect(events.map((e) => e.id)).toEqual(['lesson-l1', 'change-reschedule-r2', 'personal-p1']);
   });
 
   it('בלי אירועים אישיים כברירת מחדל', () => {
-    expect(buildTeacherCalendarEvents([lesson()], []).map(e => e.id)).toEqual(['lesson-l1']);
+    expect(buildTeacherCalendarEvents([lesson()], []).map((e) => e.id)).toEqual(['lesson-l1']);
   });
 
   it('בקשת ביטול מוצגת על בלוק השיעור עצמו', () => {
@@ -164,12 +166,15 @@ describe('buildTeacherCalendarEvents', () => {
       className: 'lesson-cal-requested lesson-cal-pending',
       startEditable: false,
       durationEditable: false,
-      extendedProps: { kind: 'change-cancel', refId: 'r1' }
+      extendedProps: { kind: 'change-cancel', refId: 'r1' },
     });
   });
 
   it('בקשת ביטול לשיעור שכבר אינו מתוזמן אינה מוצגת', () => {
-    const [event] = buildTeacherCalendarEvents([lesson({ status: LessonStatus.Cancelled })], [changeRequest()]);
+    const [event] = buildTeacherCalendarEvents(
+      [lesson({ status: LessonStatus.Cancelled })],
+      [changeRequest()],
+    );
 
     expect(event.id).toBe('lesson-l1');
   });
@@ -177,10 +182,10 @@ describe('buildTeacherCalendarEvents', () => {
   it('בקשת ביטול לשיעור אחד אינה נוגעת בשאר', () => {
     const events = buildTeacherCalendarEvents(
       [lesson(), lesson({ id: 'l2', studentName: 'שרה' })],
-      [changeRequest()]
+      [changeRequest()],
     );
 
-    expect(events.map(e => e.id)).toEqual(['change-cancel-r1', 'lesson-l2']);
+    expect(events.map((e) => e.id)).toEqual(['change-cancel-r1', 'lesson-l2']);
   });
 
   it('בקשת שינוי מועד מוסיפה בלוק במועד המוצע, והשיעור המקורי נשאר במקומו', () => {
@@ -191,9 +196,9 @@ describe('buildTeacherCalendarEvents', () => {
           id: 'r2',
           type: ChangeRequestType.Reschedule,
           proposedStartTime: '2026-12-11T10:00:00Z',
-          proposedEndTime: '2026-12-11T11:30:00Z'
-        })
-      ]
+          proposedEndTime: '2026-12-11T11:30:00Z',
+        }),
+      ],
     );
 
     expect(events).toHaveLength(2);
@@ -206,7 +211,7 @@ describe('buildTeacherCalendarEvents', () => {
       className: 'lesson-cal-requested lesson-cal-pending',
       startEditable: false,
       durationEditable: false,
-      extendedProps: { kind: 'change-reschedule', refId: 'r2' }
+      extendedProps: { kind: 'change-reschedule', refId: 'r2' },
     });
   });
 
@@ -214,11 +219,19 @@ describe('buildTeacherCalendarEvents', () => {
     const events = buildTeacherCalendarEvents(
       [lesson()],
       [
-        changeRequest({ id: 'r2', type: ChangeRequestType.Reschedule, proposedStartTime: '2026-12-11T10:00:00Z' }),
-        changeRequest({ id: 'r3', type: ChangeRequestType.Reschedule, proposedEndTime: '2026-12-11T11:00:00Z' })
-      ]
+        changeRequest({
+          id: 'r2',
+          type: ChangeRequestType.Reschedule,
+          proposedStartTime: '2026-12-11T10:00:00Z',
+        }),
+        changeRequest({
+          id: 'r3',
+          type: ChangeRequestType.Reschedule,
+          proposedEndTime: '2026-12-11T11:00:00Z',
+        }),
+      ],
     );
 
-    expect(events.map(e => e.id)).toEqual(['lesson-l1']);
+    expect(events.map((e) => e.id)).toEqual(['lesson-l1']);
   });
 });

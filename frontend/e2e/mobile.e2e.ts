@@ -19,7 +19,8 @@ test.beforeAll(async () => {
 });
 
 /** הסרגל של העמודים הציבוריים, או של המעטפת של כל תפקיד אחרי ההתחברות. */
-const topBar = (page: Page): Locator => page.locator('.library-header, .app-shell-topbar .p-menubar').first();
+const topBar = (page: Page): Locator =>
+  page.locator('.library-header, .app-shell-topbar .p-menubar').first();
 
 /** מסכי ההתחברות וההרשמה הם כרטיס בלי סרגל עליון, ולכן נבדקת בהם רק הגלילה לרוחב. */
 const WITHOUT_TOP_BAR = new Set(['/login', '/register']);
@@ -33,22 +34,25 @@ async function expectFitsPhone(page: Page, path: string): Promise<void> {
     const width = document.documentElement.clientWidth;
     if (document.documentElement.scrollWidth <= width) return [];
     return [...document.body.querySelectorAll<HTMLElement>('*')]
-      .filter(el => {
+      .filter((el) => {
         const r = el.getBoundingClientRect();
         return r.width > 0 && (r.right > width + 1 || r.left < -1);
       })
       .slice(0, 5)
-      .map(el => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')} (${Math.round(el.getBoundingClientRect().width)}px)`);
+      .map(
+        (el) =>
+          `${el.tagName.toLowerCase()}.${[...el.classList].join('.')} (${Math.round(el.getBoundingClientRect().width)}px)`,
+      );
   });
   expect(overflow, `${path} scrolls sideways on a phone`).toEqual([]);
 
   if (WITHOUT_TOP_BAR.has(path)) return;
   // שורה אחת: כל הפריטים הגלויים בסרגל חולקים פס גובה משותף
-  const rows = await topBar(page).evaluate(bar => {
+  const rows = await topBar(page).evaluate((bar) => {
     const items = [...bar.children]
-      .map(el => el.getBoundingClientRect())
-      .filter(r => r.width > 0 && r.height > 0);
-    return Math.max(...items.map(r => r.top)) < Math.min(...items.map(r => r.bottom)) ? 1 : 2;
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0);
+    return Math.max(...items.map((r) => r.top)) < Math.min(...items.map((r) => r.bottom)) ? 1 : 2;
   });
   expect(rows, `the top bar on ${path} wraps onto a second row`).toBe(1);
 }

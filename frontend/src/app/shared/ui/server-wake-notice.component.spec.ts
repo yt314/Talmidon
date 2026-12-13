@@ -10,7 +10,7 @@ describe('ServerWakeNoticeComponent', () => {
   beforeEach(() => {
     waking.set(false);
     TestBed.configureTestingModule({
-      providers: [{ provide: ServerWakeService, useValue: { waking } }]
+      providers: [{ provide: ServerWakeService, useValue: { waking } }],
     });
   });
 

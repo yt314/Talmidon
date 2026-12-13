@@ -13,8 +13,16 @@ import { passwordPolicyValidator, passwordsMatchValidator } from '../../../core/
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, InputTextModule, PasswordModule, ButtonModule, MessageModule, AuthLayoutComponent],
-  templateUrl: './register.component.html'
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    InputTextModule,
+    PasswordModule,
+    ButtonModule,
+    MessageModule,
+    AuthLayoutComponent,
+  ],
+  templateUrl: './register.component.html',
 })
 export class RegisterComponent {
   private readonly fb = inject(FormBuilder);
@@ -33,9 +41,9 @@ export class RegisterComponent {
       email: ['', [Validators.required, Validators.email, Validators.maxLength(256)]],
       password: ['', [Validators.required, Validators.maxLength(100), passwordPolicyValidator]],
       confirmPassword: ['', [Validators.required]],
-      phone: ['', [Validators.maxLength(40)]]
+      phone: ['', [Validators.maxLength(40)]],
     },
-    { validators: passwordsMatchValidator('password', 'confirmPassword') }
+    { validators: passwordsMatchValidator('password', 'confirmPassword') },
   );
 
   submit(): void {
@@ -48,15 +56,15 @@ export class RegisterComponent {
 
     const { fullName, email, password, phone } = this.form.getRawValue();
     this.auth.register({ fullName, email, password, phone: phone || undefined }).subscribe({
-      next: res => {
+      next: (res) => {
         this.successMessage.set(res.message);
         this.done.set(true);
         this.loading.set(false);
       },
-      error: err => {
+      error: (err) => {
         this.error.set(extractErrorMessage(err, 'ההרשמה נכשלה. נסה שוב.'));
         this.loading.set(false);
-      }
+      },
     });
   }
 }

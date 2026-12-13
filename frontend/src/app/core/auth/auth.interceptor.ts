@@ -1,4 +1,9 @@
-import { HttpErrorResponse, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import {
+  HttpErrorResponse,
+  HttpHandlerFn,
+  HttpInterceptorFn,
+  HttpRequest,
+} from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AsyncSubject, Observable, catchError, switchMap, throwError } from 'rxjs';
@@ -17,14 +22,14 @@ const AUTH_PATHS = [
   '/auth/confirm',
   '/auth/resend',
   '/auth/set-password',
-  '/auth/forgot-password'
+  '/auth/forgot-password',
 ];
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
-  const isAuthCall = AUTH_PATHS.some(p => req.url.includes(p));
+  const isAuthCall = AUTH_PATHS.some((p) => req.url.includes(p));
   const token = auth.accessToken();
 
   const authReq = token && !isAuthCall ? withBearer(req, token) : req;
@@ -35,7 +40,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         return handle401(authReq, next, auth, router);
       }
       return throwError(() => error);
-    })
+    }),
   );
 };
 
@@ -51,7 +56,11 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 function expiredSessionParams(currentUrl: string): Record<string, string | number> {
   const params: Record<string, string | number> = { expired: 1 };
   // חזרה אל ‎/login‎ עצמו אינה יעד
-  if (currentUrl.startsWith('/') && !currentUrl.startsWith('//') && !currentUrl.startsWith('/login')) {
+  if (
+    currentUrl.startsWith('/') &&
+    !currentUrl.startsWith('//') &&
+    !currentUrl.startsWith('/login')
+  ) {
     params['returnUrl'] = currentUrl;
   }
   return params;
@@ -61,8 +70,13 @@ function withBearer(req: HttpRequest<unknown>, token: string): HttpRequest<unkno
   return req.clone({ setHeaders: { Authorization: `Bearer ${token}` } });
 }
 
-function handle401(req: HttpRequest<unknown>, next: HttpHandlerFn, auth: AuthService, router: Router) {
-  return sharedRefresh(auth, router).pipe(switchMap(token => next(withBearer(req, token))));
+function handle401(
+  req: HttpRequest<unknown>,
+  next: HttpHandlerFn,
+  auth: AuthService,
+  router: Router,
+) {
+  return sharedRefresh(auth, router).pipe(switchMap((token) => next(withBearer(req, token))));
 }
 
 /**
@@ -77,8 +91,8 @@ function sharedRefresh(auth: AuthService, router: Router): Observable<string> {
   const result = new AsyncSubject<string>();
   refreshInFlight = result;
   auth.refresh().subscribe({
-    next: token => result.next(token),
-    error: error => {
+    next: (token) => result.next(token),
+    error: (error) => {
       refreshInFlight = null;
       auth.clearSession();
       router.navigate(['/login'], { queryParams: expiredSessionParams(router.url) });
@@ -87,7 +101,7 @@ function sharedRefresh(auth: AuthService, router: Router): Observable<string> {
     complete: () => {
       refreshInFlight = null;
       result.complete();
-    }
+    },
   });
   return result;
 }

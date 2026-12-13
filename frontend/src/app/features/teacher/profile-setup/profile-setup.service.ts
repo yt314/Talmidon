@@ -30,7 +30,9 @@ export class ProfileSetupService {
   }
 
   load(): Observable<TeacherProfile> {
-    return this.profileService.getMyProfile().pipe(tap(p => this.complete.set(p.isProfileComplete)));
+    return this.profileService
+      .getMyProfile()
+      .pipe(tap((p) => this.complete.set(p.isProfileComplete)));
   }
 
   /**

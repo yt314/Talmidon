@@ -27,14 +27,14 @@ describe('LessonPlanComponent', () => {
       lessonPlannerAvailable: signal(true),
       provider: signal('Gemini'),
       loadAvailability: vi.fn(),
-      buildLessonPlan: vi.fn(() => of({ plan: 'פתיחה, הקניה, תרגול' }))
+      buildLessonPlan: vi.fn(() => of({ plan: 'פתיחה, הקניה, תרגול' })),
     };
     TestBed.configureTestingModule({
       imports: [LessonPlanComponent],
       providers: [
         { provide: AiService, useValue: ai },
-        { provide: MessageService, useValue: toast }
-      ]
+        { provide: MessageService, useValue: toast },
+      ],
     });
     component = TestBed.createComponent(LessonPlanComponent).componentInstance;
     component.ngOnInit();
@@ -51,7 +51,7 @@ describe('LessonPlanComponent', () => {
       topic: ' שברים ',
       durationMinutes: 45,
       gradeLevel: '  ',
-      notes: ''
+      notes: '',
     });
 
   it('בודק בטעינה אם התכונה זמינה', () => {
@@ -69,7 +69,7 @@ describe('LessonPlanComponent', () => {
       topic: 'שברים',
       durationMinutes: 45,
       gradeLevel: null,
-      notes: null
+      notes: null,
     });
     expect(component['plan']()).toBe('פתיחה, הקניה, תרגול');
     expect(component['building']()).toBe(false);
@@ -108,9 +108,14 @@ describe('LessonPlanComponent', () => {
   });
 
   it('כישלון נשאר על המסך, עם מה שהספק אמר', () => {
-    ai.buildLessonPlan.mockReturnValue(throwError(() => ({
-      error: { message: 'השירות של Gemini עמוס כרגע.', detail: 'gemini-2.5-flash: HTTP 503 overloaded' }
-    })));
+    ai.buildLessonPlan.mockReturnValue(
+      throwError(() => ({
+        error: {
+          message: 'השירות של Gemini עמוס כרגע.',
+          detail: 'gemini-2.5-flash: HTTP 503 overloaded',
+        },
+      })),
+    );
     fill();
 
     component['build']();
@@ -143,7 +148,10 @@ describe('LessonPlanComponent', () => {
   });
 
   it('העתקה ללוח, ואם נחסמה — הסבר איך להעתיק ידנית', async () => {
-    const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'));
+    const writeText = vi
+      .fn()
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('denied'));
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     fill();
     component['build']();
@@ -159,7 +167,9 @@ describe('LessonPlanComponent', () => {
   });
 
   it('הורדה כקובץ טקסט בשם הנושא', () => {
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
     const created = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:plan');
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
     fill();

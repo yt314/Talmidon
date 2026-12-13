@@ -13,7 +13,7 @@ const row = (id: string, extra: Partial<AdminSiteFeedback> = {}): AdminSiteFeedb
   pageUrl: '/teacher',
   isHandled: false,
   createdAt: '2026-12-01T10:00:00Z',
-  ...extra
+  ...extra,
 });
 
 /** ההודעות מרצועת ההרצה: נפתח על מה שלא טופל, וסימון טיפול מרענן את הרשימה. */
@@ -25,15 +25,15 @@ describe('AdminFeedbackComponent', () => {
   beforeEach(() => {
     service = {
       listFeedback: vi.fn(() => of([row('a'), row('b')])),
-      markFeedbackHandled: vi.fn(() => of(undefined))
+      markFeedbackHandled: vi.fn(() => of(undefined)),
     };
     toast = { add: vi.fn() };
     TestBed.configureTestingModule({
       imports: [AdminFeedbackComponent],
       providers: [
         { provide: AdminService, useValue: service },
-        { provide: MessageService, useValue: toast }
-      ]
+        { provide: MessageService, useValue: toast },
+      ],
     });
     component = TestBed.createComponent(AdminFeedbackComponent).componentInstance;
     component.ngOnInit();
@@ -41,7 +41,7 @@ describe('AdminFeedbackComponent', () => {
 
   it('נפתח על ההודעות שלא טופלו', () => {
     expect(service.listFeedback).toHaveBeenCalledWith(false);
-    expect(component['rows']().map(r => r.id)).toEqual(['a', 'b']);
+    expect(component['rows']().map((r) => r.id)).toEqual(['a', 'b']);
     expect(component['loading']()).toBe(false);
   });
 
@@ -59,11 +59,11 @@ describe('AdminFeedbackComponent', () => {
 
     expect(component['loading']()).toBe(false);
     expect(toast.add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'error', detail: 'טעינת ההודעות נכשלה.' })
+      expect.objectContaining({ severity: 'error', detail: 'טעינת ההודעות נכשלה.' }),
     );
   });
 
-  it.each([true, false])('סימון כטופל (%s) נשמר ומרענן את הרשימה', handled => {
+  it.each([true, false])('סימון כטופל (%s) נשמר ומרענן את הרשימה', (handled) => {
     service.listFeedback.mockClear();
 
     component['setHandled'](row('a'), handled);
@@ -79,6 +79,8 @@ describe('AdminFeedbackComponent', () => {
     component['setHandled'](row('a'), true);
 
     expect(service.listFeedback).not.toHaveBeenCalled();
-    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'העדכון נכשל.' }));
+    expect(toast.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', detail: 'העדכון נכשל.' }),
+    );
   });
 });

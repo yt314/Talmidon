@@ -24,6 +24,6 @@ export const serverWakeInterceptor: HttpInterceptorFn = (req, next) => {
     finalize(() => {
       clearTimeout(timer);
       wake.finished(id);
-    })
+    }),
   );
 };

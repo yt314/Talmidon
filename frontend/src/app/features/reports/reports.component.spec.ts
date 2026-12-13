@@ -15,8 +15,8 @@ const income: IncomeReport = {
   totalOutstanding: 300,
   byStudent: [
     { studentId: 's1', studentName: 'נועה כהן', lessons: 4, charged: 600, paid: 600 },
-    { studentId: 's2', studentName: 'איתי, "הקטן"', lessons: 2, charged: 300, paid: 0 }
-  ]
+    { studentId: 's2', studentName: 'איתי, "הקטן"', lessons: 2, charged: 300, paid: 0 },
+  ],
 };
 
 const attendance: AttendanceReport = {
@@ -26,7 +26,17 @@ const attendance: AttendanceReport = {
   cancelled: 1,
   noShow: 1,
   hours: 4.5,
-  byStudent: [{ studentId: 's1', studentName: 'נועה כהן', completed: 4, cancelled: 1, noShow: 0, hours: 3, missedPercent: 20 }]
+  byStudent: [
+    {
+      studentId: 's1',
+      studentName: 'נועה כהן',
+      completed: 4,
+      cancelled: 1,
+      noShow: 0,
+      hours: 3,
+      missedPercent: 20,
+    },
+  ],
 };
 
 /** דוחות חודשיים: הכנסות ונוכחות, וייצוא שלהם ל-CSV שנפתח נכון ב-Excel. */
@@ -41,27 +51,33 @@ describe('ReportsComponent', () => {
     vi.setSystemTime(new Date(2026, 2, 15));
     service = {
       incomeReport: vi.fn(() => of(income)),
-      attendanceReport: vi.fn(() => of(attendance))
+      attendanceReport: vi.fn(() => of(attendance)),
     };
     toast = { add: vi.fn() };
 
     downloads = [];
     let lastBlob: Blob | undefined;
-    vi.spyOn(URL, 'createObjectURL').mockImplementation(blob => {
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((blob) => {
       lastBlob = blob as Blob;
       return 'blob:report';
     });
     vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
-      downloads.push({ name: this.download, text: lastBlob!.text(), bytes: lastBlob!.arrayBuffer() });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      downloads.push({
+        name: this.download,
+        text: lastBlob!.text(),
+        bytes: lastBlob!.arrayBuffer(),
+      });
     });
 
     TestBed.configureTestingModule({
       imports: [ReportsComponent],
       providers: [
         { provide: ReportsService, useValue: service },
-        { provide: MessageService, useValue: toast }
-      ]
+        { provide: MessageService, useValue: toast },
+      ],
     });
     component = TestBed.createComponent(ReportsComponent).componentInstance;
     component.ngOnInit();
@@ -111,7 +127,7 @@ describe('ReportsComponent', () => {
       'תלמיד,שיעורים,חויב (₪),שולם (₪),נותר (₪)',
       'נועה כהן,4,600,600,0',
       '"איתי, ""הקטן""",2,300,0,300',
-      'סה״כ,6,900,600,300'
+      'סה״כ,6,900,600,300',
     ]);
     expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));
   });
@@ -129,7 +145,7 @@ describe('ReportsComponent', () => {
     expect(await csvLines()).toEqual([
       'תלמיד,התקיימו,בוטלו,לא הגיע,שעות,אחוז החמצה',
       'נועה כהן,4,1,0,3,20%',
-      'סה״כ,6,1,1,4.5,'
+      'סה״כ,6,1,1,4.5,',
     ]);
   });
 

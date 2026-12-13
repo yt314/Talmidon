@@ -1,4 +1,3 @@
-
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -16,9 +15,9 @@ import { IsraelDatePipe } from '../../core/i18n/israel-date.pipe';
 @Component({
   selector: 'app-conversation',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ FormsModule, ButtonModule, TextareaModule, TooltipModule, IsraelDatePipe],
+  imports: [FormsModule, ButtonModule, TextareaModule, TooltipModule, IsraelDatePipe],
   templateUrl: './conversation.component.html',
-  styleUrl: './messages.scss'
+  styleUrl: './messages.scss',
 })
 export class ConversationComponent {
   readonly thread = input.required<ThreadDetail>();
@@ -38,7 +37,7 @@ export class ConversationComponent {
 
   /** מול מי אני מדבר/ת — כותרת החלון. */
   protected readonly headline = computed(() =>
-    this.me() === MessageAuthor.Teacher ? this.thread().counterpartName : 'המורה'
+    this.me() === MessageAuthor.Teacher ? this.thread().counterpartName : 'המורה',
   );
 
   /** אצל המורה מוסיפים בעניין מי, כשהצד השני אינו התלמידה עצמה. */

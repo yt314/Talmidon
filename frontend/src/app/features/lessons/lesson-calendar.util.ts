@@ -7,13 +7,16 @@ import {
   LESSON_STATUS_CLASS,
   Lesson,
   LessonStatus,
-  PENDING_CHANGE_CLASS
+  PENDING_CHANGE_CLASS,
 } from './lessons.models';
 
 export function lessonToCalendarEvent(lesson: Lesson): EventInput {
   const pending = lesson.status === LessonStatus.Requested;
   const statusClass = LESSON_STATUS_CLASS[lesson.status];
-  const extendedProps: CalendarEventExtendedProps = { kind: pending ? 'request' : 'lesson', refId: lesson.id };
+  const extendedProps: CalendarEventExtendedProps = {
+    kind: pending ? 'request' : 'lesson',
+    refId: lesson.id,
+  };
   const recurringPrefix = lesson.seriesId ? '🔁 ' : '';
   return {
     id: `lesson-${lesson.id}`,
@@ -25,14 +28,16 @@ export function lessonToCalendarEvent(lesson: Lesson): EventInput {
     className: [
       statusClass,
       pending ? 'lesson-cal-pending' : '',
-      lesson.status === LessonStatus.Cancelled || lesson.status === LessonStatus.NoShow ? 'lesson-cal-muted' : ''
+      lesson.status === LessonStatus.Cancelled || lesson.status === LessonStatus.NoShow
+        ? 'lesson-cal-muted'
+        : '',
     ]
       .filter(Boolean)
       .join(' '),
     // רק שיעור מתוזמן ניתן לגרירה למועד אחר או לשינוי משך (גרירת הקצה).
     startEditable: lesson.status === LessonStatus.Scheduled,
     durationEditable: lesson.status === LessonStatus.Scheduled,
-    extendedProps
+    extendedProps,
   };
 }
 
@@ -56,27 +61,33 @@ export function personalEventToCalendarEvent(item: CalendarEventItem): EventInpu
     className: 'lesson-cal-personal',
     startEditable: true,
     durationEditable: !item.isAllDay,
-    extendedProps
+    extendedProps,
   };
 }
 
 export function buildTeacherCalendarEvents(
   lessons: Lesson[],
   pendingChangeRequests: ChangeRequest[],
-  personalEvents: CalendarEventItem[] = []
+  personalEvents: CalendarEventItem[] = [],
 ): EventInput[] {
   const cancelRequestByLessonId = new Map(
-    pendingChangeRequests.filter(r => r.type === ChangeRequestType.Cancel).map(r => [r.lessonId, r] as const)
+    pendingChangeRequests
+      .filter((r) => r.type === ChangeRequestType.Cancel)
+      .map((r) => [r.lessonId, r] as const),
   );
   const rescheduleRequests = pendingChangeRequests.filter(
-    r => r.type === ChangeRequestType.Reschedule && r.proposedStartTime && r.proposedEndTime
+    (r) => r.type === ChangeRequestType.Reschedule && r.proposedStartTime && r.proposedEndTime,
   );
 
-  const lessonEvents: EventInput[] = lessons.map(lesson => {
-    const cancelRequest = lesson.status === LessonStatus.Scheduled ? cancelRequestByLessonId.get(lesson.id) : undefined;
+  const lessonEvents: EventInput[] = lessons.map((lesson) => {
+    const cancelRequest =
+      lesson.status === LessonStatus.Scheduled ? cancelRequestByLessonId.get(lesson.id) : undefined;
     if (!cancelRequest) return lessonToCalendarEvent(lesson);
 
-    const extendedProps: CalendarEventExtendedProps = { kind: 'change-cancel', refId: cancelRequest.id };
+    const extendedProps: CalendarEventExtendedProps = {
+      kind: 'change-cancel',
+      refId: cancelRequest.id,
+    };
     return {
       id: `change-cancel-${cancelRequest.id}`,
       title: `⏳ בקשת ביטול — ${lesson.studentName}`,
@@ -85,12 +96,15 @@ export function buildTeacherCalendarEvents(
       className: `${PENDING_CHANGE_CLASS} lesson-cal-pending`,
       startEditable: false,
       durationEditable: false,
-      extendedProps
+      extendedProps,
     };
   });
 
-  const rescheduleGhosts: EventInput[] = rescheduleRequests.map(request => {
-    const extendedProps: CalendarEventExtendedProps = { kind: 'change-reschedule', refId: request.id };
+  const rescheduleGhosts: EventInput[] = rescheduleRequests.map((request) => {
+    const extendedProps: CalendarEventExtendedProps = {
+      kind: 'change-reschedule',
+      refId: request.id,
+    };
     return {
       id: `change-reschedule-${request.id}`,
       title: `⏳ בקשת שינוי מועד — ${request.studentName}`,
@@ -99,9 +113,13 @@ export function buildTeacherCalendarEvents(
       className: `${PENDING_CHANGE_CLASS} lesson-cal-pending`,
       startEditable: false,
       durationEditable: false,
-      extendedProps
+      extendedProps,
     };
   });
 
-  return [...lessonEvents, ...rescheduleGhosts, ...personalEvents.map(personalEventToCalendarEvent)];
+  return [
+    ...lessonEvents,
+    ...rescheduleGhosts,
+    ...personalEvents.map(personalEventToCalendarEvent),
+  ];
 }

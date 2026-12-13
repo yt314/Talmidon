@@ -20,14 +20,18 @@ export const authGuard: CanActivateFn = (_route, state) => {
 };
 
 /** דורש משתמש מחובר בעל אחד מהתפקידים הנתונים. */
-export const roleGuard = (allowed: Role[]): CanActivateFn => (_route, state) => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
+export const roleGuard =
+  (allowed: Role[]): CanActivateFn =>
+  (_route, state) => {
+    const auth = inject(AuthService);
+    const router = inject(Router);
 
-  if (auth.isAuthenticated() && allowed.some(role => auth.hasRole(role))) {
-    return true;
-  }
+    if (auth.isAuthenticated() && allowed.some((role) => auth.hasRole(role))) {
+      return true;
+    }
 
-  // מחוברת אך בתפקיד אחר — אין טעם לזכור יעד שלא יהיה מותר לה גם אחרי התחברות
-  return auth.isAuthenticated() ? router.createUrlTree([auth.homePath()]) : toLogin(router, state);
-};
+    // מחוברת אך בתפקיד אחר — אין טעם לזכור יעד שלא יהיה מותר לה גם אחרי התחברות
+    return auth.isAuthenticated()
+      ? router.createUrlTree([auth.homePath()])
+      : toLogin(router, state);
+  };

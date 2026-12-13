@@ -14,26 +14,62 @@ import {
   lessonsAwaitingMark,
   nextPendingAnswer,
   preSaveWarning,
-  toMinutes
+  toMinutes,
 } from './lesson-scheduling.util';
-import { ChangeRequest, ChangeRequestStatus, ChangeRequestType, Lesson, LessonStatus } from './lessons.models';
+import {
+  ChangeRequest,
+  ChangeRequestStatus,
+  ChangeRequestType,
+  Lesson,
+  LessonStatus,
+} from './lessons.models';
 
 /** תאריך בשעון המקומי — הבדיקות לא תלויות באזור הזמן של המכונה. */
 const at = (day: number, hour: number, minute = 0) => new Date(2026, 2, day, hour, minute);
 
-function lesson(id: string, start: Date, end: Date, status = LessonStatus.Scheduled, seriesId: string | null = null): Lesson {
+function lesson(
+  id: string,
+  start: Date,
+  end: Date,
+  status = LessonStatus.Scheduled,
+  seriesId: string | null = null,
+): Lesson {
   return {
-    id, studentId: 's1', studentName: 'דנה', startTime: start.toISOString(), endTime: end.toISOString(),
-    status, homework: null, paymentRequired: false, amount: 0, isPaid: false, completedAt: null, seriesId
+    id,
+    studentId: 's1',
+    studentName: 'דנה',
+    startTime: start.toISOString(),
+    endTime: end.toISOString(),
+    status,
+    homework: null,
+    paymentRequired: false,
+    amount: 0,
+    isPaid: false,
+    completedAt: null,
+    seriesId,
   } as Lesson;
 }
 
-function changeRequest(id: string, lessonStart: Date, type = ChangeRequestType.Cancel, proposed?: [Date, Date]): ChangeRequest {
+function changeRequest(
+  id: string,
+  lessonStart: Date,
+  type = ChangeRequestType.Cancel,
+  proposed?: [Date, Date],
+): ChangeRequest {
   return {
-    id, lessonId: `lesson-of-${id}`, studentId: 's1', studentName: 'דנה', parentName: 'אמא', type,
-    lessonStartTime: lessonStart.toISOString(), lessonEndTime: lessonStart.toISOString(),
-    proposedStartTime: proposed?.[0].toISOString() ?? null, proposedEndTime: proposed?.[1].toISOString() ?? null,
-    reason: null, status: ChangeRequestStatus.Pending, createdAt: lessonStart.toISOString()
+    id,
+    lessonId: `lesson-of-${id}`,
+    studentId: 's1',
+    studentName: 'דנה',
+    parentName: 'אמא',
+    type,
+    lessonStartTime: lessonStart.toISOString(),
+    lessonEndTime: lessonStart.toISOString(),
+    proposedStartTime: proposed?.[0].toISOString() ?? null,
+    proposedEndTime: proposed?.[1].toISOString() ?? null,
+    reason: null,
+    status: ChangeRequestStatus.Pending,
+    createdAt: lessonStart.toISOString(),
   };
 }
 
@@ -65,7 +101,9 @@ describe('findConflict', () => {
 
   it('שיעור שבוטל, נדחה או שהתלמיד לא הגיע אליו אינו תופס את השעה', () => {
     for (const status of [LessonStatus.Cancelled, LessonStatus.Declined, LessonStatus.NoShow]) {
-      expect(findConflict([lesson('x', at(10, 14), at(10, 15), status)], at(10, 14), at(10, 15))).toBeNull();
+      expect(
+        findConflict([lesson('x', at(10, 14), at(10, 15), status)], at(10, 14), at(10, 15)),
+      ).toBeNull();
     }
   });
 
@@ -79,7 +117,10 @@ describe('findChangeRequestConflict', () => {
   const existing = lesson('a', at(10, 14), at(10, 15));
 
   it('בודק את המועד המוצע בבקשת שינוי', () => {
-    const request = changeRequest('c', at(9, 10), ChangeRequestType.Reschedule, [at(10, 14), at(10, 15)]);
+    const request = changeRequest('c', at(9, 10), ChangeRequestType.Reschedule, [
+      at(10, 14),
+      at(10, 15),
+    ]);
     expect(findChangeRequestConflict([existing], request)?.id).toBe('a');
   });
 
@@ -93,12 +134,15 @@ describe('preSaveWarning', () => {
   const windows = [{ dayOfWeek: at(10, 0).getDay(), startTime: '09:00', endTime: '18:00' }];
 
   it('התנגשות קודמת לשעות הזמינות, ומציינת עם מי ומתי', () => {
-    expect(preSaveWarning([existing], windows, at(10, 14), at(10, 15), 'en-US'))
-      .toBe('כבר קיים שיעור עם דנה בשעה 14:00–15:00. לקבוע בכל זאת?');
+    expect(preSaveWarning([existing], windows, at(10, 14), at(10, 15), 'en-US')).toBe(
+      'כבר קיים שיעור עם דנה בשעה 14:00–15:00. לקבוע בכל זאת?',
+    );
   });
 
   it('מחוץ לשעות הזמינות', () => {
-    expect(preSaveWarning([existing], windows, at(10, 19), at(10, 20), 'en-US')).toContain('מחוץ לשעות הזמינות');
+    expect(preSaveWarning([existing], windows, at(10, 19), at(10, 20), 'en-US')).toContain(
+      'מחוץ לשעות הזמינות',
+    );
   });
 
   it('null כשהכל תקין', () => {
@@ -133,9 +177,9 @@ describe('lessonsAwaitingMark', () => {
       lesson('earlier', at(8, 10), at(8, 11)),
       lesson('future', at(11, 10), at(11, 11)),
       lesson('done', at(7, 10), at(7, 11), LessonStatus.Completed),
-      lesson('running', at(10, 11), at(10, 13))
+      lesson('running', at(10, 11), at(10, 13)),
     ];
-    expect(lessonsAwaitingMark(lessons, now).map(l => l.id)).toEqual(['earlier', 'later']);
+    expect(lessonsAwaitingMark(lessons, now).map((l) => l.id)).toEqual(['earlier', 'later']);
   });
 });
 
@@ -147,7 +191,7 @@ describe('futureOccurrencesOfSeries', () => {
       lesson('f1', at(17, 10), at(17, 11), LessonStatus.Scheduled, 'S'),
       lesson('f2', at(24, 10), at(24, 11), LessonStatus.Scheduled, 'S'),
       lesson('cancelled', at(31, 10), at(31, 11), LessonStatus.Cancelled, 'S'),
-      lesson('other', at(17, 10), at(17, 11), LessonStatus.Scheduled, 'T')
+      lesson('other', at(17, 10), at(17, 11), LessonStatus.Scheduled, 'T'),
     ];
     expect(futureOccurrencesOfSeries(lessons, 'S', now)).toBe(2);
   });
@@ -173,8 +217,12 @@ describe('nextPendingAnswer', () => {
 
 describe('amountExplanation', () => {
   it('מסביר מאיפה הגיע הסכום, כולל המשך', () => {
-    expect(amountExplanation({ amount: 150, durationMinutes: 45, source: 'exact' })).toBe('לפי מחירון השיעורים שלך ל-45 דק׳.');
-    expect(amountExplanation({ amount: 0, durationMinutes: 60, source: 'unknown' })).toContain('ידנית');
+    expect(amountExplanation({ amount: 150, durationMinutes: 45, source: 'exact' })).toBe(
+      'לפי מחירון השיעורים שלך ל-45 דק׳.',
+    );
+    expect(amountExplanation({ amount: 0, durationMinutes: 60, source: 'unknown' })).toContain(
+      'ידנית',
+    );
   });
 });
 
@@ -195,29 +243,58 @@ describe('defaultEventStart', () => {
 describe('אירוע אישי: טופס ↔ שרת', () => {
   it('יום שלם נשמר עם סוף בלעדי (חצות של היום שאחרי)', () => {
     const request = formValueToEventRequest({
-      title: '  חופשה ', date: at(10, 0), endDate: at(12, 0), startTime: null, endTime: null, isAllDay: true, notes: ' '
+      title: '  חופשה ',
+      date: at(10, 0),
+      endDate: at(12, 0),
+      startTime: null,
+      endTime: null,
+      isAllDay: true,
+      notes: ' ',
     });
     expect(request).toEqual({
-      title: 'חופשה', startTime: at(10, 0).toISOString(), endTime: at(13, 0).toISOString(), isAllDay: true, notes: null
+      title: 'חופשה',
+      startTime: at(10, 0).toISOString(),
+      endTime: at(13, 0).toISOString(),
+      isAllDay: true,
+      notes: null,
     });
   });
 
   it('תאריך סיום לפני תאריך ההתחלה מתעלם ממנו — יום אחד', () => {
     const request = formValueToEventRequest({
-      title: 'x', date: at(10, 0), endDate: at(8, 0), startTime: null, endTime: null, isAllDay: true, notes: ''
+      title: 'x',
+      date: at(10, 0),
+      endDate: at(8, 0),
+      startTime: null,
+      endTime: null,
+      isAllDay: true,
+      notes: '',
     });
     expect(request?.endTime).toBe(at(11, 0).toISOString());
   });
 
   it('אירוע עם שעות בלי שעת סיום אינו נשלח', () => {
-    expect(formValueToEventRequest({
-      title: 'x', date: at(10, 0), endDate: null, startTime: at(10, 9), endTime: null, isAllDay: false, notes: ''
-    })).toBeNull();
+    expect(
+      formValueToEventRequest({
+        title: 'x',
+        date: at(10, 0),
+        endDate: null,
+        startTime: at(10, 9),
+        endTime: null,
+        isAllDay: false,
+        notes: '',
+      }),
+    ).toBeNull();
   });
 
   it('יום שלם אחד חוזר לטופס כיום אחד, ולא כנמשך יומיים', () => {
     const value = eventToFormValue({
-      id: 'e', title: 'חג', startTime: at(10, 0).toISOString(), endTime: at(11, 0).toISOString(), isAllDay: true, notes: null
+      id: 'e',
+      title: 'חג',
+      startTime: at(10, 0).toISOString(),
+      endTime: at(11, 0).toISOString(),
+      isAllDay: true,
+      notes: null,
     });
     expect(value.endDate).toBeNull();
     expect(value.startTime).toBeNull();
@@ -225,7 +302,12 @@ describe('אירוע אישי: טופס ↔ שרת', () => {
 
   it('טווח של כמה ימים חוזר עם היום האחרון כולל', () => {
     const value = eventToFormValue({
-      id: 'e', title: 'חופשה', startTime: at(10, 0).toISOString(), endTime: at(13, 0).toISOString(), isAllDay: true, notes: null
+      id: 'e',
+      title: 'חופשה',
+      startTime: at(10, 0).toISOString(),
+      endTime: at(13, 0).toISOString(),
+      isAllDay: true,
+      notes: null,
     });
     expect(value.endDate).toEqual(at(12, 0));
   });
@@ -234,8 +316,12 @@ describe('אירוע אישי: טופס ↔ שרת', () => {
 describe('amountRequiredWhenChargingValidator', () => {
   const form = (completed: boolean, paymentRequired: boolean, amount: number) =>
     new FormGroup(
-      { completed: new FormControl(completed), paymentRequired: new FormControl(paymentRequired), amount: new FormControl(amount) },
-      { validators: amountRequiredWhenChargingValidator }
+      {
+        completed: new FormControl(completed),
+        paymentRequired: new FormControl(paymentRequired),
+        amount: new FormControl(amount),
+      },
+      { validators: amountRequiredWhenChargingValidator },
     );
 
   it('שיעור שהתקיים בתשלום דורש סכום', () => {

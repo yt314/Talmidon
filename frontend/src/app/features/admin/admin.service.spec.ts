@@ -12,7 +12,9 @@ describe('AdminService', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     service = TestBed.inject(AdminService);
     http = TestBed.inject(HttpTestingController);
   });
@@ -21,7 +23,7 @@ describe('AdminService', () => {
 
   function expectCall(call: Observable<unknown>, method: string, url: string, body?: unknown) {
     call.subscribe();
-    const req = http.expectOne(r => r.urlWithParams === url);
+    const req = http.expectOne((r) => r.urlWithParams === url);
     expect(req.request.method).toBe(method);
     if (body !== undefined) expect(req.request.body).toEqual(body);
     req.flush(null);
@@ -35,18 +37,30 @@ describe('AdminService', () => {
 
   it('הצעות התחומים: רשימה, הוספה והסתרה', () => {
     expectCall(service.listSubjectSuggestions(), 'GET', `${api}/subject-suggestions`);
-    expectCall(service.addSubjectSuggestion('גמרא'), 'POST', `${api}/subject-suggestions`, { name: 'גמרא' });
+    expectCall(service.addSubjectSuggestion('גמרא'), 'POST', `${api}/subject-suggestions`, {
+      name: 'גמרא',
+    });
     expectCall(
       service.hideSubjectSuggestion('גמרא'),
       'DELETE',
-      `${api}/subject-suggestions?name=${encodeURIComponent('גמרא')}`
+      `${api}/subject-suggestions?name=${encodeURIComponent('גמרא')}`,
     );
   });
 
   it('הודעות מהאתר: רשימה וסימון טיפול', () => {
     expectCall(service.listFeedback(false), 'GET', `${api}/feedback?includeHandled=false`);
-    expectCall(service.markFeedbackHandled('f1', true), 'POST', `${api}/feedback/f1/handled?handled=true`, null);
-    expectCall(service.markFeedbackHandled('f1', false), 'POST', `${api}/feedback/f1/handled?handled=false`, null);
+    expectCall(
+      service.markFeedbackHandled('f1', true),
+      'POST',
+      `${api}/feedback/f1/handled?handled=true`,
+      null,
+    );
+    expectCall(
+      service.markFeedbackHandled('f1', false),
+      'POST',
+      `${api}/feedback/f1/handled?handled=false`,
+      null,
+    );
   });
 
   describe('יומן התקלות', () => {
@@ -62,7 +76,12 @@ describe('AdminService', () => {
     it('מונה התקלות הפתוחות, תקלה אחת וסימון טיפול', () => {
       expectCall(service.openErrorCount(), 'GET', `${api}/errors/open-count`);
       expectCall(service.getError('e1'), 'GET', `${api}/errors/e1`);
-      expectCall(service.markErrorHandled('e1', true), 'POST', `${api}/errors/e1/handled?handled=true`, null);
+      expectCall(
+        service.markErrorHandled('e1', true),
+        'POST',
+        `${api}/errors/e1/handled?handled=true`,
+        null,
+      );
     });
   });
 });

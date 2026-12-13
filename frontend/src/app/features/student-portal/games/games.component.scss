@@ -7,7 +7,9 @@
 .game-card {
   cursor: pointer;
   height: 100%;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .game-card:hover {
   transform: translateY(-2px);
@@ -54,7 +56,10 @@
   background: var(--p-content-background);
   color: var(--p-text-color);
   cursor: pointer;
-  transition: border-color 0.12s ease, background 0.12s ease, transform 0.12s ease;
+  transition:
+    border-color 0.12s ease,
+    background 0.12s ease,
+    transform 0.12s ease;
 }
 .game-option:hover:not(:disabled) {
   border-color: var(--p-primary-color);

@@ -26,7 +26,14 @@ import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.di
  */
 @Component({
   selector: 'app-beta-notice',
-  imports: [FormsModule, ButtonModule, DialogModule, InputTextModule, TextareaModule, RestoreFocusOnCloseDirective],
+  imports: [
+    FormsModule,
+    ButtonModule,
+    DialogModule,
+    InputTextModule,
+    TextareaModule,
+    RestoreFocusOnCloseDirective,
+  ],
   template: `
     <button
       type="button"
@@ -38,7 +45,9 @@ import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.di
       <span class="beta-fab-dot" aria-hidden="true"></span>
       <!-- הרווח בין שתי התוויות נשמר במפורש: Angular מוחק רווח בין תגיות, ובלעדיו הטקסט של
            הכפתור הוא "בהרצהשלחו", ומי שמפעילה את האתר בקול לא תוכל לקרוא לו בשם שהיא רואה -->
-      <span class="beta-fab-label">בהרצה</span>&ngsp;<span class="beta-fab-more">שלחו לנו הודעה</span>
+      <span class="beta-fab-label">בהרצה</span>&ngsp;<span class="beta-fab-more"
+        >שלחו לנו הודעה</span
+      >
     </button>
 
     <p-dialog
@@ -54,51 +63,55 @@ import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.di
         <div class="text-center py-3">
           <i class="pi pi-check-circle" style="font-size: 2rem; color: var(--p-primary-color)"></i>
           <p class="mt-2 mb-0 font-medium">ההודעה נשלחה. תודה!</p>
-          <p class="mt-1 mb-0 text-sm" style="color: var(--p-text-muted-color)">זה בדיוק מה שעוזר לנו לשפר.</p>
+          <p class="mt-1 mb-0 text-sm" style="color: var(--p-text-muted-color)">
+            זה בדיוק מה שעוזר לנו לשפר.
+          </p>
         </div>
         <div class="flex justify-content-end mt-3">
           <p-button label="סגירה" (onClick)="visible = false" />
         </div>
       } @else {
-      <p class="mt-0 text-sm" style="color: var(--p-text-muted-color)">
-        רעיון, תקלה או הערה — הכול עוזר. אפשר גם בלי להשאיר פרטים.
-      </p>
+        <p class="mt-0 text-sm" style="color: var(--p-text-muted-color)">
+          רעיון, תקלה או הערה — הכול עוזר. אפשר גם בלי להשאיר פרטים.
+        </p>
 
-      <label for="beta-message" class="block mb-1 font-medium">ההודעה *</label>
-      <textarea
-        pTextarea
-        id="beta-message"
-        rows="5"
-        class="w-full"
-        maxlength="4000"
-        [(ngModel)]="message"
-        placeholder="מה תרצו לספר לנו?"
-      ></textarea>
+        <label for="beta-message" class="block mb-1 font-medium">ההודעה *</label>
+        <textarea
+          pTextarea
+          id="beta-message"
+          rows="5"
+          class="w-full"
+          maxlength="4000"
+          [(ngModel)]="message"
+          placeholder="מה תרצו לספר לנו?"
+        ></textarea>
 
-      <label for="beta-contact" class="block mt-3 mb-1 font-medium">טלפון או מייל (לא חובה)</label>
-      <input
-        pInputText
-        id="beta-contact"
-        class="w-full"
-        maxlength="256"
-        [(ngModel)]="contactInfo"
-        placeholder="אם תרצו שנחזור אליכם"
-      />
-
-      @if (error(); as err) {
-        <small class="block mt-2" style="color: var(--p-red-500)">{{ err }}</small>
-      }
-
-      <div class="flex justify-content-end gap-2 mt-4">
-        <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="visible = false" />
-        <p-button
-          label="שליחה"
-          icon="pi pi-send"
-          [loading]="sending()"
-          [disabled]="!message.trim()"
-          (onClick)="send()"
+        <label for="beta-contact" class="block mt-3 mb-1 font-medium"
+          >טלפון או מייל (לא חובה)</label
+        >
+        <input
+          pInputText
+          id="beta-contact"
+          class="w-full"
+          maxlength="256"
+          [(ngModel)]="contactInfo"
+          placeholder="אם תרצו שנחזור אליכם"
         />
-      </div>
+
+        @if (error(); as err) {
+          <small class="block mt-2" style="color: var(--p-red-500)">{{ err }}</small>
+        }
+
+        <div class="flex justify-content-end gap-2 mt-4">
+          <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="visible = false" />
+          <p-button
+            label="שליחה"
+            icon="pi pi-send"
+            [loading]="sending()"
+            [disabled]="!message.trim()"
+            (onClick)="send()"
+          />
+        </div>
       }
     </p-dialog>
   `,
@@ -122,7 +135,9 @@ import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.di
         font-size: 0.8125rem;
         box-shadow: 0 4px 14px rgb(0 0 0 / 0.14);
         cursor: pointer;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
+        transition:
+          transform 0.15s ease,
+          box-shadow 0.15s ease;
       }
       .beta-fab:hover {
         transform: translateY(-1px);
@@ -160,8 +175,8 @@ import { RestoreFocusOnCloseDirective } from '../../shared/a11y/restore-focus.di
           display: none;
         }
       }
-    `
-  ]
+    `,
+  ],
 })
 export class BetaNoticeComponent {
   private readonly http = inject(HttpClient);
@@ -190,7 +205,7 @@ export class BetaNoticeComponent {
       .post<void>(`${environment.apiUrl}/public/feedback`, {
         message: text,
         contactInfo: this.contactInfo.trim() || null,
-        pageUrl: this.document.location.href
+        pageUrl: this.document.location.href,
       })
       .subscribe({
         next: () => {
@@ -199,10 +214,10 @@ export class BetaNoticeComponent {
           this.message = '';
           this.contactInfo = '';
         },
-        error: err => {
+        error: (err) => {
           this.sending.set(false);
           this.error.set(extractErrorMessage(err, 'שליחת ההודעה נכשלה. נסו שוב בעוד רגע.'));
-        }
+        },
       });
   }
 }

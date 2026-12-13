@@ -20,12 +20,18 @@ test.describe.configure({ mode: 'serial' });
  */
 const CALENDAR_PAGES = /\/(app|parent|student)\/lessons$/;
 
-async function expectAccessible(page: Page, path: string, colorScheme: 'light' | 'dark'): Promise<void> {
+async function expectAccessible(
+  page: Page,
+  path: string,
+  colorScheme: 'light' | 'dark',
+): Promise<void> {
   await page.goto(path);
   await page.waitForLoadState('networkidle');
   // האתר עוקב אחרי ההעדפה של מערכת ההפעלה, כל עוד לא נבחר מצב במתג
   const html = page.locator('html');
-  await (colorScheme === 'dark' ? expect(html).toHaveClass(/app-dark/) : expect(html).not.toHaveClass(/app-dark/));
+  await (colorScheme === 'dark'
+    ? expect(html).toHaveClass(/app-dark/)
+    : expect(html).not.toHaveClass(/app-dark/));
   // הנפשות הכניסה של PrimeNG משנות שקיפות, ובאמצען הניגודיות נמדדת על צבעים חלקיים
   await page.waitForTimeout(500);
 
@@ -33,7 +39,9 @@ async function expectAccessible(page: Page, path: string, colorScheme: 'light' |
   if (CALENDAR_PAGES.test(path)) axe = axe.disableRules(['scrollable-region-focusable']);
   const { violations } = await axe.analyze();
 
-  const found = violations.flatMap(v => v.nodes.map(n => `${v.id} (${v.impact}): ${n.target.join(' ')} — ${v.help}`));
+  const found = violations.flatMap((v) =>
+    v.nodes.map((n) => `${v.id} (${v.impact}): ${n.target.join(' ')} — ${v.help}`),
+  );
   expect(found, `accessibility violations on ${path}`).toEqual([]);
 }
 

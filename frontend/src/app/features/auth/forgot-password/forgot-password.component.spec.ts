@@ -15,7 +15,7 @@ describe('ForgotPasswordComponent', () => {
     auth = { forgotPassword: vi.fn(() => of({ message: 'נשלח קישור.' })) };
     TestBed.configureTestingModule({
       imports: [ForgotPasswordComponent],
-      providers: [provideRouter([]), { provide: AuthService, useValue: auth }]
+      providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
     });
     component = TestBed.createComponent(ForgotPasswordComponent).componentInstance;
   });

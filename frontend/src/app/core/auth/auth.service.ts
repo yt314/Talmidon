@@ -9,7 +9,7 @@ import {
   MessageResponse,
   RegisterRequest,
   Role,
-  SetPasswordRequest
+  SetPasswordRequest,
 } from './auth.models';
 
 interface Session {
@@ -67,19 +67,21 @@ export class AuthService {
   }
 
   login(request: LoginRequest): Observable<AuthResponse> {
-    return this.http.post<AuthResponse>(`${this.api}/login`, request).pipe(
-      tap(response => this.store(response))
-    );
+    return this.http
+      .post<AuthResponse>(`${this.api}/login`, request)
+      .pipe(tap((response) => this.store(response)));
   }
 
   /** מרענן את אסימון הגישה ומחזיר את החדש. משמש את ה-interceptor. */
   refresh(): Observable<string> {
-    return this.http.post<AuthResponse>(`${this.api}/refresh`, {
-      refreshToken: this.refreshTokenValue()
-    }).pipe(
-      tap(response => this.store(response)),
-      map(response => response.accessToken)
-    );
+    return this.http
+      .post<AuthResponse>(`${this.api}/refresh`, {
+        refreshToken: this.refreshTokenValue(),
+      })
+      .pipe(
+        tap((response) => this.store(response)),
+        map((response) => response.accessToken),
+      );
   }
 
   changePassword(request: ChangePasswordRequest): Observable<MessageResponse> {
@@ -108,7 +110,7 @@ export class AuthService {
       accessToken: response.accessToken,
       refreshToken: response.refreshToken,
       email: response.email,
-      roles: response.roles
+      roles: response.roles,
     };
     this.session.set(session);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(session));

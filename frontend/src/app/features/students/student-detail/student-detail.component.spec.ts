@@ -22,14 +22,17 @@ const student = (extra: Partial<StudentDetail> = {}): StudentDetail => ({
   isActive: true,
   hasLogin: false,
   parents: [{ id: 'p1', fullName: 'רחל כהן', email: 'rachel@example.com', phone: '050-1234567' }],
-  ...extra
+  ...extra,
 });
 
 const parent = (id: string, fullName: string): Parent => ({ id, fullName }) as Parent;
 
 /** כרטיס התלמידה אצל המורה: עריכת פרטים, קישור הורים, פנייה אליהם ומחיקה. */
 describe('StudentDetailComponent', () => {
-  let students: Record<'getById' | 'update' | 'delete' | 'linkParent' | 'unlinkParent', ReturnType<typeof vi.fn>>;
+  let students: Record<
+    'getById' | 'update' | 'delete' | 'linkParent' | 'unlinkParent',
+    ReturnType<typeof vi.fn>
+  >;
   let messages: { add: ReturnType<typeof vi.fn> };
   let confirmed: Confirmation | undefined;
   let navigate: ReturnType<typeof vi.fn>;
@@ -41,7 +44,7 @@ describe('StudentDetailComponent', () => {
       update: vi.fn(() => of(undefined)),
       delete: vi.fn(() => of(undefined)),
       linkParent: vi.fn(() => of(undefined)),
-      unlinkParent: vi.fn(() => of(undefined))
+      unlinkParent: vi.fn(() => of(undefined)),
     };
     messages = { add: vi.fn() };
     navigate = vi.fn(() => Promise.resolve(true));
@@ -51,12 +54,21 @@ describe('StudentDetailComponent', () => {
       imports: [StudentDetailComponent],
       providers: [
         { provide: StudentsService, useValue: students },
-        { provide: ParentsService, useValue: { list: () => of([parent('p1', 'רחל כהן'), parent('p2', 'דוד לוי')]) } },
+        {
+          provide: ParentsService,
+          useValue: { list: () => of([parent('p1', 'רחל כהן'), parent('p2', 'דוד לוי')]) },
+        },
         { provide: MessageService, useValue: messages },
-        { provide: ConfirmationService, useValue: { confirm: (c: Confirmation) => (confirmed = c) } },
+        {
+          provide: ConfirmationService,
+          useValue: { confirm: (c: Confirmation) => (confirmed = c) },
+        },
         { provide: Router, useValue: { navigate } },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: 's1' }) } } }
-      ]
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: 's1' }) } },
+        },
+      ],
     });
     component = TestBed.createComponent(StudentDetailComponent).componentInstance;
     component.ngOnInit();
@@ -86,18 +98,26 @@ describe('StudentDetailComponent', () => {
         { provide: StudentsService, useValue: students },
         { provide: ParentsService, useValue: { list: () => throwError(() => new Error('x')) } },
         { provide: MessageService, useValue: messages },
-        { provide: ConfirmationService, useValue: { confirm: (c: Confirmation) => (confirmed = c) } },
+        {
+          provide: ConfirmationService,
+          useValue: { confirm: (c: Confirmation) => (confirmed = c) },
+        },
         { provide: Router, useValue: { navigate } },
-        { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ id: 's1' }) } } }
-      ]
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { paramMap: convertToParamMap({ id: 's1' }) } },
+        },
+      ],
     });
     TestBed.createComponent(StudentDetailComponent).componentInstance.ngOnInit();
 
-    expect(messages.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'רשימת ההורים לקישור לא נטענה.' }));
+    expect(messages.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', detail: 'רשימת ההורים לקישור לא נטענה.' }),
+    );
   });
 
   it('לקישור מוצעים רק הורים שעוד לא קשורים אליה', () => {
-    expect(component['availableParents']().map(p => p.id)).toEqual(['p2']);
+    expect(component['availableParents']().map((p) => p.id)).toEqual(['p2']);
   });
 
   describe('עריכה', () => {
@@ -109,23 +129,30 @@ describe('StudentDetailComponent', () => {
         fullName: 'נועה כהן',
         gradeLevel: "ה'",
         defaultPricePerLesson: 150,
-        isActive: true
+        isActive: true,
       });
       expect(component['editForm'].getRawValue().birthDate).toBeInstanceOf(Date);
     });
 
     it('שמירה שולחת תאריך בלבד, ושדות ריקים כ-null', () => {
       component.openEditDialog();
-      component['editForm'].patchValue({ gradeLevel: '', birthDate: new Date(2015, 2, 20), generalInfo: '' });
+      component['editForm'].patchValue({
+        gradeLevel: '',
+        birthDate: new Date(2015, 2, 20),
+        generalInfo: '',
+      });
 
       component.saveEdit();
 
-      expect(students.update).toHaveBeenCalledWith('s1', expect.objectContaining({
-        fullName: 'נועה כהן',
-        gradeLevel: null,
-        birthDate: '2015-03-20',
-        generalInfo: null
-      }));
+      expect(students.update).toHaveBeenCalledWith(
+        's1',
+        expect.objectContaining({
+          fullName: 'נועה כהן',
+          gradeLevel: null,
+          birthDate: '2015-03-20',
+          generalInfo: null,
+        }),
+      );
       expect(component['showEditDialog']()).toBe(false);
       expect(messages.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));
       expect(students.getById).toHaveBeenCalledTimes(2);

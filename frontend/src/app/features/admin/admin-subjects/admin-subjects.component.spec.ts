@@ -6,12 +6,15 @@ import { AdminSubjectSuggestion } from '../admin.models';
 import { AdminService } from '../admin.service';
 import { AdminSubjectsComponent } from './admin-subjects.component';
 
-const row = (name: string, extra: Partial<AdminSubjectSuggestion> = {}): AdminSubjectSuggestion => ({
+const row = (
+  name: string,
+  extra: Partial<AdminSubjectSuggestion> = {},
+): AdminSubjectSuggestion => ({
   name,
   isHidden: false,
   isBuiltIn: false,
   isInUse: false,
-  ...extra
+  ...extra,
 });
 
 /**
@@ -19,21 +22,26 @@ const row = (name: string, extra: Partial<AdminSubjectSuggestion> = {}): AdminSu
  * ההסתרה מורידה מההצעות בלבד, ולא מהפרופיל של מורה שכבר בחרה בתחום.
  */
 describe('AdminSubjectsComponent', () => {
-  let service: Record<'listSubjectSuggestions' | 'addSubjectSuggestion' | 'hideSubjectSuggestion', ReturnType<typeof vi.fn>>;
+  let service: Record<
+    'listSubjectSuggestions' | 'addSubjectSuggestion' | 'hideSubjectSuggestion',
+    ReturnType<typeof vi.fn>
+  >;
   let toast: { add: ReturnType<typeof vi.fn> };
   let confirmed: Confirmation | undefined;
   let component: AdminSubjectsComponent;
 
   beforeEach(() => {
     service = {
-      listSubjectSuggestions: vi.fn(() => of([
-        row('מתמטיקה', { isBuiltIn: true, isInUse: true }),
-        row('מתמטיקא', { isInUse: true }),
-        row('אנגלית'),
-        row('שחמט', { isHidden: true })
-      ])),
+      listSubjectSuggestions: vi.fn(() =>
+        of([
+          row('מתמטיקה', { isBuiltIn: true, isInUse: true }),
+          row('מתמטיקא', { isInUse: true }),
+          row('אנגלית'),
+          row('שחמט', { isHidden: true }),
+        ]),
+      ),
       addSubjectSuggestion: vi.fn(() => of(undefined)),
-      hideSubjectSuggestion: vi.fn(() => of(undefined))
+      hideSubjectSuggestion: vi.fn(() => of(undefined)),
     };
     toast = { add: vi.fn() };
     confirmed = undefined;
@@ -42,14 +50,17 @@ describe('AdminSubjectsComponent', () => {
       providers: [
         { provide: AdminService, useValue: service },
         { provide: MessageService, useValue: toast },
-        { provide: ConfirmationService, useValue: { confirm: (c: Confirmation) => (confirmed = c) } }
-      ]
+        {
+          provide: ConfirmationService,
+          useValue: { confirm: (c: Confirmation) => (confirmed = c) },
+        },
+      ],
     });
     component = TestBed.createComponent(AdminSubjectsComponent).componentInstance;
     component.ngOnInit();
   });
 
-  const names = () => component['visible']().map(r => r.name);
+  const names = () => component['visible']().map((r) => r.name);
 
   it('נפתח על ההצעות הפעילות, עם ספירת המוסתרות', () => {
     expect(component['loading']()).toBe(false);
@@ -84,7 +95,9 @@ describe('AdminSubjectsComponent', () => {
     expect(component['newName']()).toBe('');
     expect(component['busy']()).toBeNull();
     expect(service.listSubjectSuggestions).toHaveBeenCalledTimes(2);
-    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', detail: expect.stringContaining('היסטוריה') }));
+    expect(toast.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'success', detail: expect.stringContaining('היסטוריה') }),
+    );
   });
 
   it('שם ריק לא נשלח', () => {
@@ -94,14 +107,18 @@ describe('AdminSubjectsComponent', () => {
   });
 
   it('הוספה שנכשלה משאירה את השם בשדה, עם ההודעה מהשרת', () => {
-    service.addSubjectSuggestion.mockReturnValue(throwError(() => ({ error: { message: 'השם ארוך מדי' } })));
+    service.addSubjectSuggestion.mockReturnValue(
+      throwError(() => ({ error: { message: 'השם ארוך מדי' } })),
+    );
     component['newName'].set('היסטוריה');
 
     component['add']();
 
     expect(component['newName']()).toBe('היסטוריה');
     expect(component['busy']()).toBeNull();
-    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'השם ארוך מדי' }));
+    expect(toast.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', detail: 'השם ארוך מדי' }),
+    );
   });
 
   it('הסתרה רק אחרי אישור; לתחום שמורה כבר בחרה, האישור מסביר שהוא יישאר אצלה', () => {
@@ -128,7 +145,9 @@ describe('AdminSubjectsComponent', () => {
     confirmed!.accept!();
 
     expect(component['busy']()).toBeNull();
-    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'ההסתרה נכשלה.' }));
+    expect(toast.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', detail: 'ההסתרה נכשלה.' }),
+    );
   });
 
   it('שחזור הוא הוספה מחדש של אותו שם', () => {
@@ -142,7 +161,9 @@ describe('AdminSubjectsComponent', () => {
   it('שחזור שנכשל — הודעה', () => {
     service.addSubjectSuggestion.mockReturnValue(throwError(() => new Error('x')));
     component['restore'](row('שחמט', { isHidden: true }));
-    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'השחזור נכשל.' }));
+    expect(toast.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', detail: 'השחזור נכשל.' }),
+    );
   });
 
   it('טעינה שנכשלה לא משאירה את המסך בטעינה', () => {

@@ -33,9 +33,9 @@ import { ignoreError } from '../../../core/http/ignore-error';
     InputTextModule,
     TextareaModule,
     AvatarComponent,
-    SubjectPickerComponent
+    SubjectPickerComponent,
   ],
-  templateUrl: './profile-setup.component.html'
+  templateUrl: './profile-setup.component.html',
 })
 export class ProfileSetupComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -62,10 +62,13 @@ export class ProfileSetupComponent implements OnInit {
       neighborhood: ['', [Validators.maxLength(100)]],
       phone: ['', [Validators.maxLength(40)]],
       contactEmail: ['', [Validators.email, Validators.maxLength(256)]],
-      bio: ['', [Validators.maxLength(2000)]]
+      bio: ['', [Validators.maxLength(2000)]],
     },
     // דרך אחת ליצור קשר מספיקה, ואין סיבה לדרוש את שתיהן
-    { validators: group => (group.get('phone')!.value || group.get('contactEmail')!.value ? null : { noContact: true }) }
+    {
+      validators: (group) =>
+        group.get('phone')!.value || group.get('contactEmail')!.value ? null : { noContact: true },
+    },
   );
 
   /** נשמר כדי שהשמירה כאן לא תמחק שדות שהמסך הזה אינו עורך. */
@@ -73,13 +76,15 @@ export class ProfileSetupComponent implements OnInit {
 
   ngOnInit(): void {
     // Only suggestions: any subject can still be typed in
-    this.profileService.subjectSuggestions().subscribe({ next: names => this.allSuggestions.set(names), error: ignoreError });
+    this.profileService
+      .subjectSuggestions()
+      .subscribe({ next: (names) => this.allSuggestions.set(names), error: ignoreError });
     this.profileService.getMyProfile().subscribe({
-      next: profile => {
+      next: (profile) => {
         this.loading.set(false);
         this.fullName.set(profile.fullName);
         this.photo.show(profile.id, profile.photoVersion);
-        this.subjectNames.set(profile.subjects.map(s => s.name));
+        this.subjectNames.set(profile.subjects.map((s) => s.name));
         this.loaded.set(profile);
         this.form.patchValue({
           defaultPricePerLesson: profile.defaultPricePerLesson,
@@ -87,17 +92,20 @@ export class ProfileSetupComponent implements OnInit {
           neighborhood: profile.neighborhood ?? '',
           phone: profile.phone ?? '',
           contactEmail: profile.contactEmail ?? '',
-          bio: profile.bio ?? ''
+          bio: profile.bio ?? '',
         });
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 
-
   save(): void {
     if (this.subjectNames().length === 0) {
-      this.messageService.add({ severity: 'warn', summary: 'חסר תחום לימוד', detail: 'יש להוסיף תחום אחד לפחות.' });
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'חסר תחום לימוד',
+        detail: 'יש להוסיף תחום אחד לפחות.',
+      });
       return;
     }
     if (this.form.invalid) {
@@ -125,18 +133,22 @@ export class ProfileSetupComponent implements OnInit {
             pricePer30Minutes: this.loaded()?.pricePer30Minutes ?? null,
             defaultDurationMinutes: this.loaded()?.defaultDurationMinutes ?? 60,
             rulesText: this.loaded()?.rulesText ?? null,
-            isPublic: true
+            isPublic: true,
           })
           .subscribe({
             next: () => {
               this.saving.set(false);
               this.setup.markComplete();
-              this.messageService.add({ severity: 'success', summary: 'הפרופיל מוכן', detail: 'אפשר להתחיל להוסיף תלמידים.' });
+              this.messageService.add({
+                severity: 'success',
+                summary: 'הפרופיל מוכן',
+                detail: 'אפשר להתחיל להוסיף תלמידים.',
+              });
               this.router.navigate(['/app/dashboard']);
             },
-            error: err => this.fail(err)
+            error: (err) => this.fail(err),
           }),
-      error: err => this.fail(err)
+      error: (err) => this.fail(err),
     });
   }
 
@@ -147,6 +159,10 @@ export class ProfileSetupComponent implements OnInit {
 
   private fail(err: unknown): void {
     this.saving.set(false);
-    this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'השמירה נכשלה.') });
+    this.messageService.add({
+      severity: 'error',
+      summary: 'שגיאה',
+      detail: extractErrorMessage(err, 'השמירה נכשלה.'),
+    });
   }
 }

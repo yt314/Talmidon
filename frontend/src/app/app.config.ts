@@ -28,9 +28,9 @@ export const appConfig: ApplicationConfig = {
         preset: TalmidonPreset,
         options: {
           // מצב כהה מופעל רק כשמוסיפים class .app-dark ל-<html>
-          darkModeSelector: '.app-dark'
-        }
-      }
-    })
-  ]
+          darkModeSelector: '.app-dark',
+        },
+      },
+    }),
+  ],
 };

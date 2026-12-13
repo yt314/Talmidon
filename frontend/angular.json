@@ -29,13 +29,8 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.scss"
-            ],
-            "allowedCommonJsDependencies": [
-              "qrcode",
-              "dijkstrajs"
-            ]
+            "styles": ["src/styles.scss"],
+            "allowedCommonJsDependencies": ["qrcode", "dijkstrajs"]
           },
           "configurations": {
             "production": {
@@ -98,20 +93,10 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "setupFiles": [
-              "src/test-setup.ts"
-            ],
-            "coverageInclude": [
-              "src/app/**/*.ts"
-            ],
-            "coverageExclude": [
-              "src/app/**/*.spec.ts"
-            ],
-            "coverageReporters": [
-              "text-summary",
-              "json-summary",
-              "html"
-            ],
+            "setupFiles": ["src/test-setup.ts"],
+            "coverageInclude": ["src/app/**/*.ts"],
+            "coverageExclude": ["src/app/**/*.spec.ts"],
+            "coverageReporters": ["text-summary", "json-summary", "html"],
             "coverageThresholds": {
               "statements": 79,
               "branches": 83,

@@ -8,16 +8,32 @@ import { TeacherProfileService } from './profile.service';
 import { TeacherProfileSettingsComponent } from './profile.component';
 
 const profile = {
-  id: 't1', fullName: 'מורה', phone: '050', contactEmail: null, city: 'ירושלים', neighborhood: null, bio: null,
-  defaultPricePerLesson: 150, pricePer45Minutes: null, pricePer30Minutes: null, defaultDurationMinutes: 60,
-  rulesText: null, isPublic: true, subjects: [{ id: 's1', name: 'מתמטיקה' }], photoVersion: null,
-  isProfileComplete: true, acceptingStudents: true
+  id: 't1',
+  fullName: 'מורה',
+  phone: '050',
+  contactEmail: null,
+  city: 'ירושלים',
+  neighborhood: null,
+  bio: null,
+  defaultPricePerLesson: 150,
+  pricePer45Minutes: null,
+  pricePer30Minutes: null,
+  defaultDurationMinutes: 60,
+  rulesText: null,
+  isPublic: true,
+  subjects: [{ id: 's1', name: 'מתמטיקה' }],
+  photoVersion: null,
+  isProfileComplete: true,
+  acceptingStudents: true,
 } as TeacherProfile;
 
 /** הגדרות הפרופיל של המורה — מה שמופיע בספרייה הציבורית. */
 describe('TeacherProfileSettingsComponent', () => {
   let component: TeacherProfileSettingsComponent;
-  let service: Record<'getMyProfile' | 'updateMyProfile' | 'setSubjects' | 'subjectSuggestions' | 'getAvailability', ReturnType<typeof vi.fn>>;
+  let service: Record<
+    'getMyProfile' | 'updateMyProfile' | 'setSubjects' | 'subjectSuggestions' | 'getAvailability',
+    ReturnType<typeof vi.fn>
+  >;
   let setup: { setComplete: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
@@ -26,7 +42,7 @@ describe('TeacherProfileSettingsComponent', () => {
       updateMyProfile: vi.fn(() => of(undefined)),
       setSubjects: vi.fn(() => of([])),
       subjectSuggestions: vi.fn(() => of([])),
-      getAvailability: vi.fn(() => of([]))
+      getAvailability: vi.fn(() => of([])),
     };
     setup = { setComplete: vi.fn() };
     TestBed.configureTestingModule({
@@ -34,15 +50,20 @@ describe('TeacherProfileSettingsComponent', () => {
       providers: [
         MessageService,
         { provide: TeacherProfileService, useValue: service },
-        { provide: ProfileSetupService, useValue: setup }
-      ]
+        { provide: ProfileSetupService, useValue: setup },
+      ],
     });
     component = TestBed.createComponent(TeacherProfileSettingsComponent).componentInstance;
     component.ngOnInit();
   });
 
   it('ממלא את הטופס מהפרופיל, ומעדכן את מצב השלמות המשותף', () => {
-    expect(component['form'].getRawValue()).toMatchObject({ phone: '050', city: 'ירושלים', defaultPricePerLesson: 150, contactEmail: '' });
+    expect(component['form'].getRawValue()).toMatchObject({
+      phone: '050',
+      city: 'ירושלים',
+      defaultPricePerLesson: 150,
+      contactEmail: '',
+    });
     expect(setup.setComplete).toHaveBeenCalledWith(true);
   });
 
@@ -51,7 +72,9 @@ describe('TeacherProfileSettingsComponent', () => {
 
     component.save();
 
-    expect(service.updateMyProfile).toHaveBeenCalledWith(expect.objectContaining({ city: null, bio: 'מורה למתמטיקה', contactEmail: null }));
+    expect(service.updateMyProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ city: null, bio: 'מורה למתמטיקה', contactEmail: null }),
+    );
     expect(service.getMyProfile).toHaveBeenCalledTimes(2);
   });
 
@@ -73,7 +96,10 @@ describe('TeacherProfileSettingsComponent', () => {
   });
 
   it('קובץ שאינו תמונה נדחה לפני ההעלאה', async () => {
-    const input = { files: [new File(['x'], 'doc.pdf', { type: 'application/pdf' })], value: 'doc.pdf' };
+    const input = {
+      files: [new File(['x'], 'doc.pdf', { type: 'application/pdf' })],
+      value: 'doc.pdf',
+    };
     await component['photo'].upload({ target: input } as unknown as Event);
     expect(component['photo'].error()).toBe('יש לבחור קובץ תמונה.');
     expect(input.value).toBe('');

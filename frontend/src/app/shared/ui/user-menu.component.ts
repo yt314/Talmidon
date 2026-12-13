@@ -20,8 +20,11 @@ import { getAvatarColor, getInitials } from '../avatar/avatar.util';
       class="user-menu-trigger"
       [attr.aria-label]="label()"
       [title]="greeting()"
-      (click)="menu.toggle($event)">
-      <span class="avatar-circle user-menu-avatar" [style.--avatar-color]="color()">{{ initials() }}</span>
+      (click)="menu.toggle($event)"
+    >
+      <span class="avatar-circle user-menu-avatar" [style.--avatar-color]="color()">{{
+        initials()
+      }}</span>
       <i class="pi pi-angle-down text-xs" aria-hidden="true"></i>
     </button>
 
@@ -36,7 +39,7 @@ import { getAvatarColor, getInitials } from '../avatar/avatar.util';
         </div>
       </ng-template>
     </p-menu>
-  `
+  `,
 })
 export class UserMenuComponent {
   readonly name = input<string | null>(null);
@@ -55,7 +58,9 @@ export class UserMenuComponent {
 
   protected readonly initials = computed(() => (this.name() ? getInitials(this.name()!) : '?'));
   protected readonly color = computed(() => getAvatarColor(this.name() ?? ''));
-  protected readonly greeting = computed(() => (this.name() ? `${this.name()} — תפריט משתמש` : 'תפריט משתמש'));
+  protected readonly greeting = computed(() =>
+    this.name() ? `${this.name()} — תפריט משתמש` : 'תפריט משתמש',
+  );
   /**
    * שם הכפתור מתחיל בראשי התיבות שעל העיגול, כי זה מה שרואים עליו: מי שמפעילה את האתר
    * בקול אומרת את מה שכתוב על הכפתור, והשם חייב להכיל אותו (WCAG 2.5.3).
@@ -66,6 +71,6 @@ export class UserMenuComponent {
     { separator: true },
     ...this.links(),
     ...(this.links().length > 0 ? [{ separator: true }] : []),
-    { label: 'התנתקות', icon: 'pi pi-sign-out', command: () => this.logout.emit() }
+    { label: 'התנתקות', icon: 'pi pi-sign-out', command: () => this.logout.emit() },
   ]);
 }

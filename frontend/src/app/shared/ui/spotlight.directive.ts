@@ -12,8 +12,8 @@ import { Directive, ElementRef, inject } from '@angular/core';
   host: {
     '[class.spotlight]': 'true',
     '(pointermove)': 'track($event)',
-    '(pointerleave)': 'clear()'
-  }
+    '(pointerleave)': 'clear()',
+  },
 })
 export class SpotlightDirective {
   private readonly element = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;

@@ -1,4 +1,3 @@
-
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -26,7 +25,7 @@ import {
   ChangeRequestStatus,
   ChangeRequestType,
   Lesson,
-  LessonStatus
+  LessonStatus,
 } from '../../lessons/lessons.models';
 import { MyChild } from '../parent-portal.models';
 import { ParentPortalService } from '../parent-portal.service';
@@ -35,7 +34,8 @@ import { RestoreFocusOnCloseDirective } from '../../../shared/a11y/restore-focus
 
 @Component({
   selector: 'app-parent-lessons',
-  imports: [ ReactiveFormsModule,
+  imports: [
+    ReactiveFormsModule,
     FormsModule,
     ButtonModule,
     DatePickerModule,
@@ -43,8 +43,12 @@ import { RestoreFocusOnCloseDirective } from '../../../shared/a11y/restore-focus
     InputTextModule,
     SelectModule,
     TagModule,
-    LessonCalendarComponent, PageHeaderComponent, IsraelDatePipe, RestoreFocusOnCloseDirective],
-  templateUrl: './parent-lessons.component.html'
+    LessonCalendarComponent,
+    PageHeaderComponent,
+    IsraelDatePipe,
+    RestoreFocusOnCloseDirective,
+  ],
+  templateUrl: './parent-lessons.component.html',
 })
 export class ParentLessonsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -57,9 +61,12 @@ export class ParentLessonsComponent implements OnInit {
   protected readonly ChangeRequestStatus = ChangeRequestStatus;
   protected readonly statusLabel = (status: LessonStatus): string => LESSON_STATUS_LABELS[status];
   protected readonly statusSeverity = (status: LessonStatus) => LESSON_STATUS_SEVERITY[status];
-  protected readonly changeTypeLabel = (type: ChangeRequestType): string => CHANGE_REQUEST_TYPE_LABELS[type];
-  protected readonly changeStatusLabel = (status: ChangeRequestStatus): string => CHANGE_REQUEST_STATUS_LABELS[status];
-  protected readonly changeStatusSeverity = (status: ChangeRequestStatus) => CHANGE_REQUEST_STATUS_SEVERITY[status];
+  protected readonly changeTypeLabel = (type: ChangeRequestType): string =>
+    CHANGE_REQUEST_TYPE_LABELS[type];
+  protected readonly changeStatusLabel = (status: ChangeRequestStatus): string =>
+    CHANGE_REQUEST_STATUS_LABELS[status];
+  protected readonly changeStatusSeverity = (status: ChangeRequestStatus) =>
+    CHANGE_REQUEST_STATUS_SEVERITY[status];
 
   protected readonly children = signal<MyChild[]>([]);
   protected readonly selectedChildId = signal<string | null>(null);
@@ -88,7 +95,8 @@ export class ParentLessonsComponent implements OnInit {
   protected relevantChangeRequests(): ChangeRequest[] {
     const now = Date.now();
     return this.changeRequests().filter(
-      r => r.status === ChangeRequestStatus.Pending || new Date(r.lessonStartTime).getTime() >= now
+      (r) =>
+        r.status === ChangeRequestStatus.Pending || new Date(r.lessonStartTime).getTime() >= now,
     );
   }
 
@@ -112,31 +120,32 @@ export class ParentLessonsComponent implements OnInit {
       studentId: ['', [Validators.required]],
       startTime: this.fb.control<Date | null>(null, Validators.required),
       endTime: this.fb.control<Date | null>(null, Validators.required),
-      reason: ['', [Validators.maxLength(1000)]]
+      reason: ['', [Validators.maxLength(1000)]],
     },
-    { validators: endAfterStartValidator('startTime', 'endTime') }
+    { validators: endAfterStartValidator('startTime', 'endTime') },
   );
 
   protected readonly changeForm = this.fb.nonNullable.group({
     proposedStartTime: this.fb.control<Date | null>(null),
     proposedEndTime: this.fb.control<Date | null>(null),
-    reason: ['', [Validators.maxLength(1000)]]
+    reason: ['', [Validators.maxLength(1000)]],
   });
 
   ngOnInit(): void {
     this.portalService.myChildren().subscribe({
-      next: children => {
+      next: (children) => {
         this.children.set(children);
         // הגעה מ"בקש שיעור" שבמסך הבית. נפתח רק אחרי שהילדים נטענו, כי הטופס
         // נפתח על הילד/ה שנבחר/ה — לפני כן הוא היה נפתח ריק.
         if (this.route.snapshot.queryParamMap.get('request') === '1') this.openRequestDialog();
       },
       // בלי ההודעה, "בקש שיעור" היה נפתח בלי ילד לבחור, ובלי הסבר
-      error: err => this.messageService.add({
-        severity: 'error',
-        summary: 'שגיאה',
-        detail: extractErrorMessage(err, 'רשימת הילדים לא נטענה, ולכן אי אפשר לבקש שיעור כרגע.')
-      })
+      error: (err) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'רשימת הילדים לא נטענה, ולכן אי אפשר לבקש שיעור כרגע.'),
+        }),
     });
     this.load();
   }
@@ -146,7 +155,7 @@ export class ParentLessonsComponent implements OnInit {
   }
 
   onEventClicked(props: CalendarEventExtendedProps): void {
-    const lesson = this.lessons().find(l => l.id === props.refId);
+    const lesson = this.lessons().find((l) => l.id === props.refId);
     if (!lesson) return;
     this.selectedLesson.set(lesson);
     this.showLessonDetailDialog.set(true);
@@ -167,7 +176,12 @@ export class ParentLessonsComponent implements OnInit {
   }
 
   openRequestDialog(): void {
-    this.requestForm.reset({ studentId: this.selectedChildId() ?? '', startTime: null, endTime: null, reason: '' });
+    this.requestForm.reset({
+      studentId: this.selectedChildId() ?? '',
+      startTime: null,
+      endTime: null,
+      reason: '',
+    });
     this.showRequestDialog.set(true);
   }
 
@@ -183,7 +197,7 @@ export class ParentLessonsComponent implements OnInit {
         studentId: raw.studentId,
         startTime: raw.startTime!.toISOString(),
         endTime: raw.endTime!.toISOString(),
-        reason: raw.reason || null
+        reason: raw.reason || null,
       })
       .subscribe({
         next: () => {
@@ -192,10 +206,14 @@ export class ParentLessonsComponent implements OnInit {
           this.messageService.add({ severity: 'success', summary: 'הבקשה נשלחה למורה' });
           this.load();
         },
-        error: err => {
+        error: (err) => {
           this.savingRequest.set(false);
-          this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'שליחת הבקשה נכשלה.') });
-        }
+          this.messageService.add({
+            severity: 'error',
+            summary: 'שגיאה',
+            detail: extractErrorMessage(err, 'שליחת הבקשה נכשלה.'),
+          });
+        },
       });
   }
 
@@ -233,7 +251,7 @@ export class ParentLessonsComponent implements OnInit {
         type,
         proposedStartTime: raw.proposedStartTime?.toISOString() ?? null,
         proposedEndTime: raw.proposedEndTime?.toISOString() ?? null,
-        reason: raw.reason || null
+        reason: raw.reason || null,
       })
       .subscribe({
         next: () => {
@@ -242,10 +260,14 @@ export class ParentLessonsComponent implements OnInit {
           this.messageService.add({ severity: 'success', summary: 'הבקשה נשלחה למורה' });
           this.loadChangeRequests();
         },
-        error: err => {
+        error: (err) => {
           this.savingChange.set(false);
-          this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'שליחת הבקשה נכשלה.') });
-        }
+          this.messageService.add({
+            severity: 'error',
+            summary: 'שגיאה',
+            detail: extractErrorMessage(err, 'שליחת הבקשה נכשלה.'),
+          });
+        },
       });
   }
 
@@ -267,19 +289,19 @@ export class ParentLessonsComponent implements OnInit {
   private load(): void {
     this.loading.set(true);
     this.portalService.myLessons(this.selectedChildId()).subscribe({
-      next: lessons => {
+      next: (lessons) => {
         this.lessons.set(lessons);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
     this.loadChangeRequests();
   }
 
   private loadChangeRequests(): void {
     this.portalService.myChangeRequests().subscribe({
-      next: requests => this.changeRequests.set(requests),
-      error: () => this.changeRequests.set([])
+      next: (requests) => this.changeRequests.set(requests),
+      error: () => this.changeRequests.set([]),
     });
   }
 }

@@ -6,7 +6,13 @@ import { Note } from '../../notes/notes.models';
 import { NotesService } from '../../notes/notes.service';
 import { StudentNotesCardComponent } from './student-notes-card.component';
 
-const note = { id: 'n1', content: 'התקדמה יפה', visibleToStudent: true, visibleToParent: true, createdAt: '2026-03-10T10:00:00Z' } as Note;
+const note = {
+  id: 'n1',
+  content: 'התקדמה יפה',
+  visibleToStudent: true,
+  visibleToParent: true,
+  createdAt: '2026-03-10T10:00:00Z',
+} as Note;
 
 describe('StudentNotesCardComponent', () => {
   let component: StudentNotesCardComponent;
@@ -18,14 +24,18 @@ describe('StudentNotesCardComponent', () => {
       listForStudent: vi.fn(() => of([note])),
       create: vi.fn(() => of(note)),
       update: vi.fn(() => of(undefined)),
-      delete: vi.fn(() => of(undefined))
+      delete: vi.fn(() => of(undefined)),
     };
     confirmations = [];
     TestBed.configureTestingModule({
       imports: [StudentNotesCardComponent],
-      providers: [MessageService, ConfirmationService, { provide: NotesService, useValue: service }]
+      providers: [
+        MessageService,
+        ConfirmationService,
+        { provide: NotesService, useValue: service },
+      ],
     });
-    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation(c => {
+    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation((c) => {
       confirmations.push(c);
       return TestBed.inject(ConfirmationService);
     });
@@ -48,7 +58,12 @@ describe('StudentNotesCardComponent', () => {
 
     component['save']();
 
-    expect(service.create).toHaveBeenCalledWith({ studentId: 's1', content: 'שיעורי בית בעמ׳ 4', visibleToStudent: false, visibleToParent: false });
+    expect(service.create).toHaveBeenCalledWith({
+      studentId: 's1',
+      content: 'שיעורי בית בעמ׳ 4',
+      visibleToStudent: false,
+      visibleToParent: false,
+    });
     expect(service.update).not.toHaveBeenCalled();
   });
 
@@ -58,7 +73,11 @@ describe('StudentNotesCardComponent', () => {
 
     component['save']();
 
-    expect(service.update).toHaveBeenCalledWith('n1', { content: 'עודכן', visibleToStudent: true, visibleToParent: true });
+    expect(service.update).toHaveBeenCalledWith('n1', {
+      content: 'עודכן',
+      visibleToStudent: true,
+      visibleToParent: true,
+    });
   });
 
   it('הערה ריקה לא נשלחת', () => {

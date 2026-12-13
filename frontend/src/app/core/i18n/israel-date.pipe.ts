@@ -28,7 +28,7 @@ export class IsraelDatePipe implements PipeTransform {
 
   transform(
     value: Date | string | number | null | undefined,
-    format: IsraelDateFormat = 'dd/MM/yyyy HH:mm'
+    format: IsraelDateFormat = 'dd/MM/yyyy HH:mm',
   ): string | null {
     if (value === null || value === undefined || value === '') return null;
 
@@ -42,10 +42,14 @@ export class IsraelDatePipe implements PipeTransform {
     const time = `${p['hour']}:${p['minute']}`;
 
     switch (format) {
-      case 'dd/MM/yyyy HH:mm': return `${day}/${p['year']} ${time}`;
-      case 'dd/MM/yyyy': return `${day}/${p['year']}`;
-      case 'dd/MM HH:mm': return `${day} ${time}`;
-      case 'HH:mm': return time;
+      case 'dd/MM/yyyy HH:mm':
+        return `${day}/${p['year']} ${time}`;
+      case 'dd/MM/yyyy':
+        return `${day}/${p['year']}`;
+      case 'dd/MM HH:mm':
+        return `${day} ${time}`;
+      case 'HH:mm':
+        return time;
     }
   }
 }

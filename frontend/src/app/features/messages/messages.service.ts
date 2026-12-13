@@ -2,7 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { ChatMessage, MessageRecipient, ThreadDetail, ThreadSummary, UnreadCount } from './messages.models';
+import {
+  ChatMessage,
+  MessageRecipient,
+  ThreadDetail,
+  ThreadSummary,
+  UnreadCount,
+} from './messages.models';
 
 /**
  * שיחות בין המורה לתלמידות ולהורים.

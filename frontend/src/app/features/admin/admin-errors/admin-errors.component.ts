@@ -31,9 +31,9 @@ import { AdminService } from '../admin.service';
     ToggleSwitchModule,
     EmptyStateComponent,
     PageHeaderComponent,
-    IsraelDatePipe
+    IsraelDatePipe,
   ],
-  templateUrl: './admin-errors.component.html'
+  templateUrl: './admin-errors.component.html',
 })
 export class AdminErrorsComponent implements OnInit {
   private readonly admin = inject(AdminService);
@@ -59,14 +59,14 @@ export class AdminErrorsComponent implements OnInit {
     this.openDetail.set(null);
 
     this.admin.listErrors(this.includeHandled, this.search).subscribe({
-      next: rows => {
+      next: (rows) => {
         this.rows.set(rows);
         this.loading.set(false);
       },
-      error: err => {
+      error: (err) => {
         this.loading.set(false);
         this.fail(err, 'טעינת התקלות נכשלה.');
-      }
+      },
     });
   }
 
@@ -85,15 +85,15 @@ export class AdminErrorsComponent implements OnInit {
     this.openId.set(row.id);
     this.openDetail.set(null);
     this.admin.getError(row.id).subscribe({
-      next: detail => this.openDetail.set(detail),
-      error: err => this.fail(err, 'טעינת פרטי התקלה נכשלה.')
+      next: (detail) => this.openDetail.set(detail),
+      error: (err) => this.fail(err, 'טעינת פרטי התקלה נכשלה.'),
     });
   }
 
   protected setHandled(row: AdminError, handled: boolean): void {
     this.admin.markErrorHandled(row.id, handled).subscribe({
       next: () => this.load(),
-      error: err => this.fail(err, 'העדכון נכשל.')
+      error: (err) => this.fail(err, 'העדכון נכשל.'),
     });
   }
 
@@ -106,20 +106,34 @@ export class AdminErrorsComponent implements OnInit {
       `מתי: ${detail.occurredAt}`,
       `מה: ${detail.kind} — ${detail.message}`,
       where ? `איפה: ${where}` : '',
-      detail.userEmail ? `מי: ${detail.userEmail}` : ''
+      detail.userEmail ? `מי: ${detail.userEmail}` : '',
     ]
-      .filter(line => line !== '')
+      .filter((line) => line !== '')
       .join('\n');
     // שורה ריקה בין הסיכום לעקבת המחסנית, כדי שיהיה ברור איפה מתחילה העקבה
     const text = detail.detail ? `${summary}\n\n${detail.detail}` : summary;
 
     navigator.clipboard.writeText(text).then(
-      () => this.messageService.add({ severity: 'success', summary: 'הועתק', detail: 'פרטי התקלה בלוח.' }),
-      () => this.messageService.add({ severity: 'warn', summary: 'ההעתקה נכשלה', detail: 'סמני את הטקסט והעתיקי ידנית.' })
+      () =>
+        this.messageService.add({
+          severity: 'success',
+          summary: 'הועתק',
+          detail: 'פרטי התקלה בלוח.',
+        }),
+      () =>
+        this.messageService.add({
+          severity: 'warn',
+          summary: 'ההעתקה נכשלה',
+          detail: 'סמני את הטקסט והעתיקי ידנית.',
+        }),
     );
   }
 
   private fail(err: unknown, fallback: string): void {
-    this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, fallback) });
+    this.messageService.add({
+      severity: 'error',
+      summary: 'שגיאה',
+      detail: extractErrorMessage(err, fallback),
+    });
   }
 }

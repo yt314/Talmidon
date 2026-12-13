@@ -15,8 +15,16 @@ const EMAIL_NOT_CONFIRMED_MESSAGE = 'יש לאמת את כתובת המייל ל
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, InputTextModule, PasswordModule, ButtonModule, MessageModule, AuthLayoutComponent],
-  templateUrl: './login.component.html'
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    InputTextModule,
+    PasswordModule,
+    ButtonModule,
+    MessageModule,
+    AuthLayoutComponent,
+  ],
+  templateUrl: './login.component.html',
 })
 export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -42,7 +50,7 @@ export class LoginComponent implements OnInit {
 
   protected readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required]]
+    password: ['', [Validators.required]],
   });
 
   ngOnInit(): void {
@@ -75,14 +83,14 @@ export class LoginComponent implements OnInit {
     const { email, password } = this.form.getRawValue();
     this.auth.login({ email, password }).subscribe({
       next: () => this.router.navigateByUrl(this.destination()),
-      error: err => {
+      error: (err) => {
         const message = extractErrorMessage(err, 'ההתחברות נכשלה. נסה שוב.');
         this.error.set(message);
         if (message === EMAIL_NOT_CONFIRMED_MESSAGE) {
           this.unconfirmedEmail.set(email);
         }
         this.loading.set(false);
-      }
+      },
     });
   }
 
@@ -117,7 +125,7 @@ export class LoginComponent implements OnInit {
         // תגובה גנרית תמיד מוצגת גם בכשל, כדי לא לחשוף אם המייל קיים במערכת
         this.resending.set(false);
         this.resendDone.set(true);
-      }
+      },
     });
   }
 }

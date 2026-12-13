@@ -38,7 +38,7 @@ export function extractErrorMessage(err: unknown, fallback: string): string {
   // ProblemDetails: אוספים את ההודעות מכל השדות לפי סדר הופעתם
   if (errors && typeof errors === 'object') {
     const flat = Object.values(errors as Record<string, unknown>)
-      .flatMap(v => (Array.isArray(v) ? v : [v]))
+      .flatMap((v) => (Array.isArray(v) ? v : [v]))
       .filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
     if (flat.length) return withReference(flat.join(' '), body);
   }

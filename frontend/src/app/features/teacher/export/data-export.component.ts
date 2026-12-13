@@ -25,8 +25,7 @@ import { DataExportService, ExportKind, ExportRange } from './export.service';
     <p-card>
       <h3 class="mt-0 mb-1">הנתונים שלך</h3>
       <p class="mt-0 mb-3 text-sm text-color-secondary">
-        הורדה כקובץ שנפתח באקסל או בגיליון של גוגל — לגיבוי, לדוח שנתי, או פשוט כדי
-        שיהיה לך עותק.
+        הורדה כקובץ שנפתח באקסל או בגיליון של גוגל — לגיבוי, לדוח שנתי, או פשוט כדי שיהיה לך עותק.
       </p>
 
       <fieldset class="border-none p-0 m-0 mb-3">
@@ -44,7 +43,8 @@ import { DataExportService, ExportKind, ExportRange } from './export.service';
               [showClear]="true"
               [appendTo]="'body'"
               [invalid]="rangeError() !== null"
-              styleClass="w-12rem" />
+              styleClass="w-12rem"
+            />
           </div>
           <div class="flex flex-column gap-1">
             <label for="export-to" class="text-sm">עד תאריך</label>
@@ -58,7 +58,8 @@ import { DataExportService, ExportKind, ExportRange } from './export.service';
               [showClear]="true"
               [appendTo]="'body'"
               [invalid]="rangeError() !== null"
-              styleClass="w-12rem" />
+              styleClass="w-12rem"
+            />
           </div>
           <div class="flex gap-1 flex-wrap">
             <p-button label="השנה" size="small" [text]="true" (onClick)="setYear(0)" />
@@ -82,11 +83,12 @@ import { DataExportService, ExportKind, ExportRange } from './export.service';
             [outlined]="true"
             [loading]="busy() === item.kind"
             [disabled]="item.ranged && rangeError() !== null"
-            (onClick)="download(item.kind)" />
+            (onClick)="download(item.kind)"
+          />
         }
       </div>
     </p-card>
-  `
+  `,
 })
 export class DataExportComponent {
   private readonly service = inject(DataExportService);
@@ -99,23 +101,28 @@ export class DataExportComponent {
   protected readonly items: { kind: ExportKind; label: string; ranged: boolean }[] = [
     { kind: 'students', label: 'תלמידות', ranged: false },
     { kind: 'lessons', label: 'שיעורים', ranged: true },
-    { kind: 'payments', label: 'תשלומים', ranged: true }
+    { kind: 'payments', label: 'תשלומים', ranged: true },
   ];
 
   protected readonly rangeError = computed(() => {
     const from = this.from();
     const to = this.to();
-    return from && to && toDateOnly(from) > toDateOnly(to) ? 'תאריך ההתחלה מאוחר מתאריך הסיום.' : null;
+    return from && to && toDateOnly(from) > toDateOnly(to)
+      ? 'תאריך ההתחלה מאוחר מתאריך הסיום.'
+      : null;
   });
 
   protected readonly rangeSummary = computed(() => {
     const from = this.from();
     const to = this.to();
-    if (!from && !to) return 'בלי טווח יורדים כל השיעורים וכל התשלומים. רשימת התלמידות יורדת תמיד במלואה.';
+    if (!from && !to)
+      return 'בלי טווח יורדים כל השיעורים וכל התשלומים. רשימת התלמידות יורדת תמיד במלואה.';
     // אותה צורה כמו בשדות התאריך, כדי שהסיכום ייקרא כמו מה שנבחר
     const format = (date: Date) => toDateOnly(date).split('-').reverse().join('/');
     if (from && to) return `שיעורים ותשלומים מ-${format(from)} עד ${format(to)}, כולל שני הימים.`;
-    return from ? `שיעורים ותשלומים מ-${format(from)} והלאה.` : `שיעורים ותשלומים עד ${format(to!)}, כולל.`;
+    return from
+      ? `שיעורים ותשלומים מ-${format(from)} והלאה.`
+      : `שיעורים ותשלומים עד ${format(to!)}, כולל.`;
   });
 
   /** שנה קלנדרית: 0 היא השנה, ‎-1‎ השנה שעברה. שנת המס בישראל היא שנה קלנדרית. */
@@ -131,18 +138,18 @@ export class DataExportComponent {
   }
 
   protected download(kind: ExportKind): void {
-    const ranged = this.items.find(i => i.kind === kind)!.ranged;
+    const ranged = this.items.find((i) => i.kind === kind)!.ranged;
     if (ranged && this.rangeError()) return;
 
     this.busy.set(kind);
     this.service
       .download(kind, ranged ? this.range() : {})
-      .catch(err =>
+      .catch((err) =>
         this.toast.add({
           severity: 'error',
           summary: 'שגיאה',
-          detail: extractErrorMessage(err, 'ההורדה נכשלה. נסי שוב.')
-        })
+          detail: extractErrorMessage(err, 'ההורדה נכשלה. נסי שוב.'),
+        }),
       )
       .finally(() => this.busy.set(null));
   }
@@ -152,7 +159,7 @@ export class DataExportComponent {
     const to = this.to();
     return {
       ...(from ? { from: toDateOnly(from) } : {}),
-      ...(to ? { to: toDateOnly(to) } : {})
+      ...(to ? { to: toDateOnly(to) } : {}),
     };
   }
 }

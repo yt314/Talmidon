@@ -17,7 +17,7 @@ describe('ContactFormComponent', () => {
     service = { send: vi.fn(() => of(undefined)) };
     TestBed.configureTestingModule({
       imports: [ContactFormComponent],
-      providers: [{ provide: ContactRequestsService, useValue: service }]
+      providers: [{ provide: ContactRequestsService, useValue: service }],
     });
     const fixture = TestBed.createComponent(ContactFormComponent);
     fixture.componentRef.setInput('teacherId', 't1');
@@ -25,7 +25,12 @@ describe('ContactFormComponent', () => {
   });
 
   const fill = (extra: Partial<Record<'fullName' | 'phone' | 'email' | 'message', string>> = {}) =>
-    component['form'].patchValue({ fullName: 'אמא של דנה', phone: '050-1234567', message: 'מחפשת מורה למתמטיקה', ...extra });
+    component['form'].patchValue({
+      fullName: 'אמא של דנה',
+      phone: '050-1234567',
+      message: 'מחפשת מורה למתמטיקה',
+      ...extra,
+    });
 
   const failWith = (status: number, error: unknown = null) => {
     service.send.mockReturnValue(throwError(() => new HttpErrorResponse({ status, error })));
@@ -45,7 +50,11 @@ describe('ContactFormComponent', () => {
     component['form'].controls.subject.setValue('מתמטיקה');
     component['submit']();
     expect(service.send).toHaveBeenCalledWith('t1', {
-      fullName: 'אמא של דנה', phone: '050-1234567', email: null, subject: 'מתמטיקה', message: 'מחפשת מורה למתמטיקה'
+      fullName: 'אמא של דנה',
+      phone: '050-1234567',
+      email: null,
+      subject: 'מתמטיקה',
+      message: 'מחפשת מורה למתמטיקה',
     });
     expect(component['sent']()).toBe(true);
     expect(component['sending']()).toBe(false);

@@ -61,7 +61,13 @@
             </div>
             <div class="field flex-1">
               <label for="lp-grade">כיתה / רמה</label>
-              <input pInputText id="lp-grade" formControlName="gradeLevel" class="w-full" placeholder="למשל: כיתה ה'" />
+              <input
+                pInputText
+                id="lp-grade"
+                formControlName="gradeLevel"
+                class="w-full"
+                placeholder="למשל: כיתה ה'"
+              />
             </div>
           </div>
 
@@ -100,9 +106,29 @@
           <div class="flex justify-content-between align-items-center gap-2 flex-wrap mb-3">
             <h3 class="m-0">המערך שנבנה</h3>
             <div class="flex gap-2">
-              <p-button label="העתקה" icon="pi pi-copy" size="small" [outlined]="true" (onClick)="copy()" />
-              <p-button label="הורדה" icon="pi pi-download" size="small" severity="secondary" [outlined]="true" (onClick)="download()" />
-              <p-button label="ניקוי" icon="pi pi-times" size="small" severity="secondary" [text]="true" (onClick)="reset()" />
+              <p-button
+                label="העתקה"
+                icon="pi pi-copy"
+                size="small"
+                [outlined]="true"
+                (onClick)="copy()"
+              />
+              <p-button
+                label="הורדה"
+                icon="pi pi-download"
+                size="small"
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="download()"
+              />
+              <p-button
+                label="ניקוי"
+                icon="pi pi-times"
+                size="small"
+                severity="secondary"
+                [text]="true"
+                (onClick)="reset()"
+              />
             </div>
           </div>
           <textarea
@@ -122,9 +148,14 @@
             elapsed() < 20
               ? 'בדרך כלל עשר עד עשרים שניות.'
               : 'ממתינים ' + elapsed() + ' שניות. כשהשרת מתעורר משינה זה לוקח יותר — שווה להישאר.'
-          " />
+          "
+        />
       } @else if (error(); as message) {
-        <app-empty-state icon="pi-exclamation-triangle" title="בניית המערך לא הצליחה" [hint]="message">
+        <app-empty-state
+          icon="pi-exclamation-triangle"
+          title="בניית המערך לא הצליחה"
+          [hint]="message"
+        >
           <p-button label="ניסיון נוסף" icon="pi pi-refresh" (onClick)="build()" />
           @if (errorDetail(); as detail) {
             <details class="plan-error-detail">

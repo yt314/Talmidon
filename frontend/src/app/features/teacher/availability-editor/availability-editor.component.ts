@@ -17,7 +17,7 @@ import { TeacherProfileService } from '../profile/profile.service';
   selector: 'app-availability-editor',
   imports: [FormsModule, ButtonModule, CardModule, InputTextModule],
   templateUrl: './availability-editor.component.html',
-  host: { class: 'block' }
+  host: { class: 'block' },
 })
 export class AvailabilityEditorComponent implements OnInit {
   private readonly profileService = inject(TeacherProfileService);
@@ -41,13 +41,13 @@ export class AvailabilityEditorComponent implements OnInit {
   protected load(): void {
     this.loadFailed.set(false);
     this.profileService.getAvailability().subscribe({
-      next: windows => this.windows.set(windows),
-      error: () => this.loadFailed.set(true)
+      next: (windows) => this.windows.set(windows),
+      error: () => this.loadFailed.set(true),
     });
   }
 
   protected windowsForDay(day: number): AvailabilityWindow[] {
-    return this.windows().filter(w => w.dayOfWeek === day);
+    return this.windows().filter((w) => w.dayOfWeek === day);
   }
 
   protected addWindow(day: number): void {
@@ -55,13 +55,17 @@ export class AvailabilityEditorComponent implements OnInit {
   }
 
   protected removeWindow(win: AvailabilityWindow): void {
-    this.windows.set(this.windows().filter(w => w !== win));
+    this.windows.set(this.windows().filter((w) => w !== win));
   }
 
   protected save(): void {
     if (this.loadFailed()) return;
-    if (this.windows().some(w => w.endTime <= w.startTime)) {
-      this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: 'בכל חלון, שעת הסיום חייבת להיות אחרי שעת ההתחלה.' });
+    if (this.windows().some((w) => w.endTime <= w.startTime)) {
+      this.messageService.add({
+        severity: 'error',
+        summary: 'שגיאה',
+        detail: 'בכל חלון, שעת הסיום חייבת להיות אחרי שעת ההתחלה.',
+      });
       return;
     }
     this.saving.set(true);
@@ -70,10 +74,14 @@ export class AvailabilityEditorComponent implements OnInit {
         this.saving.set(false);
         this.messageService.add({ severity: 'success', summary: 'שעות הזמינות נשמרו' });
       },
-      error: err => {
+      error: (err) => {
         this.saving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'השמירה נכשלה.') });
-      }
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'השמירה נכשלה.'),
+        });
+      },
     });
   }
 }

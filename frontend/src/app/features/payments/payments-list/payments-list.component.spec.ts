@@ -8,18 +8,38 @@ import { PaymentsService } from '../payments.service';
 import { PaymentsListComponent } from './payments-list.component';
 
 const charges: OpenCharge[] = [
-  { lessonId: 'l1', studentId: 's1', studentName: 'דנה', lessonStartTime: '2026-03-01T10:00:00Z', amount: 120 },
-  { lessonId: 'l2', studentId: 's1', studentName: 'דנה', lessonStartTime: '2026-03-08T10:00:00Z', amount: 150 }
+  {
+    lessonId: 'l1',
+    studentId: 's1',
+    studentName: 'דנה',
+    lessonStartTime: '2026-03-01T10:00:00Z',
+    amount: 120,
+  },
+  {
+    lessonId: 'l2',
+    studentId: 's1',
+    studentName: 'דנה',
+    lessonStartTime: '2026-03-08T10:00:00Z',
+    amount: 150,
+  },
 ];
 
 const summaryRow: OpenChargeSummary = {
-  parentId: 'p1', parentName: 'רחל', studentCount: 1, lessonCount: 2, total: 270, oldestLessonStartTime: '2026-03-01T10:00:00Z'
+  parentId: 'p1',
+  parentName: 'רחל',
+  studentCount: 1,
+  lessonCount: 2,
+  total: 270,
+  oldestLessonStartTime: '2026-03-01T10:00:00Z',
 };
 
 /** רישום תשלום — המסך שבו המורה מסמנת כסף שהתקבל. */
 describe('PaymentsListComponent', () => {
   let component: PaymentsListComponent;
-  let payments: Record<'openCharges' | 'openChargesSummary' | 'list' | 'create' | 'delete' | 'sendMonthlyReminders', ReturnType<typeof vi.fn>>;
+  let payments: Record<
+    'openCharges' | 'openChargesSummary' | 'list' | 'create' | 'delete' | 'sendMonthlyReminders',
+    ReturnType<typeof vi.fn>
+  >;
   let confirmations: Confirmation[];
 
   beforeEach(() => {
@@ -29,7 +49,7 @@ describe('PaymentsListComponent', () => {
       list: vi.fn(() => of([])),
       create: vi.fn(() => of({})),
       delete: vi.fn(() => of(undefined)),
-      sendMonthlyReminders: vi.fn(() => of({ sentCount: 3 }))
+      sendMonthlyReminders: vi.fn(() => of({ sentCount: 3 })),
     };
     confirmations = [];
     TestBed.configureTestingModule({
@@ -38,10 +58,10 @@ describe('PaymentsListComponent', () => {
         MessageService,
         ConfirmationService,
         { provide: PaymentsService, useValue: payments },
-        { provide: ParentsService, useValue: { list: () => of([]) } }
-      ]
+        { provide: ParentsService, useValue: { list: () => of([]) } },
+      ],
     });
-    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation(c => {
+    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation((c) => {
       confirmations.push(c);
       return TestBed.inject(ConfirmationService);
     });
@@ -81,7 +101,11 @@ describe('PaymentsListComponent', () => {
     component.markAsPaid();
 
     expect(payments.create).toHaveBeenCalledWith({
-      parentId: 'p1', lessonIds: ['l1'], paidDate: '2026-03-15', method: 'מזומן', note: null
+      parentId: 'p1',
+      lessonIds: ['l1'],
+      paidDate: '2026-03-15',
+      method: 'מזומן',
+      note: null,
     });
   });
 

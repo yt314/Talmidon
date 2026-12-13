@@ -1,10 +1,19 @@
-<app-auth-layout headline="הצטרפי למורות שכבר מנהלות הכל כאן" [points]="['ההרשמה חינם ולוקחת דקה', 'הפרסום בספרייה הציבורית — לבחירתך', 'אפשר להתחיל עם תלמיד אחד']">
+<app-auth-layout
+  headline="הצטרפי למורות שכבר מנהלות הכל כאן"
+  [points]="[
+    'ההרשמה חינם ולוקחת דקה',
+    'הפרסום בספרייה הציבורית — לבחירתך',
+    'אפשר להתחיל עם תלמיד אחד',
+  ]"
+>
   @if (done()) {
     <div class="text-center py-3">
       <i class="pi pi-envelope" style="font-size: 2.5rem; color: var(--p-primary-color)"></i>
       <h2 class="text-xl">כמעט סיימנו!</h2>
       <p class="text-color-secondary">{{ successMessage() }}</p>
-      <a routerLink="/login"><p-button label="חזרה להתחברות" icon="pi pi-arrow-left" [text]="true" /></a>
+      <a routerLink="/login"
+        ><p-button label="חזרה להתחברות" icon="pi pi-arrow-left" [text]="true"
+      /></a>
     </div>
   } @else {
     <h2 class="mt-0 mb-3 text-xl">הרשמה כמורה</h2>
@@ -16,7 +25,13 @@
     <form [formGroup]="form" (ngSubmit)="submit()">
       <div class="field">
         <label for="fullName">שם מלא *</label>
-        <input pInputText id="fullName" formControlName="fullName" class="w-full" [invalid]="isInvalid(form.controls.fullName)" />
+        <input
+          pInputText
+          id="fullName"
+          formControlName="fullName"
+          class="w-full"
+          [invalid]="isInvalid(form.controls.fullName)"
+        />
         @if (fieldError(form.controls.fullName); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -30,7 +45,8 @@
           formControlName="email"
           class="w-full"
           autocomplete="email"
-          [invalid]="isInvalid(form.controls.email)" />
+          [invalid]="isInvalid(form.controls.email)"
+        />
         @if (fieldError(form.controls.email); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -48,7 +64,8 @@
           styleClass="w-full"
           inputStyleClass="w-full"
           autocomplete="new-password"
-          [invalid]="isInvalid(form.controls.password)" />
+          [invalid]="isInvalid(form.controls.password)"
+        />
         @if (fieldError(form.controls.password); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -63,25 +80,37 @@
           styleClass="w-full"
           inputStyleClass="w-full"
           autocomplete="new-password"
-          [invalid]="isInvalid(form.controls.confirmPassword)" />
+          [invalid]="isInvalid(form.controls.confirmPassword)"
+        />
         @if (fieldError(form.controls.confirmPassword); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
       </div>
       <div class="field">
         <label for="phone">טלפון (לא חובה)</label>
-        <input pInputText id="phone" formControlName="phone" class="w-full" [invalid]="isInvalid(form.controls.phone)" />
+        <input
+          pInputText
+          id="phone"
+          formControlName="phone"
+          class="w-full"
+          [invalid]="isInvalid(form.controls.phone)"
+        />
         @if (fieldError(form.controls.phone); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
       </div>
 
-      <p-button type="submit" label="הרשמה" icon="pi pi-user-plus" [loading]="loading()" styleClass="w-full" />
+      <p-button
+        type="submit"
+        label="הרשמה"
+        icon="pi pi-user-plus"
+        [loading]="loading()"
+        styleClass="w-full"
+      />
     </form>
 
     <div class="mt-3 text-center text-sm">
       כבר רשומה? <a routerLink="/login" class="inline-link">התחברות</a>
     </div>
   }
-
 </app-auth-layout>

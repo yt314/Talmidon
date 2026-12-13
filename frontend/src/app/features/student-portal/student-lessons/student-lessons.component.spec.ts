@@ -22,7 +22,7 @@ const lesson = (id: string, status: LessonStatus): StudentLesson => ({
   startTime: '2026-03-10T14:00:00Z',
   endTime: '2026-03-10T15:00:00Z',
   status,
-  homework: null
+  homework: null,
 });
 
 /** היומן של התלמידה: השיעורים שלה, פרטי שיעור בלחיצה, ובקשת שיעור מהמורה. */
@@ -36,13 +36,16 @@ describe('StudentLessonsComponent', () => {
       providers: [
         { provide: MessageService, useValue: toast },
         { provide: StudentPortalService, useValue: portal },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } } }
-      ]
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } },
+        },
+      ],
     });
     // היומן עצמו (FullCalendar) אינו נושא הבדיקה, ואינו נבנה ונהרס כראוי ב-jsdom
     TestBed.overrideComponent(StudentLessonsComponent, {
       remove: { imports: [LessonCalendarComponent] },
-      add: { imports: [CalendarStub] }
+      add: { imports: [CalendarStub] },
     });
     const component = TestBed.createComponent(StudentLessonsComponent).componentInstance;
     component.ngOnInit();
@@ -52,8 +55,10 @@ describe('StudentLessonsComponent', () => {
   beforeEach(() => {
     toast = { add: vi.fn() };
     portal = {
-      mySchedule: vi.fn(() => of([lesson('l1', LessonStatus.Scheduled), lesson('l2', LessonStatus.Cancelled)])),
-      requestLesson: vi.fn(() => of({}))
+      mySchedule: vi.fn(() =>
+        of([lesson('l1', LessonStatus.Scheduled), lesson('l2', LessonStatus.Cancelled)]),
+      ),
+      requestLesson: vi.fn(() => of({})),
     };
   });
 
@@ -65,7 +70,7 @@ describe('StudentLessonsComponent', () => {
     const events = component['calendarEvents']();
 
     expect(component['loading']()).toBe(false);
-    expect(events.map(e => e.title)).toEqual(['מתוזמן', 'בוטל']);
+    expect(events.map((e) => e.title)).toEqual(['מתוזמן', 'בוטל']);
     expect(events[0].className).not.toContain('lesson-cal-muted');
     expect(events[1].className).toContain('lesson-cal-muted');
     expect(events[0].extendedProps).toEqual({ kind: 'lesson', refId: 'l1' });
@@ -119,7 +124,7 @@ describe('StudentLessonsComponent', () => {
     expect(portal.requestLesson).toHaveBeenCalledWith({
       startTime: startTime!.toISOString(),
       endTime: endTime!.toISOString(),
-      reason: null
+      reason: null,
     });
     expect(component['showRequestDialog']()).toBe(false);
     expect(component['savingRequest']()).toBe(false);
@@ -134,7 +139,9 @@ describe('StudentLessonsComponent', () => {
 
     component.submitRequest();
 
-    expect(portal.requestLesson).toHaveBeenCalledWith(expect.objectContaining({ reason: 'לפני המבחן' }));
+    expect(portal.requestLesson).toHaveBeenCalledWith(
+      expect.objectContaining({ reason: 'לפני המבחן' }),
+    );
   });
 
   it('סיום לפני ההתחלה אינו נשלח', () => {
@@ -150,7 +157,9 @@ describe('StudentLessonsComponent', () => {
   });
 
   it('בקשה שנכשלה — הטופס נשאר פתוח, עם ההודעה מהשרת', () => {
-    portal.requestLesson.mockReturnValue(throwError(() => ({ error: { message: 'המורה לא זמינה בשעה הזו' } })));
+    portal.requestLesson.mockReturnValue(
+      throwError(() => ({ error: { message: 'המורה לא זמינה בשעה הזו' } })),
+    );
     const component = create();
     component.openRequestDialog();
 
@@ -158,6 +167,8 @@ describe('StudentLessonsComponent', () => {
 
     expect(component['showRequestDialog']()).toBe(true);
     expect(component['savingRequest']()).toBe(false);
-    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'המורה לא זמינה בשעה הזו' }));
+    expect(toast.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', detail: 'המורה לא זמינה בשעה הזו' }),
+    );
   });
 });

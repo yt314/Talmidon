@@ -39,7 +39,7 @@ describe('StudentGamesComponent', () => {
 
   it('נפתח על רשימת המשחקים', () => {
     expect(component['activeGame']()).toBeNull();
-    expect(component['games'].map(g => g.id)).toEqual(['math', 'english', 'reading']);
+    expect(component['games'].map((g) => g.id)).toEqual(['math', 'english', 'reading']);
   });
 
   it('סבב חשבון: תשובה נכונה מזכה ב-10 נקודות ומעבירה לשאלה הבאה', () => {
@@ -162,7 +162,9 @@ describe('StudentGamesComponent', () => {
 
     for (const [i, q] of passage.questions.entries()) {
       expect(component['questionIndex']()).toBe(i);
-      component['answerReading'](i === 0 ? (q.correctIndex + 1) % q.options.length : q.correctIndex);
+      component['answerReading'](
+        i === 0 ? (q.correctIndex + 1) % q.options.length : q.correctIndex,
+      );
       vi.advanceTimersByTime(900);
     }
 
