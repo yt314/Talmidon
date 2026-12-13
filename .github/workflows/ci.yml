@@ -78,7 +78,7 @@ jobs:
         working-directory: backend
         env:
           MIN_LINES: "95"
-          MIN_BRANCHES: "82"
+          MIN_BRANCHES: "84"
         run: |
           node - <<'EOF'
           const fs = require("fs");
