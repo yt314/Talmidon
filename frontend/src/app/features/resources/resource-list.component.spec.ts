@@ -34,10 +34,20 @@ describe('resource kinds', () => {
     ['https://drive.google.com/file/d/1', 'drive'],
     ['https://www.dropbox.com/s/1', 'drive'],
     ['https://onedrive.live.com/?id=1', 'drive'],
+    ['https://1drv.ms/w/s!abc', 'drive'],
     ['https://example.com/page', 'link'],
     ['not a url', 'link'],
   ])('%s → %s', (url, kind) => {
     expect(detectResourceKind(url)).toBe(kind);
+  });
+
+  it.each([
+    'https://youtube.com.example.net/watch',
+    'https://notyoutube.com/watch',
+    'https://drive.google.com.example.net/file',
+    'https://example.net/?u=youtube.com',
+  ])('אתר זר שהשם המוכר רק מופיע בכתובת שלו נשאר קישור רגיל: %s', (url) => {
+    expect(detectResourceKind(url)).toBe('link');
   });
 
   it('PDF בגוגל דרייב נחשב PDF, כי זה מה שייפתח', () => {

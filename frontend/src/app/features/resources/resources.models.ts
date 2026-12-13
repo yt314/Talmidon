@@ -52,17 +52,20 @@ export function detectResourceKind(url: string): ResourceKind {
     return 'link';
   }
 
-  if (host.includes('youtube.com') || host.includes('youtu.be') || host.includes('vimeo.com'))
-    return 'video';
+  if (onDomain(host, 'youtube.com', 'youtu.be', 'vimeo.com')) return 'video';
   if (path.endsWith('.pdf')) return 'pdf';
-  if (host.includes('docs.google.com')) return 'document';
-  if (
-    host.includes('drive.google.com') ||
-    host.includes('dropbox.com') ||
-    host.includes('onedrive')
-  )
+  if (onDomain(host, 'docs.google.com')) return 'document';
+  if (onDomain(host, 'drive.google.com', 'dropbox.com', 'onedrive.live.com', '1drv.ms'))
     return 'drive';
   return 'link';
+}
+
+/**
+ * האתר עצמו או תת-דומיין שלו. לא בדיקת "מכיל": ‎youtube.com.example.net‎ אינו יוטיוב, וסימונו
+ * כסרטון היה נותן לקישור זר מראה של אתר מוכר.
+ */
+function onDomain(host: string, ...domains: string[]): boolean {
+  return domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
 }
 
 export function resourceIcon(url: string): string {
