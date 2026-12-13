@@ -473,6 +473,14 @@ formats the frontend with Prettier (`.prettierrc`: 100 columns, single quotes, t
 parser for templates). CI runs `npm run format:check` and fails on any file that is not
 formatted, so run `npm run format` before pushing, or let the editor format on save.
 
+```bash
+npm run lint
+```
+
+runs ESLint over the code, the templates and the Playwright tests (`eslint.config.js`: the
+recommended rules of ESLint, typescript-eslint and angular-eslint, with its template
+accessibility checks). CI fails on any error.
+
 ### In a real browser
 
 ```bash

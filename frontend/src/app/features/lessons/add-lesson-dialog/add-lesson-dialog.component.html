@@ -103,8 +103,9 @@
 
     @if (form.controls.recurring.value) {
       <div class="field">
-        <label>עד מתי</label>
+        <span id="l-end-condition-label" class="field-label">עד מתי</span>
         <p-selectbutton
+          ariaLabelledBy="l-end-condition-label"
           [options]="endConditionOptions"
           optionLabel="label"
           optionValue="value"

@@ -201,7 +201,8 @@ a.inline-link {
 .field {
   margin-bottom: 1rem;
 }
-.field label {
+.field label,
+.field .field-label {
   display: block;
   margin-bottom: 0.4rem;
   font-weight: 500;

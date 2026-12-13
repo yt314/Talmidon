@@ -19,7 +19,7 @@ export class ThreadListComponent {
   /** 'teacher' — התיבה של המורה; 'portal' — התיבה של התלמידה או ההורה. */
   readonly perspective = input<'teacher' | 'portal'>('teacher');
 
-  readonly select = output<ThreadSummary>();
+  readonly threadSelected = output<ThreadSummary>();
 
   protected readonly Author = MessageAuthor;
 
