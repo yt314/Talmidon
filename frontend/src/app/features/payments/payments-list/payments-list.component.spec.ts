@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Confirmation, ConfirmationService, MessageService } from 'primeng/api';
-import { of } from 'rxjs';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { of, throwError } from 'rxjs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ParentsService } from '../../parents/parents.service';
 import { OpenCharge, OpenChargeSummary, Payment } from '../payments.models';
 import { PaymentsService } from '../payments.service';
@@ -41,6 +41,7 @@ describe('PaymentsListComponent', () => {
     ReturnType<typeof vi.fn>
   >;
   let confirmations: Confirmation[];
+  let toasts: { severity?: string; summary?: string; detail?: string }[];
 
   beforeEach(() => {
     payments = {
@@ -65,9 +66,17 @@ describe('PaymentsListComponent', () => {
       confirmations.push(c);
       return TestBed.inject(ConfirmationService);
     });
+    toasts = [];
+    vi.spyOn(TestBed.inject(MessageService), 'add').mockImplementation((m) => toasts.push(m));
     component = TestBed.createComponent(PaymentsListComponent).componentInstance;
     component.ngOnInit();
   });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const failure = () => throwError(() => ({ error: { message: 'השרת סירב' } }));
 
   it('מציג את סך החוב מכל ההורים', () => {
     expect(component['totalOwed']()).toBe(270);
@@ -130,5 +139,111 @@ describe('PaymentsListComponent', () => {
   it('שורת "ללא הורה משויך" אינה נפתחת — אין למי לרשום תשלום', () => {
     component.openParent({ ...summaryRow, parentId: null });
     expect(payments.openCharges).not.toHaveBeenCalled();
+  });
+
+  it('רישום תשלום מוצלח — הודעה, ניקוי הטופס ורענון החוב והרשימה', () => {
+    component.openParent(summaryRow);
+    component['paymentForm'].patchValue({ method: 'העברה', note: 'מרץ' });
+    payments.openChargesSummary.mockClear();
+    payments.list.mockClear();
+
+    component.markAsPaid();
+
+    expect(toasts.at(-1)?.summary).toBe('התשלום נרשם ונשלח אישור להורה');
+    expect(component['paymentForm'].controls.method.value).toBe('');
+    expect(component['saving']()).toBe(false);
+    expect(payments.openChargesSummary).toHaveBeenCalled();
+    expect(payments.list).toHaveBeenCalled();
+  });
+
+  it('רישום התשלום נכשל — ההודעה מהשרת, והכפתור משתחרר', () => {
+    payments.create.mockReturnValue(failure());
+    component.openParent(summaryRow);
+
+    component.markAsPaid();
+
+    expect(toasts.at(-1)).toMatchObject({ severity: 'error', detail: 'השרת סירב' });
+    expect(component['saving']()).toBe(false);
+  });
+
+  it('טופס לא תקין — השדות מסומנים ולא נשלח', () => {
+    component.openParent(summaryRow);
+    component['paymentForm'].controls.paidDate.setValue(null as unknown as Date);
+
+    component.markAsPaid();
+
+    expect(payments.create).not.toHaveBeenCalled();
+    expect(component['paymentForm'].controls.paidDate.touched).toBe(true);
+  });
+
+  it('חזרה לטבלת החוב מנקה את החיובים של ההורה', () => {
+    component.openParent(summaryRow);
+
+    component.backToSummary();
+
+    expect(component['selectedParentId']()).toBeNull();
+    expect(component['openCharges']()).toEqual([]);
+  });
+
+  it('חיובי ההורה לא נטענו — הטעינה נעצרת', () => {
+    payments.openCharges.mockReturnValue(failure());
+
+    component.openParent(summaryRow);
+
+    expect(component['openChargesLoading']()).toBe(false);
+  });
+
+  it('טבלת החוב והרשימה לא נטענו — הטעינה נעצרת', () => {
+    payments.openChargesSummary.mockReturnValue(failure());
+    payments.list.mockReturnValue(failure());
+
+    component.ngOnInit();
+
+    expect(component['summaryLoading']()).toBe(false);
+    expect(component['paymentsLoading']()).toBe(false);
+  });
+
+  it('ימי המתנה מהשיעור הפתוח הוותיק ביותר, ולא פחות מאפס', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-03-11T10:00:00Z'));
+
+    expect(component.daysWaiting('2026-03-01T10:00:00Z')).toBe(10);
+    expect(component.daysWaiting('2026-03-12T10:00:00Z')).toBe(0);
+  });
+
+  it('תזכורות חודשיות — כמה נשלחו', () => {
+    component.sendMonthlyReminders();
+
+    expect(toasts.at(-1)?.summary).toBe('נשלחו 3 תזכורות תשלום');
+    expect(component['sendingReminders']()).toBe(false);
+  });
+
+  it('שליחת התזכורות נכשלה — ההודעה מהשרת', () => {
+    payments.sendMonthlyReminders.mockReturnValue(failure());
+
+    component.sendMonthlyReminders();
+
+    expect(toasts.at(-1)).toMatchObject({ severity: 'error', detail: 'השרת סירב' });
+    expect(component['sendingReminders']()).toBe(false);
+  });
+
+  it('ביטול תשלום כשהורה פתוח — גם החיובים שלו נטענים מחדש', () => {
+    component.openParent(summaryRow);
+    payments.openCharges.mockClear();
+    component.confirmDeletePayment({ id: 'pay1' } as Payment);
+
+    confirmations[0].accept!();
+
+    expect(toasts.at(-1)?.summary).toBe('התשלום בוטל');
+    expect(payments.openCharges).toHaveBeenCalledWith('p1');
+  });
+
+  it('ביטול התשלום נכשל — ההודעה מהשרת', () => {
+    payments.delete.mockReturnValue(failure());
+    component.confirmDeletePayment({ id: 'pay1' } as Payment);
+
+    confirmations[0].accept!();
+
+    expect(toasts.at(-1)).toMatchObject({ severity: 'error', detail: 'השרת סירב' });
   });
 });

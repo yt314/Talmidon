@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
@@ -10,6 +10,7 @@ import {
   ChangeRequestStatus,
   ChangeRequestType,
   Lesson,
+  LessonStatus,
 } from '../../lessons/lessons.models';
 import { ParentPortalService } from '../parent-portal.service';
 import { ParentLessonsComponent } from './parent-lessons.component';
@@ -25,9 +26,13 @@ const at = (day: number, hour: number) => new Date(2026, 2, day, hour);
 const lesson = {
   id: 'l1',
   studentId: 'kid1',
+  studentName: 'נועה',
   startTime: at(10, 16).toISOString(),
   endTime: at(10, 17).toISOString(),
+  status: LessonStatus.Scheduled,
 } as Lesson;
+
+const failure = () => throwError(() => ({ error: { message: 'השרת סירב' } }));
 
 /** יומן ההורה: בקשת שיעור חדש, ובקשת ביטול או שינוי מועד לשיעור קיים. */
 describe('ParentLessonsComponent', () => {
@@ -53,10 +58,19 @@ describe('ParentLessonsComponent', () => {
       remove: { imports: [LessonCalendarComponent] },
       add: { imports: [CalendarStub] },
     });
-    const component = TestBed.createComponent(ParentLessonsComponent).componentInstance;
+    fixture = TestBed.createComponent(ParentLessonsComponent);
+    const component = fixture.componentInstance;
     component.ngOnInit();
     return component;
   }
+
+  let fixture: ComponentFixture<ParentLessonsComponent>;
+  const text = (): string => {
+    fixture.detectChanges();
+    return document.body.textContent ?? '';
+  };
+  const toasts = () =>
+    vi.spyOn(TestBed.inject(MessageService), 'add').mockImplementation(() => undefined);
 
   beforeEach(() => {
     portal = {
@@ -202,5 +216,178 @@ describe('ParentLessonsComponent', () => {
     expect(
       component['showsProposedTime']({ ...reschedule, status: ChangeRequestStatus.Approved }),
     ).toBe(false);
+  });
+
+  it('לחיצה על שיעור ביומן פותחת את פרטיו; מזהה לא מוכר — כלום', () => {
+    const component = create();
+
+    component.onEventClicked({ refId: 'unknown' } as never);
+    expect(component['showLessonDetailDialog']()).toBe(false);
+
+    component.onEventClicked({ refId: 'l1' } as never);
+    expect(component['selectedLesson']()).toEqual(lesson);
+    expect(component['showLessonDetailDialog']()).toBe(true);
+    expect(text()).toContain('פרטי שיעור');
+    expect(text()).toContain('מתוזמן');
+  });
+
+  it('מפרטי השיעור — בקשת ביטול או שינוי מועד לאותו שיעור', () => {
+    const component = create();
+    component.onEventClicked({ refId: 'l1' } as never);
+
+    component.lessonDetailCancel();
+    expect(component['showLessonDetailDialog']()).toBe(false);
+    expect(component['changeRequestType']()).toBe(ChangeRequestType.Cancel);
+    expect(component['changingLessonId']()).toBe('l1');
+
+    component.lessonDetailReschedule();
+    expect(component['changeRequestType']()).toBe(ChangeRequestType.Reschedule);
+    expect(component['showChangeDialog']()).toBe(true);
+  });
+
+  it('בלי שיעור נבחר — הכפתורים בפרטי השיעור לא פותחים כלום', () => {
+    const component = create();
+
+    component.lessonDetailCancel();
+    component.lessonDetailReschedule();
+
+    expect(component['showChangeDialog']()).toBe(false);
+  });
+
+  it('טופס בקשת שיעור חסר — מסומן ולא נשלח', () => {
+    const component = create();
+    component.openRequestDialog();
+
+    component.submitRequest();
+
+    expect(portal.requestLesson).not.toHaveBeenCalled();
+    expect(component['requestForm'].controls.startTime.touched).toBe(true);
+  });
+
+  it('בקשת שיעור שנשלחה — הטופס נסגר, הודעה, והיומן נטען מחדש', () => {
+    const component = create();
+    const add = toasts();
+    component.openRequestDialog();
+    component['requestForm'].patchValue({
+      studentId: 'kid1',
+      startTime: at(12, 16),
+      endTime: at(12, 17),
+      reason: 'לפני מבחן',
+    });
+    portal.myLessons.mockClear();
+
+    component.submitRequest();
+
+    expect(component['showRequestDialog']()).toBe(false);
+    expect(add).toHaveBeenCalledWith(expect.objectContaining({ summary: 'הבקשה נשלחה למורה' }));
+    expect(portal.myLessons).toHaveBeenCalled();
+  });
+
+  it('בקשת שיעור נכשלה — ההודעה מהשרת, והטופס נשאר פתוח', () => {
+    portal.requestLesson.mockReturnValue(failure());
+    const component = create();
+    const add = toasts();
+    component.openRequestDialog();
+    component['requestForm'].patchValue({
+      studentId: 'kid1',
+      startTime: at(12, 16),
+      endTime: at(12, 17),
+    });
+
+    component.submitRequest();
+
+    expect(component['showRequestDialog']()).toBe(true);
+    expect(component['savingRequest']()).toBe(false);
+    expect(add).toHaveBeenCalledWith(expect.objectContaining({ detail: 'השרת סירב' }));
+  });
+
+  it('בקשת שינוי שנשלחה — החלון נסגר ורשימת הבקשות מתרעננת', () => {
+    const component = create();
+    toasts();
+    component.openCancelDialog(lesson);
+    portal.myChangeRequests.mockClear();
+
+    component.submitChangeRequest();
+
+    expect(component['showChangeDialog']()).toBe(false);
+    expect(portal.myChangeRequests).toHaveBeenCalled();
+  });
+
+  it('בקשת שינוי נכשלה — ההודעה מהשרת', () => {
+    portal.requestChange.mockReturnValue(failure());
+    const component = create();
+    const add = toasts();
+    component.openCancelDialog(lesson);
+
+    component.submitChangeRequest();
+
+    expect(component['savingChange']()).toBe(false);
+    expect(add).toHaveBeenCalledWith(expect.objectContaining({ detail: 'השרת סירב' }));
+  });
+
+  it('בקשת שינוי בלי שיעור — לא נשלחת', () => {
+    const component = create();
+
+    component.submitChangeRequest();
+
+    expect(portal.requestChange).not.toHaveBeenCalled();
+  });
+
+  it('סיבה ארוכה מדי — לא נשלחת', () => {
+    const component = create();
+    component.openCancelDialog(lesson);
+    component['changeForm'].patchValue({ reason: 'א'.repeat(1001) });
+
+    component.submitChangeRequest();
+
+    expect(portal.requestChange).not.toHaveBeenCalled();
+  });
+
+  it('בחירת ילד/ה טוענת מחדש את השיעורים שלו/ה', () => {
+    const component = create();
+
+    component['selectedChildId'].set('kid1');
+    component.onChildChange();
+
+    expect(portal.myLessons).toHaveBeenLastCalledWith('kid1');
+  });
+
+  it('השיעורים והבקשות לא נטענו — הטעינה נעצרת והרשימה ריקה', () => {
+    portal.myLessons.mockReturnValue(failure());
+    portal.myChangeRequests.mockReturnValue(failure());
+    const component = create();
+
+    expect(component['loading']()).toBe(false);
+    expect(component['changeRequests']()).toEqual([]);
+  });
+
+  it('בקשה ממתינה מוצגת עם סוגה, מצבה והמועד המוצע', () => {
+    portal.myChangeRequests.mockReturnValue(
+      of([
+        {
+          id: 'r1',
+          lessonId: 'l1',
+          studentId: 'kid1',
+          studentName: 'נועה',
+          parentName: 'רחל',
+          type: ChangeRequestType.Reschedule,
+          lessonStartTime: at(10, 16).toISOString(),
+          lessonEndTime: at(10, 17).toISOString(),
+          proposedStartTime: at(11, 16).toISOString(),
+          proposedEndTime: at(11, 17).toISOString(),
+          reason: 'חוג',
+          status: ChangeRequestStatus.Pending,
+          createdAt: at(1, 10).toISOString(),
+        } satisfies ChangeRequest,
+      ]),
+    );
+    const component = create();
+
+    expect(component['calendarEvents']()).toHaveLength(1);
+    const page = text();
+    expect(page).toContain('שינוי מועד · נועה');
+    expect(page).toContain('ממתין לתשובת המורה');
+    expect(page).toContain('ביקש/ה רחל');
+    expect(page).toContain('חוג');
   });
 });
