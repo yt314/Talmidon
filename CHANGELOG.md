@@ -11,6 +11,8 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-13
+
 ### Added
 
 - The export screen lets a teacher choose a date range for lessons and payments, by picking
@@ -23,6 +25,15 @@ with the version, which tags the latest commit on main.
 - Exported files were saved as `talmidon-lessons.csv` instead of their dated Hebrew name,
   because the site runs on a different address from the API and the browser hid the file name
   from it. The API now lets the site read that header.
+
+### Quality
+
+- Tests for what a family can still do after the teacher removed them (nothing: every request
+  is refused, though their sign-in has not yet expired), for the filters on the diary, notes,
+  change requests and contact requests, for requests that cannot be met, for the lesson
+  planner's endpoints (with the provider replaced by a fake), and for the teacher's contact
+  request inbox. Backend coverage rises from 94% to 95.6% of lines and from 80% to 83% of
+  branches, and the floor with it.
 
 ## [0.5.0] - 2026-12-11
 
@@ -215,7 +226,8 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/yt314/Talmidon/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/yt314/Talmidon/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/yt314/Talmidon/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/yt314/Talmidon/compare/v0.4.0...v0.4.1
