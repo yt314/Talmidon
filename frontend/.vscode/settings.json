@@ -1,0 +1,5 @@
+{
+  // Format with the project's Prettier on save, so CI's formatting check passes.
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true
+}
