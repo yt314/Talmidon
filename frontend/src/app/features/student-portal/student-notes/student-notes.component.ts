@@ -1,4 +1,3 @@
-
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -11,8 +10,8 @@ import { IsraelDatePipe } from '../../../core/i18n/israel-date.pipe';
 
 @Component({
   selector: 'app-student-notes',
-  imports: [ ButtonModule, SkeletonModule, PageHeaderComponent, EmptyStateComponent, IsraelDatePipe],
-  templateUrl: './student-notes.component.html'
+  imports: [ButtonModule, SkeletonModule, PageHeaderComponent, EmptyStateComponent, IsraelDatePipe],
+  templateUrl: './student-notes.component.html',
 })
 export class StudentNotesComponent implements OnInit {
   private readonly portalService = inject(StudentPortalService);
@@ -27,17 +26,17 @@ export class StudentNotesComponent implements OnInit {
    */
   protected reply(note: StudentNote): void {
     this.router.navigate(['/student/messages'], {
-      queryParams: { noteId: note.id, subject: 'תגובה להערה' }
+      queryParams: { noteId: note.id, subject: 'תגובה להערה' },
     });
   }
 
   ngOnInit(): void {
     this.portalService.myNotes().subscribe({
-      next: notes => {
+      next: (notes) => {
         this.notes.set(notes);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 }

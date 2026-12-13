@@ -13,7 +13,7 @@ describe('QuickSearchComponent', () => {
 
   const students = [
     { id: 's1', fullName: 'נועה כהן', gradeLevel: "ה'" },
-    { id: 's2', fullName: 'איתי לוי', gradeLevel: null }
+    { id: 's2', fullName: 'איתי לוי', gradeLevel: null },
   ];
 
   beforeEach(() => {
@@ -21,16 +21,18 @@ describe('QuickSearchComponent', () => {
     list = vi.fn(() => of(students));
     TestBed.configureTestingModule({
       imports: [QuickSearchComponent],
-      providers: [provideRouter([]), { provide: StudentsService, useValue: { list } }]
+      providers: [provideRouter([]), { provide: StudentsService, useValue: { list } }],
     });
-    navigateByUrl = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true) as unknown as ReturnType<typeof vi.fn>;
+    navigateByUrl = vi
+      .spyOn(TestBed.inject(Router), 'navigateByUrl')
+      .mockResolvedValue(true) as unknown as ReturnType<typeof vi.fn>;
     component = TestBed.createComponent(QuickSearchComponent).componentInstance;
   });
 
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-    document.querySelectorAll('.p-dialog-mask').forEach(e => e.remove());
+    document.querySelectorAll('.p-dialog-mask').forEach((e) => e.remove());
   });
 
   const key = (k: string) => {
@@ -92,7 +94,12 @@ describe('QuickSearchComponent', () => {
     search('נועה');
 
     expect(component['results']()).toEqual([
-      expect.objectContaining({ label: 'נועה כהן', hint: "ה'", path: '/app/students/s1', initials: expect.any(String) })
+      expect.objectContaining({
+        label: 'נועה כהן',
+        hint: "ה'",
+        path: '/app/students/s1',
+        initials: expect.any(String),
+      }),
     ]);
   });
 
@@ -100,7 +107,7 @@ describe('QuickSearchComponent', () => {
     component['open']();
     search('ת');
 
-    const labels = component['results']().map(r => r.label);
+    const labels = component['results']().map((r) => r.label);
     expect(labels[0]).toBe('איתי לוי');
     expect(labels).toContain('תשלומים');
   });
@@ -109,7 +116,7 @@ describe('QuickSearchComponent', () => {
     component['open']();
     search('גבייה');
 
-    expect(component['results']().map(r => r.path)).toEqual(['/app/payments']);
+    expect(component['results']().map((r) => r.path)).toEqual(['/app/payments']);
   });
 
   it('חיצים זזים בין התוצאות ומסתובבים בקצוות', () => {

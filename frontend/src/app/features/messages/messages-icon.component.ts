@@ -60,9 +60,10 @@ export class MessagesIconComponent implements OnInit {
     pollWhileVisible(this.doc, 60_000)
       .pipe(
         switchMap(() =>
-          (this.isTeacher() ? this.service.teacherUnreadCount() : this.service.myUnreadCount()).pipe(
-            catchError(() => EMPTY),
-          ),
+          (this.isTeacher()
+            ? this.service.teacherUnreadCount()
+            : this.service.myUnreadCount()
+          ).pipe(catchError(() => EMPTY)),
         ),
         takeUntilDestroyed(this.destroyRef),
       )

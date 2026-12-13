@@ -10,7 +10,8 @@
         formControlName="studentId"
         placeholder="בחר תלמיד"
         styleClass="w-full"
-        [invalid]="isInvalid(form.controls.studentId)" />
+        [invalid]="isInvalid(form.controls.studentId)"
+      />
       @if (fieldError(form.controls.studentId); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -25,7 +26,8 @@
         [appendTo]="'body'"
         styleClass="w-full"
         inputStyleClass="w-full"
-        [invalid]="isInvalid(form.controls.date)" />
+        [invalid]="isInvalid(form.controls.date)"
+      />
       @if (fieldError(form.controls.date); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -42,10 +44,16 @@
           [appendTo]="'body'"
           styleClass="w-full"
           inputStyleClass="w-full"
-          [invalid]="isInvalid(form.controls.startTime)">
+          [invalid]="isInvalid(form.controls.startTime)"
+        >
           <ng-template pTemplate="footer">
             <div class="flex justify-content-end p-2 pt-0">
-              <p-button label="אישור שעה" icon="pi pi-check" size="small" (onClick)="lStart.toggle()" />
+              <p-button
+                label="אישור שעה"
+                icon="pi pi-check"
+                size="small"
+                (onClick)="lStart.toggle()"
+              />
             </div>
           </ng-template>
         </p-datepicker>
@@ -64,10 +72,16 @@
           [appendTo]="'body'"
           styleClass="w-full"
           inputStyleClass="w-full"
-          [invalid]="isInvalid(form.controls.endTime)">
+          [invalid]="isInvalid(form.controls.endTime)"
+        >
           <ng-template pTemplate="footer">
             <div class="flex justify-content-end p-2 pt-0">
-              <p-button label="אישור שעה" icon="pi pi-check" size="small" (onClick)="lEnd.toggle()" />
+              <p-button
+                label="אישור שעה"
+                icon="pi pi-check"
+                size="small"
+                (onClick)="lEnd.toggle()"
+              />
             </div>
           </ng-template>
         </p-datepicker>
@@ -77,7 +91,9 @@
       </div>
     </div>
     @if (form.errors?.['dateRange'] && form.controls.endTime.touched) {
-      <small role="alert" class="field-error block mt-1">שעת הסיום חייבת להיות אחרי שעת ההתחלה</small>
+      <small role="alert" class="field-error block mt-1"
+        >שעת הסיום חייבת להיות אחרי שעת ההתחלה</small
+      >
     }
 
     <div class="field flex align-items-center gap-2">
@@ -88,7 +104,13 @@
     @if (form.controls.recurring.value) {
       <div class="field">
         <label>עד מתי</label>
-        <p-selectbutton [options]="endConditionOptions" optionLabel="label" optionValue="value" formControlName="endCondition" styleClass="w-full" />
+        <p-selectbutton
+          [options]="endConditionOptions"
+          optionLabel="label"
+          optionValue="value"
+          formControlName="endCondition"
+          styleClass="w-full"
+        />
       </div>
 
       @switch (form.controls.endCondition.value) {
@@ -100,7 +122,8 @@
               formControlName="occurrenceCount"
               [min]="1"
               styleClass="w-full"
-              inputStyleClass="w-full" />
+              inputStyleClass="w-full"
+            />
           </div>
         }
         @case (LessonSeriesEndCondition.EndDate) {
@@ -113,17 +136,26 @@
               [showIcon]="true"
               [appendTo]="'body'"
               styleClass="w-full"
-              inputStyleClass="w-full" />
+              inputStyleClass="w-full"
+            />
           </div>
         }
         @case (LessonSeriesEndCondition.Indefinite) {
-          <p class="text-sm text-color-secondary mt-0">השיעורים ימשיכו להיווצר כל שבוע עד שתבטלי את הסדרה.</p>
+          <p class="text-sm text-color-secondary mt-0">
+            השיעורים ימשיכו להיווצר כל שבוע עד שתבטלי את הסדרה.
+          </p>
         }
       }
     }
 
     <div class="flex justify-content-end gap-2 mt-4">
-      <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="visible.set(false)" type="button" />
+      <p-button
+        label="ביטול"
+        severity="secondary"
+        [text]="true"
+        (onClick)="visible.set(false)"
+        type="button"
+      />
       <p-button label="שמירה" icon="pi pi-check" type="submit" [loading]="saving()" />
     </div>
   </form>

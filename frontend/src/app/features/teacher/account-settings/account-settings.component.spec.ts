@@ -14,7 +14,11 @@ const strong = (tag: string) => ['Aa', '9', tag, 'xyzw'].join('');
 
 /** שינוי סיסמה: בדיקות הטופס, ומה קורה אחרי שהשרת עונה. */
 describe('AccountSettingsComponent', () => {
-  let auth: { currentEmail: ReturnType<typeof signal<string | null>>; changePassword: ReturnType<typeof vi.fn>; clearSession: ReturnType<typeof vi.fn> };
+  let auth: {
+    currentEmail: ReturnType<typeof signal<string | null>>;
+    changePassword: ReturnType<typeof vi.fn>;
+    clearSession: ReturnType<typeof vi.fn>;
+  };
   let router: { navigate: ReturnType<typeof vi.fn> };
   let component: AccountSettingsComponent;
   let el: HTMLElement;
@@ -23,7 +27,7 @@ describe('AccountSettingsComponent', () => {
     auth = {
       currentEmail: signal<string | null>('dana@example.com'),
       changePassword: vi.fn(() => of(undefined)),
-      clearSession: vi.fn()
+      clearSession: vi.fn(),
     };
     router = { navigate: vi.fn() };
     TestBed.configureTestingModule({
@@ -32,8 +36,8 @@ describe('AccountSettingsComponent', () => {
         { provide: AuthService, useValue: auth },
         { provide: Router, useValue: router },
         { provide: DataExportService, useValue: { download: vi.fn() } },
-        { provide: MessageService, useValue: { add: vi.fn() } }
-      ]
+        { provide: MessageService, useValue: { add: vi.fn() } },
+      ],
     });
     const fixture = TestBed.createComponent(AccountSettingsComponent);
     component = fixture.componentInstance;
@@ -81,14 +85,21 @@ describe('AccountSettingsComponent', () => {
 
     component.submit();
 
-    expect(auth.changePassword).toHaveBeenCalledWith({ currentPassword: strong('old'), newPassword: strong('new') });
+    expect(auth.changePassword).toHaveBeenCalledWith({
+      currentPassword: strong('old'),
+      newPassword: strong('new'),
+    });
     expect(auth.clearSession).toHaveBeenCalled();
-    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { passwordChanged: 1 } });
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], {
+      queryParams: { passwordChanged: 1 },
+    });
   });
 
   it('כשהשרת מסרב: מציג את הסיבה ומאפשר לנסות שוב', () => {
     auth.changePassword.mockReturnValue(
-      throwError(() => new HttpErrorResponse({ status: 400, error: { detail: 'הסיסמה הנוכחית שגויה.' } }))
+      throwError(
+        () => new HttpErrorResponse({ status: 400, error: { detail: 'הסיסמה הנוכחית שגויה.' } }),
+      ),
     );
     fill(strong('old'), strong('new'));
 

@@ -465,6 +465,14 @@ it (about 82% of lines); raise it when new tests push coverage up, so it cannot 
 from the CI numbers: the Node version changes what V8 counts, and Node 22 reports about three
 points more than the Node 26 that CI runs.
 
+```bash
+npm run format
+```
+
+formats the frontend with Prettier (`.prettierrc`: 100 columns, single quotes, the Angular
+parser for templates). CI runs `npm run format:check` and fails on any file that is not
+formatted, so run `npm run format` before pushing, or let the editor format on save.
+
 ### In a real browser
 
 ```bash

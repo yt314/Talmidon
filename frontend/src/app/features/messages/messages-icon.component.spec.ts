@@ -14,7 +14,10 @@ describe('MessagesIconComponent', () => {
   function start(mode: 'teacher' | 'portal'): MessagesIconComponent {
     fixture = TestBed.createComponent(MessagesIconComponent);
     fixture.componentRef.setInput('mode', mode);
-    fixture.componentRef.setInput('link', mode === 'teacher' ? '/app/messages' : '/portal/messages');
+    fixture.componentRef.setInput(
+      'link',
+      mode === 'teacher' ? '/app/messages' : '/portal/messages',
+    );
     fixture.detectChanges();
     vi.advanceTimersByTime(0);
     return fixture.componentInstance;
@@ -25,15 +28,15 @@ describe('MessagesIconComponent', () => {
     vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
     service = {
       teacherUnreadCount: vi.fn(() => of({ count: 3 })),
-      myUnreadCount: vi.fn(() => of({ count: 1 }))
+      myUnreadCount: vi.fn(() => of({ count: 1 })),
     };
     navigateByUrl = vi.fn(() => Promise.resolve(true));
     TestBed.configureTestingModule({
       imports: [MessagesIconComponent],
       providers: [
         { provide: MessagesService, useValue: service },
-        { provide: Router, useValue: { navigateByUrl } }
-      ]
+        { provide: Router, useValue: { navigateByUrl } },
+      ],
     });
   });
 

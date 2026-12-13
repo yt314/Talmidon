@@ -12,7 +12,7 @@ import {
   Lesson,
   LessonSeriesResult,
   LessonStatus,
-  UpdateLessonRequest
+  UpdateLessonRequest,
 } from './lessons.models';
 
 @Injectable({ providedIn: 'root' })

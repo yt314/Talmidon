@@ -7,37 +7,76 @@
     <div class="skeleton skeleton-line"></div>
   </p-card>
 } @else if (!student()) {
-  <app-empty-state icon="pi-user" title="התלמיד לא נמצא" hint="ייתכן שהרשומה נמחקה או שהקישור אינו תקין." />
+  <app-empty-state
+    icon="pi-user"
+    title="התלמיד לא נמצא"
+    hint="ייתכן שהרשומה נמחקה או שהקישור אינו תקין."
+  />
 } @else {
   <p-card>
     <div class="flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
       <div class="flex align-items-center gap-3">
-        <span class="avatar-circle avatar-circle-lg" [style.--avatar-color]="avatarColor(student()!.fullName)">{{ initials(student()!.fullName) }}</span>
+        <span
+          class="avatar-circle avatar-circle-lg"
+          [style.--avatar-color]="avatarColor(student()!.fullName)"
+          >{{ initials(student()!.fullName) }}</span
+        >
         <div>
           <h2 class="mt-0 mb-2">{{ student()!.fullName }}</h2>
           <div class="flex gap-2">
-            <p-tag [value]="student()!.isActive ? 'פעיל' : 'לא פעיל'" [severity]="student()!.isActive ? 'success' : 'danger'" />
-            <p-tag [value]="student()!.hasLogin ? 'יש התחברות' : 'ללא התחברות'" [severity]="student()!.hasLogin ? 'success' : 'secondary'" />
+            <p-tag
+              [value]="student()!.isActive ? 'פעיל' : 'לא פעיל'"
+              [severity]="student()!.isActive ? 'success' : 'danger'"
+            />
+            <p-tag
+              [value]="student()!.hasLogin ? 'יש התחברות' : 'ללא התחברות'"
+              [severity]="student()!.hasLogin ? 'success' : 'secondary'"
+            />
           </div>
         </div>
       </div>
       <div class="flex gap-2 flex-wrap">
         <p-button label="קבע שיעור" icon="pi pi-calendar-plus" (onClick)="scheduleLesson()" />
-        <p-button label="ערוך" icon="pi pi-pencil" severity="secondary" [outlined]="true" (onClick)="openEditDialog()" />
-        <p-button label="מחק" icon="pi pi-trash" severity="danger" [outlined]="true" (onClick)="confirmDelete()" />
+        <p-button
+          label="ערוך"
+          icon="pi pi-pencil"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="openEditDialog()"
+        />
+        <p-button
+          label="מחק"
+          icon="pi pi-trash"
+          severity="danger"
+          [outlined]="true"
+          (onClick)="confirmDelete()"
+        />
       </div>
     </div>
 
     <div class="mb-4">
-      <div class="mb-1"><span class="text-color-secondary">כיתה: </span>{{ student()!.gradeLevel || '—' }}</div>
       <div class="mb-1">
-        <span class="text-color-secondary">תאריך לידה: </span>{{ (student()!.birthDate | ilDate: 'dd/MM/yyyy') || '—' }}
+        <span class="text-color-secondary">כיתה: </span>{{ student()!.gradeLevel || '—' }}
       </div>
       <div class="mb-1">
-        <span class="text-color-secondary">מחיר לשיעור: </span>{{ student()!.defaultPricePerLesson != null ? student()!.defaultPricePerLesson + ' ₪' : 'ברירת מחדל של המורה' }}
+        <span class="text-color-secondary">תאריך לידה: </span
+        >{{ (student()!.birthDate | ilDate: 'dd/MM/yyyy') || '—' }}
       </div>
       <div class="mb-1">
-        <span class="text-color-secondary">משך שיעור: </span>{{ student()!.defaultDurationMinutes != null ? student()!.defaultDurationMinutes + ' דק׳' : 'ברירת מחדל של המורה' }}
+        <span class="text-color-secondary">מחיר לשיעור: </span
+        >{{
+          student()!.defaultPricePerLesson != null
+            ? student()!.defaultPricePerLesson + ' ₪'
+            : 'ברירת מחדל של המורה'
+        }}
+      </div>
+      <div class="mb-1">
+        <span class="text-color-secondary">משך שיעור: </span
+        >{{
+          student()!.defaultDurationMinutes != null
+            ? student()!.defaultDurationMinutes + ' דק׳'
+            : 'ברירת מחדל של המורה'
+        }}
       </div>
       @if (student()!.generalInfo) {
         <div class="mt-2">{{ student()!.generalInfo }}</div>
@@ -46,7 +85,9 @@
 
     <h3 class="mb-2">הורים מקושרים</h3>
     @if (student()!.parents.length === 0) {
-      <p class="text-color-secondary mb-3 flex align-items-center gap-2"><i class="pi pi-info-circle"></i> אין הורים מקושרים.</p>
+      <p class="text-color-secondary mb-3 flex align-items-center gap-2">
+        <i class="pi pi-info-circle"></i> אין הורים מקושרים.
+      </p>
     } @else {
       <ul class="parent-list mb-3">
         @for (parent of student()!.parents; track parent.id) {
@@ -54,12 +95,36 @@
             <span>{{ parent.fullName }} · {{ parent.email }}</span>
             <div class="flex align-items-center gap-1">
               @if (hasWhatsapp(parent.phone)) {
-                <p-button icon="pi pi-whatsapp" severity="success" [text]="true" (onClick)="openWhatsapp(parent)" [ariaLabel]="'שליחת וואטסאפ אל ' + parent.fullName" pTooltip="שלח וואטסאפ" tooltipPosition="top" />
+                <p-button
+                  icon="pi pi-whatsapp"
+                  severity="success"
+                  [text]="true"
+                  (onClick)="openWhatsapp(parent)"
+                  [ariaLabel]="'שליחת וואטסאפ אל ' + parent.fullName"
+                  pTooltip="שלח וואטסאפ"
+                  tooltipPosition="top"
+                />
               }
               @if (hasEmail(parent.email)) {
-                <p-button icon="pi pi-envelope" severity="secondary" [text]="true" (onClick)="openParentEmail(parent)" [ariaLabel]="'שליחת מייל אל ' + parent.fullName" pTooltip="שלח מייל" tooltipPosition="top" />
+                <p-button
+                  icon="pi pi-envelope"
+                  severity="secondary"
+                  [text]="true"
+                  (onClick)="openParentEmail(parent)"
+                  [ariaLabel]="'שליחת מייל אל ' + parent.fullName"
+                  pTooltip="שלח מייל"
+                  tooltipPosition="top"
+                />
               }
-              <p-button icon="pi pi-times" severity="danger" [text]="true" (onClick)="unlinkParent(parent.id)" [ariaLabel]="'ניתוק הקישור אל ' + parent.fullName" pTooltip="ניתוק הקישור" tooltipPosition="top" />
+              <p-button
+                icon="pi pi-times"
+                severity="danger"
+                [text]="true"
+                (onClick)="unlinkParent(parent.id)"
+                [ariaLabel]="'ניתוק הקישור אל ' + parent.fullName"
+                pTooltip="ניתוק הקישור"
+                tooltipPosition="top"
+              />
             </div>
           </li>
         }
@@ -75,13 +140,15 @@
           placeholder="בחר הורה לקישור"
           [ngModel]="selectedParentToLink()"
           (ngModelChange)="selectedParentToLink.set($event)"
-          styleClass="flex-1" />
+          styleClass="flex-1"
+        />
         <p-button
           label="קשר"
           icon="pi pi-link"
           [disabled]="!selectedParentToLink()"
           [loading]="linkingParentId() !== null"
-          (onClick)="linkSelectedParent()" />
+          (onClick)="linkSelectedParent()"
+        />
       </div>
     }
   </p-card>
@@ -91,11 +158,22 @@
   <app-student-resources-card [studentId]="studentId" />
 }
 
-<p-dialog header="עריכת תלמיד" [(visible)]="showEditDialog" [modal]="true" [style]="{ width: '480px' }">
+<p-dialog
+  header="עריכת תלמיד"
+  [(visible)]="showEditDialog"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+>
   <form [formGroup]="editForm" (ngSubmit)="saveEdit()">
     <div class="field">
       <label for="e-fullName">שם מלא *</label>
-      <input pInputText id="e-fullName" formControlName="fullName" class="w-full" [invalid]="isInvalid(editForm.controls.fullName)" />
+      <input
+        pInputText
+        id="e-fullName"
+        formControlName="fullName"
+        class="w-full"
+        [invalid]="isInvalid(editForm.controls.fullName)"
+      />
       @if (fieldError(editForm.controls.fullName); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -110,14 +188,21 @@
         formControlName="gender"
         placeholder="בחר/י מגדר"
         styleClass="w-full"
-        [invalid]="isInvalid(editForm.controls.gender)" />
+        [invalid]="isInvalid(editForm.controls.gender)"
+      />
       @if (fieldError(editForm.controls.gender); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
     </div>
     <div class="field">
       <label for="e-gradeLevel">כיתה</label>
-      <input pInputText id="e-gradeLevel" formControlName="gradeLevel" class="w-full" [invalid]="isInvalid(editForm.controls.gradeLevel)" />
+      <input
+        pInputText
+        id="e-gradeLevel"
+        formControlName="gradeLevel"
+        class="w-full"
+        [invalid]="isInvalid(editForm.controls.gradeLevel)"
+      />
       @if (fieldError(editForm.controls.gradeLevel); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -131,7 +216,8 @@
         [showIcon]="true"
         [appendTo]="'body'"
         styleClass="w-full"
-        inputStyleClass="w-full" />
+        inputStyleClass="w-full"
+      />
     </div>
     <div class="field">
       <label for="e-generalInfo">מידע כללי</label>
@@ -140,7 +226,8 @@
         id="e-generalInfo"
         formControlName="generalInfo"
         class="w-full"
-        [invalid]="isInvalid(editForm.controls.generalInfo)" />
+        [invalid]="isInvalid(editForm.controls.generalInfo)"
+      />
       @if (fieldError(editForm.controls.generalInfo); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -156,7 +243,8 @@
           placeholder="ברירת מחדל של המורה"
           styleClass="w-full"
           inputStyleClass="w-full"
-          [invalid]="isInvalid(editForm.controls.defaultPricePerLesson)" />
+          [invalid]="isInvalid(editForm.controls.defaultPricePerLesson)"
+        />
         @if (fieldError(editForm.controls.defaultPricePerLesson); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -172,13 +260,16 @@
           placeholder="ברירת מחדל של המורה"
           styleClass="w-full"
           inputStyleClass="w-full"
-          [invalid]="isInvalid(editForm.controls.defaultDurationMinutes)" />
+          [invalid]="isInvalid(editForm.controls.defaultDurationMinutes)"
+        />
         @if (fieldError(editForm.controls.defaultDurationMinutes); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
       </div>
     </div>
-    <small class="block -mt-2 mb-3 text-color-secondary">השאירי ריק כדי להשתמש בברירת המחדל של המורה.</small>
+    <small class="block -mt-2 mb-3 text-color-secondary"
+      >השאירי ריק כדי להשתמש בברירת המחדל של המורה.</small
+    >
 
     <div class="field flex align-items-center gap-2">
       <p-checkbox inputId="e-isActive" formControlName="isActive" [binary]="true" />
@@ -186,7 +277,13 @@
     </div>
 
     <div class="flex justify-content-end gap-2 mt-4">
-      <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="showEditDialog.set(false)" type="button" />
+      <p-button
+        label="ביטול"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showEditDialog.set(false)"
+        type="button"
+      />
       <p-button label="שמירה" icon="pi pi-check" type="submit" [loading]="saving()" />
     </div>
   </form>

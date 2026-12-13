@@ -6,7 +6,8 @@
         class="thread-row"
         [class.is-selected]="thread.id === selectedId()"
         [class.is-unread]="thread.hasUnread"
-        (click)="select.emit(thread)">
+        (click)="select.emit(thread)"
+      >
         <span class="thread-row-top">
           <span class="thread-row-name">
             @if (thread.hasUnread) {

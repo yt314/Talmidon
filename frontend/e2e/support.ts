@@ -4,7 +4,10 @@ import { psqlEnvironment } from './database';
 
 /** שאילתה ישירה למסד — רק למה שאין לו דרך במוצר בלי מייל אמיתי. */
 export function sql(query: string): string {
-  return execFileSync('psql', ['-qAtc', query], { encoding: 'utf-8', env: { ...process.env, ...psqlEnvironment } }).trim();
+  return execFileSync('psql', ['-qAtc', query], {
+    encoding: 'utf-8',
+    env: { ...process.env, ...psqlEnvironment },
+  }).trim();
 }
 
 /**
@@ -12,7 +15,9 @@ export function sql(query: string): string {
  * דואר) והשרת ממשיך בלעדיה; מסלול הקישור עצמו מכוסה בבדיקות ה-backend.
  */
 export function confirmEmail(email: string): void {
-  const updated = sql(`update "AspNetUsers" set "EmailConfirmed" = true where "NormalizedEmail" = upper('${email}') returning 1`);
+  const updated = sql(
+    `update "AspNetUsers" set "EmailConfirmed" = true where "NormalizedEmail" = upper('${email}') returning 1`,
+  );
   expect(updated, `no account for ${email}`).toBe('1');
 }
 
@@ -22,7 +27,8 @@ export const uniqueEmail = (name: string) => `${name}-${Date.now()}@e2e.example`
 export const dialog = (page: Page, title: string): Locator =>
   page.locator('.p-dialog').filter({ has: page.locator('.p-dialog-title', { hasText: title }) });
 
-export const toast = (page: Page, text: string): Locator => page.locator('.p-toast-message', { hasText: text }).first();
+export const toast = (page: Page, text: string): Locator =>
+  page.locator('.p-toast-message', { hasText: text }).first();
 
 /** התחברות דרך מסך ההתחברות. */
 export async function signIn(page: Page, email: string, password: string): Promise<void> {
@@ -56,7 +62,10 @@ export async function completeSetup(page: Page): Promise<void> {
 export async function closePickers(page: Page, dialogLocator: Locator): Promise<void> {
   await expect(async () => {
     await dialogLocator.locator('.p-dialog-title').click();
-    await expect(page.locator('.p-datepicker-panel:not(.p-datepicker-panel-inline)')).toHaveCount(0, { timeout: 1_000 });
+    await expect(page.locator('.p-datepicker-panel:not(.p-datepicker-panel-inline)')).toHaveCount(
+      0,
+      { timeout: 1_000 },
+    );
   }).toPass({ timeout: 10_000 });
 }
 
@@ -67,16 +76,19 @@ export async function closePickers(page: Page, dialogLocator: Locator): Promise<
 export async function watchForProblems(page: Page): Promise<string[]> {
   const problems: string[] = [];
   await page.addInitScript(() =>
-    document.addEventListener('securitypolicyviolation', e =>
-      console.error(`CSP violation: ${e.violatedDirective} blocked ${e.blockedURI || 'inline'}`)
-    )
+    document.addEventListener('securitypolicyviolation', (e) =>
+      console.error(`CSP violation: ${e.violatedDirective} blocked ${e.blockedURI || 'inline'}`),
+    ),
   );
-  page.on('console', message => {
-    if (message.type() === 'error' && /CSP violation|Content Security Policy/.test(message.text())) {
+  page.on('console', (message) => {
+    if (
+      message.type() === 'error' &&
+      /CSP violation|Content Security Policy/.test(message.text())
+    ) {
       problems.push(message.text());
     }
   });
-  page.on('pageerror', error => problems.push(`page error: ${error.message}`));
+  page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
   return problems;
 }
 
@@ -91,8 +103,8 @@ export const test = base.extend<{ pageProblems: string[] }>({
       await use(problems);
       expectNoProblems(problems);
     },
-    { auto: true }
-  ]
+    { auto: true },
+  ],
 });
 
 export { expect };

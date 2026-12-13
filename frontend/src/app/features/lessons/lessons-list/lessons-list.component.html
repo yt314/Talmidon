@@ -7,15 +7,28 @@
     (ngModelChange)="studentFilter.set($event)"
     placeholder="כל התלמידים"
     [showClear]="true"
-    styleClass="w-15rem" />
+    styleClass="w-15rem"
+  />
   <!--
     hidden ולא ‎@if‎: כפתור PrimeNG הוא OnPush, וכשהוא נוצר בתוך ‎@if‎ בתוכן מוקרן הוא
     אינו עובר בדיקה ראשונה ויוצא ריק. hidden משאיר אותו בנוי ורק מסתיר אותו.
   -->
   <span [hidden]="!lessonPlannerAvailable()">
-    <p-button label="מערך שיעור" icon="pi pi-star" severity="secondary" [outlined]="true" (onClick)="openLessonPlanner()" />
+    <p-button
+      label="מערך שיעור"
+      icon="pi pi-star"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="openLessonPlanner()"
+    />
   </span>
-  <p-button label="אירוע אחר" icon="pi pi-bookmark" severity="secondary" [outlined]="true" (onClick)="openEventDialog()" />
+  <p-button
+    label="אירוע אחר"
+    icon="pi pi-bookmark"
+    severity="secondary"
+    [outlined]="true"
+    (onClick)="openEventDialog()"
+  />
   <p-button label="הוסף שיעור" icon="pi pi-plus" (onClick)="openAddLessonDialog()" />
 </app-page-header>
 
@@ -25,7 +38,12 @@
       <i class="pi pi-clock"></i>
       {{ pendingToMark().length }} שיעורים שהסתיימו וממתינים לסימון (התקיים / בוטל).
     </span>
-    <p-button label="סמן את הבא" icon="pi pi-check-circle" size="small" (onClick)="markNextPending()" />
+    <p-button
+      label="סמן את הבא"
+      icon="pi pi-check-circle"
+      size="small"
+      (onClick)="markNextPending()"
+    />
   </div>
 }
 
@@ -39,18 +57,37 @@
         {{ pendingAnswersCount() }} בקשות ממתינות לתשובה שלך.
       }
     </span>
-    <p-button label="פתח את הבקשה" icon="pi pi-arrow-left" size="small" (onClick)="openNextPendingRequest()" />
+    <p-button
+      label="פתח את הבקשה"
+      icon="pi pi-arrow-left"
+      size="small"
+      (onClick)="openNextPendingRequest()"
+    />
   </div>
 }
 
 <div class="calendar-legend">
-  <span class="flex align-items-center gap-1"><span class="legend-dot lesson-cal-scheduled"></span> מתוזמן</span>
-  <span class="flex align-items-center gap-1"><span class="legend-dot lesson-cal-completed"></span> התקיים</span>
-  <span class="flex align-items-center gap-1"><span class="legend-dot legend-dot-pending"></span> ממתין לאישור</span>
-  <span class="flex align-items-center gap-1"><span class="legend-dot lesson-cal-cancelled"></span> בוטל</span>
-  <span class="flex align-items-center gap-1"><span class="legend-dot lesson-cal-declined"></span> נדחה</span>
-  <span class="flex align-items-center gap-1"><span class="legend-dot lesson-cal-noshow"></span> לא הגיע</span>
-  <span class="flex align-items-center gap-1"><span class="legend-dot lesson-cal-personal"></span> אירוע אחר</span>
+  <span class="flex align-items-center gap-1"
+    ><span class="legend-dot lesson-cal-scheduled"></span> מתוזמן</span
+  >
+  <span class="flex align-items-center gap-1"
+    ><span class="legend-dot lesson-cal-completed"></span> התקיים</span
+  >
+  <span class="flex align-items-center gap-1"
+    ><span class="legend-dot legend-dot-pending"></span> ממתין לאישור</span
+  >
+  <span class="flex align-items-center gap-1"
+    ><span class="legend-dot lesson-cal-cancelled"></span> בוטל</span
+  >
+  <span class="flex align-items-center gap-1"
+    ><span class="legend-dot lesson-cal-declined"></span> נדחה</span
+  >
+  <span class="flex align-items-center gap-1"
+    ><span class="legend-dot lesson-cal-noshow"></span> לא הגיע</span
+  >
+  <span class="flex align-items-center gap-1"
+    ><span class="legend-dot lesson-cal-personal"></span> אירוע אחר</span
+  >
 </div>
 
 @if (availabilitySummary().length > 0) {
@@ -60,13 +97,19 @@
     type="button"
     class="availability-toggle"
     [attr.aria-expanded]="showAvailability()"
-    (click)="showAvailability.set(!showAvailability())">
-    <i class="pi" [class.pi-chevron-down]="!showAvailability()" [class.pi-chevron-up]="showAvailability()"></i>
+    (click)="showAvailability.set(!showAvailability())"
+  >
+    <i
+      class="pi"
+      [class.pi-chevron-down]="!showAvailability()"
+      [class.pi-chevron-up]="showAvailability()"
+    ></i>
     שעות זמינות
   </button>
   <div
     class="availability-summary align-items-center gap-2 flex-wrap mb-3 text-sm"
-    [class.availability-open]="showAvailability()">
+    [class.availability-open]="showAvailability()"
+  >
     <i class="pi pi-clock text-color-secondary"></i>
     <span class="text-color-secondary">שעות זמינות:</span>
     @for (slot of availabilitySummary(); track slot) {
@@ -85,7 +128,8 @@
     (eventClicked)="onEventClicked($event)"
     (slotSelected)="onSlotSelected($event)"
     (eventDropped)="onEventDropped($event)"
-    (eventResized)="onEventResized($event)" />
+    (eventResized)="onEventResized($event)"
+  />
 </div>
 
 <app-add-lesson-dialog
@@ -93,9 +137,15 @@
   [lessons]="lessons()"
   [availability]="availability()"
   [defaultDurationMinutes]="teacherDefaults().durationMinutes"
-  (saved)="loadLessons()" />
+  (saved)="loadLessons()"
+/>
 
-<p-dialog header="עדכון מועד שיעור" [(visible)]="showEditTimeDialog" [modal]="true" [style]="{ width: '420px' }">
+<p-dialog
+  header="עדכון מועד שיעור"
+  [(visible)]="showEditTimeDialog"
+  [modal]="true"
+  [style]="{ width: '420px' }"
+>
   <form [formGroup]="timeForm" (ngSubmit)="saveTime()">
     <div class="field">
       <label for="t-date">תאריך *</label>
@@ -107,7 +157,8 @@
         [appendTo]="'body'"
         styleClass="w-full"
         inputStyleClass="w-full"
-        [invalid]="isInvalid(timeForm.controls.date)" />
+        [invalid]="isInvalid(timeForm.controls.date)"
+      />
       @if (fieldError(timeForm.controls.date); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -124,10 +175,16 @@
           [appendTo]="'body'"
           styleClass="w-full"
           inputStyleClass="w-full"
-          [invalid]="isInvalid(timeForm.controls.startTime)">
+          [invalid]="isInvalid(timeForm.controls.startTime)"
+        >
           <ng-template pTemplate="footer">
             <div class="flex justify-content-end p-2 pt-0">
-              <p-button label="אישור שעה" icon="pi pi-check" size="small" (onClick)="tStart.toggle()" />
+              <p-button
+                label="אישור שעה"
+                icon="pi pi-check"
+                size="small"
+                (onClick)="tStart.toggle()"
+              />
             </div>
           </ng-template>
         </p-datepicker>
@@ -146,10 +203,16 @@
           [appendTo]="'body'"
           styleClass="w-full"
           inputStyleClass="w-full"
-          [invalid]="isInvalid(timeForm.controls.endTime)">
+          [invalid]="isInvalid(timeForm.controls.endTime)"
+        >
           <ng-template pTemplate="footer">
             <div class="flex justify-content-end p-2 pt-0">
-              <p-button label="אישור שעה" icon="pi pi-check" size="small" (onClick)="tEnd.toggle()" />
+              <p-button
+                label="אישור שעה"
+                icon="pi pi-check"
+                size="small"
+                (onClick)="tEnd.toggle()"
+              />
             </div>
           </ng-template>
         </p-datepicker>
@@ -159,11 +222,19 @@
       </div>
     </div>
     @if (timeForm.errors?.['dateRange'] && timeForm.controls.endTime.touched) {
-      <small role="alert" class="field-error block mt-1">שעת הסיום חייבת להיות אחרי שעת ההתחלה</small>
+      <small role="alert" class="field-error block mt-1"
+        >שעת הסיום חייבת להיות אחרי שעת ההתחלה</small
+      >
     }
 
     <div class="flex justify-content-end gap-2 mt-4">
-      <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="showEditTimeDialog.set(false)" type="button" />
+      <p-button
+        label="ביטול"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showEditTimeDialog.set(false)"
+        type="button"
+      />
       <p-button label="שמירה" icon="pi pi-check" type="submit" [loading]="savingTime()" />
     </div>
   </form>
@@ -172,14 +243,26 @@
 <app-complete-lesson-dialog
   [pending]="pendingToMark()"
   [suggestAmount]="suggestAmount"
-  (saved)="loadLessons()" />
+  (saved)="loadLessons()"
+/>
 
-<p-dialog header="פרטי שיעור" [(visible)]="showLessonDetailDialog" [modal]="true" [style]="{ width: '420px' }">
+<p-dialog
+  header="פרטי שיעור"
+  [(visible)]="showLessonDetailDialog"
+  [modal]="true"
+  [style]="{ width: '420px' }"
+>
   @if (selectedLesson(); as lesson) {
     <div class="flex flex-column gap-2">
       <div><strong>תלמיד:</strong> {{ lesson.studentName }}</div>
-      <div><strong>מועד:</strong> {{ lesson.startTime | ilDate: 'dd/MM/yyyy HH:mm' }} – {{ lesson.endTime | ilDate: 'HH:mm' }}</div>
-      <div><strong>סטטוס:</strong> <p-tag [value]="statusLabel(lesson.status)" [severity]="statusSeverity(lesson.status)" /></div>
+      <div>
+        <strong>מועד:</strong> {{ lesson.startTime | ilDate: 'dd/MM/yyyy HH:mm' }} –
+        {{ lesson.endTime | ilDate: 'HH:mm' }}
+      </div>
+      <div>
+        <strong>סטטוס:</strong>
+        <p-tag [value]="statusLabel(lesson.status)" [severity]="statusSeverity(lesson.status)" />
+      </div>
       @if (lesson.seriesId) {
         <div><p-tag value="🔁 שיעור חוזר" severity="info" /></div>
       }
@@ -189,7 +272,10 @@
       @if (lesson.paymentRequired) {
         <div>
           <strong>תשלום:</strong>
-          <p-tag [value]="lesson.isPaid ? 'שולם' : 'נדרש (' + lesson.amount + ' ₪)'" [severity]="lesson.isPaid ? 'success' : 'warn'" />
+          <p-tag
+            [value]="lesson.isPaid ? 'שולם' : 'נדרש (' + lesson.amount + ' ₪)'"
+            [severity]="lesson.isPaid ? 'success' : 'warn'"
+          />
         </div>
       }
       @if (requestedLessonConflict(); as clash) {
@@ -199,36 +285,83 @@
 
     <div class="flex justify-content-end gap-2 mt-4 flex-wrap">
       @if (lesson.status === LessonStatus.Requested) {
-        <p-button label="דחה" severity="danger" [outlined]="true" [loading]="busyRequestId() === lesson.id" (onClick)="lessonDetailDecline()" />
-        <p-button label="אשר" severity="success" [loading]="busyRequestId() === lesson.id" (onClick)="lessonDetailApprove()" />
+        <p-button
+          label="דחה"
+          severity="danger"
+          [outlined]="true"
+          [loading]="busyRequestId() === lesson.id"
+          (onClick)="lessonDetailDecline()"
+        />
+        <p-button
+          label="אשר"
+          severity="success"
+          [loading]="busyRequestId() === lesson.id"
+          (onClick)="lessonDetailApprove()"
+        />
       } @else if (lesson.status === LessonStatus.Scheduled) {
         @if (lesson.seriesId) {
-          <p-button label="בטל שיעורים חוזרים" severity="danger" [text]="true" (onClick)="openCancelSeriesDialog()" />
+          <p-button
+            label="בטל שיעורים חוזרים"
+            severity="danger"
+            [text]="true"
+            (onClick)="openCancelSeriesDialog()"
+          />
         }
         <p-button label="מחק" severity="danger" [text]="true" (onClick)="lessonDetailDelete()" />
-        <p-button label="עדכן מועד" severity="secondary" [outlined]="true" (onClick)="lessonDetailEditTime()" />
-        <p-button label="לא הגיע" severity="secondary" [outlined]="true" (onClick)="markNoShow(lesson)" />
-        <p-button label="התקיים (ללא תשלום)" severity="success" [outlined]="true" (onClick)="quickComplete(lesson)" />
+        <p-button
+          label="עדכן מועד"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="lessonDetailEditTime()"
+        />
+        <p-button
+          label="לא הגיע"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="markNoShow(lesson)"
+        />
+        <p-button
+          label="התקיים (ללא תשלום)"
+          severity="success"
+          [outlined]="true"
+          (onClick)="quickComplete(lesson)"
+        />
         <p-button label="סיום שיעור" severity="success" (onClick)="lessonDetailComplete()" />
       } @else {
-        <p-button label="סגירה" severity="secondary" [text]="true" (onClick)="showLessonDetailDialog.set(false)" />
+        <p-button
+          label="סגירה"
+          severity="secondary"
+          [text]="true"
+          (onClick)="showLessonDetailDialog.set(false)"
+        />
       }
     </div>
   }
 </p-dialog>
 
 <p-dialog
-  [header]="selectedChangeRequest()?.type === ChangeRequestType.Cancel ? 'בקשת ביטול שיעור' : 'בקשת שינוי מועד'"
+  [header]="
+    selectedChangeRequest()?.type === ChangeRequestType.Cancel
+      ? 'בקשת ביטול שיעור'
+      : 'בקשת שינוי מועד'
+  "
   [(visible)]="showChangeRequestDialog"
   [modal]="true"
-  [style]="{ width: '440px' }">
+  [style]="{ width: '440px' }"
+>
   @if (selectedChangeRequest(); as request) {
     <div class="flex flex-column gap-2">
       <div><strong>תלמיד:</strong> {{ request.studentName }}</div>
       <div><strong>הורה מבקש:</strong> {{ request.parentName }}</div>
-      <div><strong>מועד נוכחי:</strong> {{ request.lessonStartTime | ilDate: 'dd/MM/yyyy HH:mm' }} – {{ request.lessonEndTime | ilDate: 'HH:mm' }}</div>
+      <div>
+        <strong>מועד נוכחי:</strong> {{ request.lessonStartTime | ilDate: 'dd/MM/yyyy HH:mm' }} –
+        {{ request.lessonEndTime | ilDate: 'HH:mm' }}
+      </div>
       @if (request.type === ChangeRequestType.Reschedule && request.proposedStartTime) {
-        <div><strong>מועד מוצע:</strong> {{ request.proposedStartTime | ilDate: 'dd/MM/yyyy HH:mm' }} – {{ request.proposedEndTime | ilDate: 'HH:mm' }}</div>
+        <div>
+          <strong>מועד מוצע:</strong> {{ request.proposedStartTime | ilDate: 'dd/MM/yyyy HH:mm' }} –
+          {{ request.proposedEndTime | ilDate: 'HH:mm' }}
+        </div>
       }
       @if (request.reason) {
         <div><strong>סיבה:</strong> {{ request.reason }}</div>
@@ -238,20 +371,37 @@
       }
     </div>
     <div class="flex justify-content-end gap-2 mt-4">
-      <p-button label="דחה" severity="danger" [outlined]="true" [loading]="busyRequestId() === request.id" (onClick)="changeRequestDetailReject()" />
-      <p-button label="אשר" severity="success" [loading]="busyRequestId() === request.id" (onClick)="changeRequestDetailApprove()" />
+      <p-button
+        label="דחה"
+        severity="danger"
+        [outlined]="true"
+        [loading]="busyRequestId() === request.id"
+        (onClick)="changeRequestDetailReject()"
+      />
+      <p-button
+        label="אשר"
+        severity="success"
+        [loading]="busyRequestId() === request.id"
+        (onClick)="changeRequestDetailApprove()"
+      />
     </div>
   }
 </p-dialog>
 
-<p-dialog header="ביטול שיעורים חוזרים" [(visible)]="showCancelSeriesDialog" [modal]="true" [style]="{ width: '420px' }">
+<p-dialog
+  header="ביטול שיעורים חוזרים"
+  [(visible)]="showCancelSeriesDialog"
+  [modal]="true"
+  [style]="{ width: '420px' }"
+>
   <p class="mt-0">הפעולה תפסיק את יצירת השיעורים החדשים מהסדרה הזו.</p>
   <div class="field flex align-items-center gap-2">
     <p-checkbox
       inputId="cs-deleteFuture"
       [binary]="true"
       [ngModel]="cancelSeriesDeleteFuture()"
-      (ngModelChange)="cancelSeriesDeleteFuture.set($event)" />
+      (ngModelChange)="cancelSeriesDeleteFuture.set($event)"
+    />
     <label for="cs-deleteFuture" class="m-0">
       @if (futureOccurrencesOfSeries() === 1) {
         למחוק גם את השיעור העתידי שכבר נקבע
@@ -267,8 +417,18 @@
   }
 
   <div class="flex justify-content-end gap-2 mt-4">
-    <p-button label="סגירה" severity="secondary" [text]="true" (onClick)="showCancelSeriesDialog.set(false)" />
-    <p-button label="בטל סדרה" severity="danger" [loading]="cancellingSeries()" (onClick)="confirmCancelSeries()" />
+    <p-button
+      label="סגירה"
+      severity="secondary"
+      [text]="true"
+      (onClick)="showCancelSeriesDialog.set(false)"
+    />
+    <p-button
+      label="בטל סדרה"
+      severity="danger"
+      [loading]="cancellingSeries()"
+      (onClick)="confirmCancelSeries()"
+    />
   </div>
 </p-dialog>
 

@@ -17,14 +17,14 @@ const error = (id: string, extra: Partial<AdminError> = {}): AdminError => ({
   method: 'GET',
   userEmail: 'teacher@example.com',
   isHandled: false,
-  ...extra
+  ...extra,
 });
 
 const detail = (id: string, extra: Partial<AdminErrorDetail> = {}): AdminErrorDetail => ({
   ...error(id),
   detail: 'at Talmidon.Api.LessonsController.Get()',
   tenantId: 't1',
-  ...extra
+  ...extra,
 });
 
 /** יומן התקלות: מגיעים לתקלה לפי הקוד שהמשתמשת ראתה, פותחים את פרטיה ומעתיקים אותם. */
@@ -37,15 +37,15 @@ describe('AdminErrorsComponent', () => {
     service = {
       listErrors: vi.fn(() => of([error('a'), error('b')])),
       getError: vi.fn((id: string) => of(detail(id))),
-      markErrorHandled: vi.fn(() => of(undefined))
+      markErrorHandled: vi.fn(() => of(undefined)),
     };
     toast = { add: vi.fn() };
     TestBed.configureTestingModule({
       imports: [AdminErrorsComponent],
       providers: [
         { provide: AdminService, useValue: service },
-        { provide: MessageService, useValue: toast }
-      ]
+        { provide: MessageService, useValue: toast },
+      ],
     });
     component = TestBed.createComponent(AdminErrorsComponent).componentInstance;
     component.ngOnInit();
@@ -55,7 +55,7 @@ describe('AdminErrorsComponent', () => {
 
   it('נפתח על התקלות שלא טופלו, בלי חיפוש', () => {
     expect(service.listErrors).toHaveBeenCalledWith(false, '');
-    expect(component['rows']().map(r => r.id)).toEqual(['a', 'b']);
+    expect(component['rows']().map((r) => r.id)).toEqual(['a', 'b']);
     expect(component['loading']()).toBe(false);
   });
 
@@ -74,7 +74,9 @@ describe('AdminErrorsComponent', () => {
     service.listErrors.mockReturnValue(throwError(() => new Error('x')));
     component['load']();
     expect(component['loading']()).toBe(false);
-    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'טעינת התקלות נכשלה.' }));
+    expect(toast.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', detail: 'טעינת התקלות נכשלה.' }),
+    );
   });
 
   it('פתיחת תקלה טוענת את עקבת המחסנית; לחיצה שנייה סוגרת', () => {
@@ -103,7 +105,9 @@ describe('AdminErrorsComponent', () => {
   it('פרטים שלא נטענו — הודעה', () => {
     service.getError.mockReturnValue(throwError(() => new Error('x')));
     component['toggle'](error('a'));
-    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ detail: 'טעינת פרטי התקלה נכשלה.' }));
+    expect(toast.add).toHaveBeenCalledWith(
+      expect.objectContaining({ detail: 'טעינת פרטי התקלה נכשלה.' }),
+    );
   });
 
   it('טעינה מחדש סוגרת את התקלה הפתוחה', () => {
@@ -134,20 +138,24 @@ describe('AdminErrorsComponent', () => {
       component['copy'](detail('a'));
       await Promise.resolve();
 
-      expect(writeText).toHaveBeenCalledWith([
-        'קוד תקלה: ERR-a',
-        'מתי: 2026-03-01T10:00:00Z',
-        'מה: NullReferenceException — Object reference not set',
-        'איפה: GET /api/lessons',
-        'מי: teacher@example.com',
-        '',
-        'at Talmidon.Api.LessonsController.Get()'
-      ].join('\n'));
+      expect(writeText).toHaveBeenCalledWith(
+        [
+          'קוד תקלה: ERR-a',
+          'מתי: 2026-03-01T10:00:00Z',
+          'מה: NullReferenceException — Object reference not set',
+          'איפה: GET /api/lessons',
+          'מי: teacher@example.com',
+          '',
+          'at Talmidon.Api.LessonsController.Get()',
+        ].join('\n'),
+      );
       expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success' }));
     });
 
     it('תקלה של משימת רקע — בלי שורת "מי" ובלי רווחים מיותרים ב"איפה"', () => {
-      component['copy'](detail('a', { method: null, path: 'LessonReminderJob', userEmail: null, detail: null }));
+      component['copy'](
+        detail('a', { method: null, path: 'LessonReminderJob', userEmail: null, detail: null }),
+      );
 
       const text = writeText.mock.calls[0][0] as string;
       expect(text.split('\n')).toContain('איפה: LessonReminderJob');

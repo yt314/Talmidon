@@ -54,7 +54,7 @@ export interface LessonAmountSuggestion {
 export function suggestLessonAmountDetailed(
   durationMinutes: number,
   pricing: TeacherPricing,
-  student?: StudentPricing | null
+  student?: StudentPricing | null,
 ): LessonAmountSuggestion {
   const studentPrice = student?.pricePerLesson;
 
@@ -67,7 +67,7 @@ export function suggestLessonAmountDetailed(
       return {
         amount: toAgorot((studentPrice * durationMinutes) / studentDuration),
         source: 'student-prorated',
-        durationMinutes
+        durationMinutes,
       };
     }
   }
@@ -84,7 +84,7 @@ export function suggestLessonAmountDetailed(
   return {
     amount: toAgorot((pricing.pricePerHour * durationMinutes) / 60),
     source: 'prorated',
-    durationMinutes
+    durationMinutes,
   };
 }
 
@@ -92,7 +92,7 @@ export function suggestLessonAmountDetailed(
 export function suggestLessonAmount(
   durationMinutes: number,
   pricing: TeacherPricing,
-  student?: StudentPricing | null
+  student?: StudentPricing | null,
 ): number {
   return suggestLessonAmountDetailed(durationMinutes, pricing, student).amount;
 }

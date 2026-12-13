@@ -17,8 +17,8 @@ describe('DataExportComponent', () => {
       imports: [DataExportComponent],
       providers: [
         { provide: DataExportService, useValue: { download } },
-        { provide: MessageService, useValue: toast }
-      ]
+        { provide: MessageService, useValue: toast },
+      ],
     });
     const fixture = TestBed.createComponent(DataExportComponent);
     component = fixture.componentInstance;
@@ -26,12 +26,12 @@ describe('DataExportComponent', () => {
   });
 
   it('כפתור לכל אחד משלושת הקבצים', () => {
-    expect(component['items'].map(i => i.kind)).toEqual(['students', 'lessons', 'payments']);
+    expect(component['items'].map((i) => i.kind)).toEqual(['students', 'lessons', 'payments']);
   });
 
   it('הכפתור שנלחץ טוען עד שההורדה מסתיימת', async () => {
     let finish!: () => void;
-    download.mockReturnValue(new Promise<void>(resolve => (finish = resolve)));
+    download.mockReturnValue(new Promise<void>((resolve) => (finish = resolve)));
 
     component['download']('lessons');
     expect(download).toHaveBeenCalledWith('lessons', {});
@@ -49,7 +49,7 @@ describe('DataExportComponent', () => {
 
     await vi.waitFor(() => expect(component['busy']()).toBeNull());
     expect(toast.add).toHaveBeenCalledWith(
-      expect.objectContaining({ severity: 'error', detail: 'ההורדה נכשלה. נסי שוב.' })
+      expect.objectContaining({ severity: 'error', detail: 'ההורדה נכשלה. נסי שוב.' }),
     );
   });
 
@@ -61,10 +61,18 @@ describe('DataExportComponent', () => {
     component['download']('payments');
     component['download']('students');
 
-    expect(download).toHaveBeenNthCalledWith(1, 'lessons', { from: '2025-01-01', to: '2025-12-31' });
-    expect(download).toHaveBeenNthCalledWith(2, 'payments', { from: '2025-01-01', to: '2025-12-31' });
+    expect(download).toHaveBeenNthCalledWith(1, 'lessons', {
+      from: '2025-01-01',
+      to: '2025-12-31',
+    });
+    expect(download).toHaveBeenNthCalledWith(2, 'payments', {
+      from: '2025-01-01',
+      to: '2025-12-31',
+    });
     expect(download).toHaveBeenNthCalledWith(3, 'students', {});
-    expect(component['rangeSummary']()).toBe('שיעורים ותשלומים מ-01/01/2025 עד 31/12/2025, כולל שני הימים.');
+    expect(component['rangeSummary']()).toBe(
+      'שיעורים ותשלומים מ-01/01/2025 עד 31/12/2025, כולל שני הימים.',
+    );
   });
 
   it('קצה אחד בלבד נשלח לבד', () => {
@@ -81,7 +89,10 @@ describe('DataExportComponent', () => {
     vi.setSystemTime(new Date(2026, 11, 11));
     try {
       component['setYear'](-1);
-      expect([component['from'](), component['to']()]).toEqual([new Date(2025, 0, 1), new Date(2025, 11, 31)]);
+      expect([component['from'](), component['to']()]).toEqual([
+        new Date(2025, 0, 1),
+        new Date(2025, 11, 31),
+      ]);
 
       component['setYear'](0);
       expect(component['from']()).toEqual(new Date(2026, 0, 1));

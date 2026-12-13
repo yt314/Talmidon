@@ -12,7 +12,9 @@ describe('MessagesService', () => {
   let http: HttpTestingController;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     service = TestBed.inject(MessagesService);
     http = TestBed.inject(HttpTestingController);
   });
@@ -40,7 +42,13 @@ describe('MessagesService', () => {
     });
 
     it('פתיחת שיחה ותשובה בה', () => {
-      const request = { studentId: 's1', counterpartRole: 1, counterpartId: 'p1', subject: 'שיעורי בית', body: 'שלום' };
+      const request = {
+        studentId: 's1',
+        counterpartRole: 1,
+        counterpartId: 'p1',
+        subject: 'שיעורי בית',
+        body: 'שלום',
+      };
       expectCall(service.startThread(request), 'POST', base, request);
       expectCall(service.teacherReply('t1', 'תודה'), 'POST', `${base}/t1/reply`, { body: 'תודה' });
     });
@@ -59,7 +67,12 @@ describe('MessagesService', () => {
     });
 
     it('פתיחת שיחה ותשובה בה', () => {
-      const request = { studentId: null, relatedNoteId: 'n1', subject: 'שאלה', body: 'מה עם השיעור?' };
+      const request = {
+        studentId: null,
+        relatedNoteId: 'n1',
+        subject: 'שאלה',
+        body: 'מה עם השיעור?',
+      };
       expectCall(service.startMyThread(request), 'POST', `${base}/mine`, request);
       expectCall(service.myReply('t1', 'תודה'), 'POST', `${base}/mine/t1/reply`, { body: 'תודה' });
     });

@@ -27,7 +27,10 @@ describe('IdleLogoutService', () => {
     signedIn = signal(true);
     logout = vi.fn(() => signedIn.set(false));
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: AuthService, useValue: { isAuthenticated: signedIn, logout } }]
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { isAuthenticated: signedIn, logout } },
+      ],
     });
     navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     service = TestBed.inject(IdleLogoutService);

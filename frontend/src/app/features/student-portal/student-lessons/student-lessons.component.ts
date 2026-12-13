@@ -1,4 +1,3 @@
-
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -15,7 +14,12 @@ import { extractErrorMessage } from '../../../core/http/extract-error-message';
 import { PageHeaderComponent } from '../../../shared/ui/page-header.component';
 import { CalendarEventExtendedProps } from '../../../shared/calendar/lesson-calendar.model';
 import { LessonCalendarComponent } from '../../../shared/calendar/lesson-calendar.component';
-import { LESSON_STATUS_CLASS, LESSON_STATUS_LABELS, LESSON_STATUS_SEVERITY, LessonStatus } from '../../lessons/lessons.models';
+import {
+  LESSON_STATUS_CLASS,
+  LESSON_STATUS_LABELS,
+  LESSON_STATUS_SEVERITY,
+  LessonStatus,
+} from '../../lessons/lessons.models';
 import { StudentLesson } from '../student-portal.models';
 import { StudentPortalService } from '../student-portal.service';
 import { IsraelDatePipe } from '../../../core/i18n/israel-date.pipe';
@@ -23,15 +27,19 @@ import { RestoreFocusOnCloseDirective } from '../../../shared/a11y/restore-focus
 
 @Component({
   selector: 'app-student-lessons',
-  imports: [ ReactiveFormsModule,
+  imports: [
+    ReactiveFormsModule,
     ButtonModule,
     DatePickerModule,
     DialogModule,
     TagModule,
     TextareaModule,
     LessonCalendarComponent,
-    PageHeaderComponent, IsraelDatePipe, RestoreFocusOnCloseDirective],
-  templateUrl: './student-lessons.component.html'
+    PageHeaderComponent,
+    IsraelDatePipe,
+    RestoreFocusOnCloseDirective,
+  ],
+  templateUrl: './student-lessons.component.html',
 })
 export class StudentLessonsComponent implements OnInit {
   private readonly portalService = inject(StudentPortalService);
@@ -57,13 +65,13 @@ export class StudentLessonsComponent implements OnInit {
     {
       startTime: this.fb.control<Date | null>(null, Validators.required),
       endTime: this.fb.control<Date | null>(null, Validators.required),
-      reason: ['', [Validators.maxLength(1000)]]
+      reason: ['', [Validators.maxLength(1000)]],
     },
-    { validators: endAfterStartValidator('startTime', 'endTime') }
+    { validators: endAfterStartValidator('startTime', 'endTime') },
   );
 
   protected readonly calendarEvents = computed<EventInput[]>(() =>
-    this.lessons().map(lesson => {
+    this.lessons().map((lesson) => {
       const statusClass = LESSON_STATUS_CLASS[lesson.status];
       const extendedProps: CalendarEventExtendedProps = { kind: 'lesson', refId: lesson.id };
       return {
@@ -71,10 +79,13 @@ export class StudentLessonsComponent implements OnInit {
         title: this.statusLabel(lesson.status),
         start: lesson.startTime,
         end: lesson.endTime,
-        className: lesson.status === LessonStatus.Cancelled ? `${statusClass} lesson-cal-muted` : statusClass,
-        extendedProps
+        className:
+          lesson.status === LessonStatus.Cancelled
+            ? `${statusClass} lesson-cal-muted`
+            : statusClass,
+        extendedProps,
       };
-    })
+    }),
   );
 
   ngOnInit(): void {
@@ -86,11 +97,11 @@ export class StudentLessonsComponent implements OnInit {
 
   private load(): void {
     this.portalService.mySchedule().subscribe({
-      next: lessons => {
+      next: (lessons) => {
         this.lessons.set(lessons);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 
@@ -120,7 +131,7 @@ export class StudentLessonsComponent implements OnInit {
       .requestLesson({
         startTime: raw.startTime!.toISOString(),
         endTime: raw.endTime!.toISOString(),
-        reason: raw.reason.trim() || null
+        reason: raw.reason.trim() || null,
       })
       .subscribe({
         next: () => {
@@ -129,19 +140,19 @@ export class StudentLessonsComponent implements OnInit {
           this.messageService.add({ severity: 'success', summary: 'הבקשה נשלחה למורה' });
           this.load();
         },
-        error: err => {
+        error: (err) => {
           this.savingRequest.set(false);
           this.messageService.add({
             severity: 'error',
             summary: 'שגיאה',
-            detail: extractErrorMessage(err, 'שליחת הבקשה נכשלה.')
+            detail: extractErrorMessage(err, 'שליחת הבקשה נכשלה.'),
           });
-        }
+        },
       });
   }
 
   onEventClicked(props: CalendarEventExtendedProps): void {
-    const lesson = this.lessons().find(l => l.id === props.refId);
+    const lesson = this.lessons().find((l) => l.id === props.refId);
     if (!lesson) return;
     this.selectedLesson.set(lesson);
     this.showLessonDetailDialog.set(true);

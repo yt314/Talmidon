@@ -1,5 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  Router,
+  RouterStateSnapshot,
+  UrlTree,
+  provideRouter,
+} from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { authGuard, roleGuard } from './auth.guard';
 import { Role } from './auth.models';
@@ -21,22 +27,24 @@ describe('authGuard / roleGuard', () => {
           useValue: {
             isAuthenticated: () => signedIn,
             hasRole: (role: Role) => roles.includes(role),
-            homePath: () => (roles.includes('Parent') ? '/parent' : '/app/dashboard')
-          }
-        }
-      ]
+            homePath: () => (roles.includes('Parent') ? '/parent' : '/app/dashboard'),
+          },
+        },
+      ],
     });
   });
 
   const run = (guard: typeof authGuard, url: string) =>
-    TestBed.runInInjectionContext(() => guard({} as ActivatedRouteSnapshot, { url } as RouterStateSnapshot));
+    TestBed.runInInjectionContext(() =>
+      guard({} as ActivatedRouteSnapshot, { url } as RouterStateSnapshot),
+    );
 
   const serialize = (result: unknown) => TestBed.inject(Router).serializeUrl(result as UrlTree);
 
   /** קישור מתוך מייל ("לצפייה בפנייה") צריך להוביל לפנייה גם אחרי ההתחברות. */
   it('מי שאינה מחוברת נשלחת להתחברות, עם הכתובת שרצתה להגיע אליה', () => {
     expect(serialize(run(authGuard, '/app/contact-requests?id=7'))).toBe(
-      '/login?returnUrl=%2Fapp%2Fcontact-requests%3Fid%3D7'
+      '/login?returnUrl=%2Fapp%2Fcontact-requests%3Fid%3D7',
     );
   });
 
@@ -59,6 +67,8 @@ describe('authGuard / roleGuard', () => {
   });
 
   it('roleGuard שולח את מי שאינה מחוברת להתחברות, וזוכר את היעד', () => {
-    expect(serialize(run(roleGuard(['Teacher']), '/app/students'))).toBe('/login?returnUrl=%2Fapp%2Fstudents');
+    expect(serialize(run(roleGuard(['Teacher']), '/app/students'))).toBe(
+      '/login?returnUrl=%2Fapp%2Fstudents',
+    );
   });
 });

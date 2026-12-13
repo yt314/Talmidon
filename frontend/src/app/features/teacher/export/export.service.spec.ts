@@ -12,11 +12,15 @@ describe('DataExportService', () => {
   let clicked: HTMLAnchorElement[];
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     service = TestBed.inject(DataExportService);
     http = TestBed.inject(HttpTestingController);
     clicked = [];
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
       clicked.push(this);
     });
     URL.createObjectURL = vi.fn(() => 'blob:test');
@@ -29,9 +33,9 @@ describe('DataExportService', () => {
   });
 
   function respond(url: string, disposition?: string): void {
-    const request = http.expectOne(r => r.urlWithParams === url);
+    const request = http.expectOne((r) => r.urlWithParams === url);
     request.flush(new Blob(['a,b']), {
-      headers: disposition ? { 'Content-Disposition': disposition } : {}
+      headers: disposition ? { 'Content-Disposition': disposition } : {},
     });
   }
 
@@ -59,7 +63,7 @@ describe('DataExportService', () => {
     const done = service.download('payments', { from: '2025-01-01', to: '2025-12-31' });
     respond(
       `${environment.apiUrl}/export/payments.csv?from=2025-01-01&to=2025-12-31`,
-      `attachment; filename="talmidon-payments-2025-01-01_2025-12-31.csv"; filename*=UTF-8''${encodeURIComponent('תלמידון - תשלומים - 2025-01-01 עד 2025-12-31.csv')}`
+      `attachment; filename="talmidon-payments-2025-01-01_2025-12-31.csv"; filename*=UTF-8''${encodeURIComponent('תלמידון - תשלומים - 2025-01-01 עד 2025-12-31.csv')}`,
     );
     await done;
 
@@ -76,7 +80,9 @@ describe('DataExportService', () => {
 
   it('כשההורדה נכשלת — ההבטחה נדחית ושום קובץ לא נשמר', async () => {
     const done = service.download('students');
-    http.expectOne(`${environment.apiUrl}/export/students.csv`).flush(null, { status: 500, statusText: 'Error' });
+    http
+      .expectOne(`${environment.apiUrl}/export/students.csv`)
+      .flush(null, { status: 500, statusText: 'Error' });
 
     await expect(done).rejects.toBeTruthy();
     expect(clicked).toHaveLength(0);

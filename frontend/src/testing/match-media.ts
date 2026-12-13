@@ -16,7 +16,7 @@ export function stubMatchMedia(matches = false): void {
       removeEventListener: vi.fn(),
       addListener: vi.fn(),
       removeListener: vi.fn(),
-      dispatchEvent: vi.fn(() => false)
-    }))
+      dispatchEvent: vi.fn(() => false),
+    })),
   });
 }

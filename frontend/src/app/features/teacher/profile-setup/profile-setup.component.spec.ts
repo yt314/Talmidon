@@ -9,16 +9,32 @@ import { ProfileSetupService } from './profile-setup.service';
 import { ProfileSetupComponent } from './profile-setup.component';
 
 const existing = {
-  id: 't1', fullName: 'מורה', phone: null, contactEmail: null, city: null, neighborhood: null, bio: null,
-  defaultPricePerLesson: 0, pricePer45Minutes: 110, pricePer30Minutes: null, defaultDurationMinutes: 45,
-  rulesText: 'ביטול עד 24 שעות', isPublic: false, subjects: [], photoVersion: null,
-  isProfileComplete: false, acceptingStudents: true
+  id: 't1',
+  fullName: 'מורה',
+  phone: null,
+  contactEmail: null,
+  city: null,
+  neighborhood: null,
+  bio: null,
+  defaultPricePerLesson: 0,
+  pricePer45Minutes: 110,
+  pricePer30Minutes: null,
+  defaultDurationMinutes: 45,
+  rulesText: 'ביטול עד 24 שעות',
+  isPublic: false,
+  subjects: [],
+  photoVersion: null,
+  isProfileComplete: false,
+  acceptingStudents: true,
 } as TeacherProfile;
 
 /** מסך ההקמה הראשון של מורה: תחומים, מחיר ודרך ליצור קשר. */
 describe('ProfileSetupComponent', () => {
   let component: ProfileSetupComponent;
-  let service: Record<'getMyProfile' | 'subjectSuggestions' | 'setSubjects' | 'updateMyProfile', ReturnType<typeof vi.fn>>;
+  let service: Record<
+    'getMyProfile' | 'subjectSuggestions' | 'setSubjects' | 'updateMyProfile',
+    ReturnType<typeof vi.fn>
+  >;
   let setup: Record<'markComplete' | 'skip', ReturnType<typeof vi.fn>>;
   let navigate: ReturnType<typeof vi.fn>;
 
@@ -27,7 +43,7 @@ describe('ProfileSetupComponent', () => {
       getMyProfile: vi.fn(() => of(existing)),
       subjectSuggestions: vi.fn(() => of([])),
       setSubjects: vi.fn(() => of([])),
-      updateMyProfile: vi.fn(() => of(undefined))
+      updateMyProfile: vi.fn(() => of(undefined)),
     };
     setup = { markComplete: vi.fn(), skip: vi.fn() };
     navigate = vi.fn();
@@ -37,8 +53,8 @@ describe('ProfileSetupComponent', () => {
         MessageService,
         { provide: TeacherProfileService, useValue: service },
         { provide: ProfileSetupService, useValue: setup },
-        { provide: Router, useValue: { navigate } }
-      ]
+        { provide: Router, useValue: { navigate } },
+      ],
     });
     component = TestBed.createComponent(ProfileSetupComponent).componentInstance;
     component.ngOnInit();
@@ -69,10 +85,16 @@ describe('ProfileSetupComponent', () => {
     component.save();
 
     expect(service.setSubjects).toHaveBeenCalledWith(['מתמטיקה']);
-    expect(service.updateMyProfile).toHaveBeenCalledWith(expect.objectContaining({
-      defaultPricePerLesson: 150, phone: '0501234567', isPublic: true,
-      pricePer45Minutes: 110, defaultDurationMinutes: 45, rulesText: 'ביטול עד 24 שעות'
-    }));
+    expect(service.updateMyProfile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        defaultPricePerLesson: 150,
+        phone: '0501234567',
+        isPublic: true,
+        pricePer45Minutes: 110,
+        defaultDurationMinutes: 45,
+        rulesText: 'ביטול עד 24 שעות',
+      }),
+    );
     expect(setup.markComplete).toHaveBeenCalled();
     expect(navigate).toHaveBeenCalledWith(['/app/dashboard']);
   });

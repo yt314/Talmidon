@@ -35,10 +35,11 @@ type RecipientOption = MessageRecipient & { label: string };
     EmptyStateComponent,
     PageHeaderComponent,
     ThreadListComponent,
-    ConversationComponent
-  , RestoreFocusOnCloseDirective],
+    ConversationComponent,
+    RestoreFocusOnCloseDirective,
+  ],
   templateUrl: './messages.component.html',
-  styleUrls: ['./messages.scss', './messages-screen.scss']
+  styleUrls: ['./messages.scss', './messages-screen.scss'],
 })
 export class MessagesComponent implements OnInit {
   private readonly service = inject(MessagesService);
@@ -58,11 +59,11 @@ export class MessagesComponent implements OnInit {
 
   protected readonly filterOptions = [
     { label: 'הכול', value: true },
-    { label: 'פתוחות', value: false }
+    { label: 'פתוחות', value: false },
   ];
 
   protected readonly visible = computed(() =>
-    this.showClosed() ? this.threads() : this.threads().filter(t => !t.isClosed)
+    this.showClosed() ? this.threads() : this.threads().filter((t) => !t.isClosed),
   );
 
   // ----- שיחה חדשה -----
@@ -85,12 +86,12 @@ export class MessagesComponent implements OnInit {
 
   protected open(thread: ThreadSummary): void {
     this.service.thread(thread.id).subscribe({
-      next: detail => {
+      next: (detail) => {
         this.selected.set(detail);
         // הסימון כנקרא קורה בשרת בעת הפתיחה — מיישרים כאן את הרשימה בלי לטעון אותה שוב
-        this.threads.update(list => markRead(list, detail.id));
+        this.threads.update((list) => markRead(list, detail.id));
       },
-      error: err => this.fail(err, 'לא הצלחנו לפתוח את השיחה.')
+      error: (err) => this.fail(err, 'לא הצלחנו לפתוח את השיחה.'),
     });
   }
 
@@ -104,16 +105,18 @@ export class MessagesComponent implements OnInit {
 
     this.sending.set(true);
     this.service.teacherReply(thread.id, body).subscribe({
-      next: message => {
+      next: (message) => {
         this.sending.set(false);
         this.conversation()?.clearDraft();
         this.selected.set({ ...thread, isClosed: false, messages: [...thread.messages, message] });
-        this.threads.update(list => moveToTop(withSentMessage(list, thread.id, message, MessageAuthor.Teacher), thread.id));
+        this.threads.update((list) =>
+          moveToTop(withSentMessage(list, thread.id, message, MessageAuthor.Teacher), thread.id),
+        );
       },
-      error: err => {
+      error: (err) => {
         this.sending.set(false);
         this.fail(err, 'ההודעה לא נשלחה.');
-      }
+      },
     });
   }
 
@@ -124,9 +127,11 @@ export class MessagesComponent implements OnInit {
     this.service.setClosed(thread.id, closed).subscribe({
       next: () => {
         this.selected.set({ ...thread, isClosed: closed });
-        this.threads.update(list => list.map(t => (t.id === thread.id ? { ...t, isClosed: closed } : t)));
+        this.threads.update((list) =>
+          list.map((t) => (t.id === thread.id ? { ...t, isClosed: closed } : t)),
+        );
       },
-      error: err => this.fail(err, 'העדכון נכשל.')
+      error: (err) => this.fail(err, 'העדכון נכשל.'),
     });
   }
 
@@ -134,8 +139,9 @@ export class MessagesComponent implements OnInit {
     this.composeOpen.set(true);
     if (this.recipients().length === 0) {
       this.service.recipients().subscribe({
-        next: list => this.recipients.set(list.map(r => ({ ...r, label: MessagesComponent.label(r) }))),
-        error: err => this.fail(err, 'לא הצלחנו לטעון את רשימת הנמענים.')
+        next: (list) =>
+          this.recipients.set(list.map((r) => ({ ...r, label: MessagesComponent.label(r) }))),
+        error: (err) => this.fail(err, 'לא הצלחנו לטעון את רשימת הנמענים.'),
       });
     }
   }
@@ -153,10 +159,10 @@ export class MessagesComponent implements OnInit {
         counterpartRole: to.role,
         counterpartId: to.id,
         subject,
-        body
+        body,
       })
       .subscribe({
-        next: detail => {
+        next: (detail) => {
           this.sending.set(false);
           this.composeOpen.set(false);
           this.subject.set('');
@@ -166,30 +172,33 @@ export class MessagesComponent implements OnInit {
           this.load();
           this.toast.add({ severity: 'success', summary: 'נשלח', detail: 'ההודעה נשלחה.' });
         },
-        error: err => {
+        error: (err) => {
           this.sending.set(false);
           this.fail(err, 'ההודעה לא נשלחה.');
-        }
+        },
       });
   }
 
   private load(openId: string | null = null): void {
     this.loading.set(true);
     this.service.inbox().subscribe({
-      next: list => {
+      next: (list) => {
         this.threads.set(list);
         this.loading.set(false);
         if (openId) {
-          const match = list.find(t => t.id === openId);
+          const match = list.find((t) => t.id === openId);
           if (match) this.open(match);
         }
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 
-
   private fail(err: unknown, fallback: string): void {
-    this.toast.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, fallback) });
+    this.toast.add({
+      severity: 'error',
+      summary: 'שגיאה',
+      detail: extractErrorMessage(err, fallback),
+    });
   }
 }

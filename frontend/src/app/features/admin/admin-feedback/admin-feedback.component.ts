@@ -19,14 +19,17 @@ import { IsraelDatePipe } from '../../../core/i18n/israel-date.pipe';
  */
 @Component({
   selector: 'app-admin-feedback',
-  imports: [ FormsModule,
+  imports: [
+    FormsModule,
     ButtonModule,
     CardModule,
     TagModule,
     ToggleSwitchModule,
     EmptyStateComponent,
-    PageHeaderComponent, IsraelDatePipe],
-  templateUrl: './admin-feedback.component.html'
+    PageHeaderComponent,
+    IsraelDatePipe,
+  ],
+  templateUrl: './admin-feedback.component.html',
 })
 export class AdminFeedbackComponent implements OnInit {
   private readonly admin = inject(AdminService);
@@ -43,30 +46,30 @@ export class AdminFeedbackComponent implements OnInit {
   protected load(): void {
     this.loading.set(true);
     this.admin.listFeedback(this.includeHandled).subscribe({
-      next: rows => {
+      next: (rows) => {
         this.rows.set(rows);
         this.loading.set(false);
       },
-      error: err => {
+      error: (err) => {
         this.loading.set(false);
         this.messageService.add({
           severity: 'error',
           summary: 'שגיאה',
-          detail: extractErrorMessage(err, 'טעינת ההודעות נכשלה.')
+          detail: extractErrorMessage(err, 'טעינת ההודעות נכשלה.'),
         });
-      }
+      },
     });
   }
 
   protected setHandled(row: AdminSiteFeedback, handled: boolean): void {
     this.admin.markFeedbackHandled(row.id, handled).subscribe({
       next: () => this.load(),
-      error: err =>
+      error: (err) =>
         this.messageService.add({
           severity: 'error',
           summary: 'שגיאה',
-          detail: extractErrorMessage(err, 'העדכון נכשל.')
-        })
+          detail: extractErrorMessage(err, 'העדכון נכשל.'),
+        }),
     });
   }
 }

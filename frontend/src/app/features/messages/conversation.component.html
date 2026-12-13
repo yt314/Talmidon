@@ -6,7 +6,8 @@
       [text]="true"
       styleClass="conversation-back"
       ariaLabel="חזרה לרשימה"
-      (onClick)="back.emit()" />
+      (onClick)="back.emit()"
+    />
 
     <div class="conversation-title">
       <h2>{{ thread().subject }}</h2>
@@ -29,7 +30,8 @@
         [pTooltip]="thread().isClosed ? 'החזרה לטיפול' : 'סימון כטופל'"
         tooltipPosition="bottom"
         [ariaLabel]="thread().isClosed ? 'החזרה לטיפול' : 'סימון כטופל'"
-        (onClick)="toggleClosed.emit(!thread().isClosed)" />
+        (onClick)="toggleClosed.emit(!thread().isClosed)"
+      />
     }
   </header>
 
@@ -59,12 +61,14 @@
       maxlength="4000"
       [ngModel]="draft()"
       (ngModelChange)="draft.set($event)"
-      name="draft"></textarea>
+      name="draft"
+    ></textarea>
     <p-button
       type="submit"
       icon="pi pi-send"
       label="שליחה"
       [loading]="sending()"
-      [disabled]="draft().trim().length === 0" />
+      [disabled]="draft().trim().length === 0"
+    />
   </form>
 </section>

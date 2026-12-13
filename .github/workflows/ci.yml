@@ -124,6 +124,11 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      # Formatting is checked, not fixed: run `npm run format` in frontend/ before pushing.
+      - name: Formatting
+        working-directory: frontend
+        run: npm run format:check
+
       - name: Build
         working-directory: frontend
         run: npm run build

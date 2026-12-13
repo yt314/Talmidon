@@ -25,7 +25,8 @@ function toInternational(phone: string | null | undefined): string | null {
   // 0XX... (מקומי) → 972XX...
   if (digits.startsWith('0')) digits = `972${digits.slice(1)}`;
   // מספר ללא קידומת מדינה שנראה כמו נייד ישראלי (5XXXXXXXX)
-  else if (!digits.startsWith('972') && digits.length === 9 && digits.startsWith('5')) digits = `972${digits}`;
+  else if (!digits.startsWith('972') && digits.length === 9 && digits.startsWith('5'))
+    digits = `972${digits}`;
 
   // מספר בינלאומי סביר
   return digits.length >= 11 && digits.length <= 15 ? digits : null;

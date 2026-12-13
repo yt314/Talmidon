@@ -18,7 +18,7 @@ export function shuffle<T>(items: readonly T[]): T[] {
 const RANGES: Record<Difficulty, { max: number; ops: string[] }> = {
   easy: { max: 10, ops: ['+', '-'] },
   medium: { max: 20, ops: ['+', '-', '×'] },
-  hard: { max: 12, ops: ['+', '-', '×', ':'] }
+  hard: { max: 12, ops: ['+', '-', '×', ':'] },
 };
 
 /**
@@ -38,16 +38,24 @@ export function nextMathQuestion(difficulty: Difficulty): MathQuestion {
 
   switch (op) {
     case '+':
-      a = n(); b = n(); answer = a + b;
+      a = n();
+      b = n();
+      answer = a + b;
       break;
     case '-':
-      b = n(); answer = n(); a = b + answer;   // a - b = answer, תמיד אי-שלילי
+      b = n();
+      answer = n();
+      a = b + answer; // a - b = answer, תמיד אי-שלילי
       break;
     case '×':
-      a = n(); b = n(); answer = a * b;
+      a = n();
+      b = n();
+      answer = a * b;
       break;
     default:
-      b = n(); answer = n(); a = b * answer;   // a : b = answer, תמיד שלם
+      b = n();
+      answer = n();
+      a = b * answer; // a : b = answer, תמיד שלם
       break;
   }
 
@@ -79,30 +87,32 @@ export interface EnglishQuestion {
 }
 
 export function nextEnglishQuestion(difficulty: Difficulty): EnglishQuestion {
-  const pool = WORD_PAIRS.filter(w => w.level === difficulty);
+  const pool = WORD_PAIRS.filter((w) => w.level === difficulty);
   const correct = pick(pool);
   const englishToHebrew = Math.random() < 0.5;
 
-  const distractors = shuffle(pool.filter(w => w.english !== correct.english)).slice(0, 3);
+  const distractors = shuffle(pool.filter((w) => w.english !== correct.english)).slice(0, 3);
   const chosen = shuffle([correct, ...distractors]);
 
   return {
     prompt: englishToHebrew ? correct.english : correct.hebrew,
-    options: chosen.map(w => (englishToHebrew ? w.hebrew : w.english)),
-    correctIndex: chosen.findIndex(w => w.english === correct.english),
-    englishToHebrew
+    options: chosen.map((w) => (englishToHebrew ? w.hebrew : w.english)),
+    correctIndex: chosen.findIndex((w) => w.english === correct.english),
+    englishToHebrew,
   };
 }
 
 export function nextPassage(difficulty: Difficulty, exclude?: string): ReadingPassage {
-  const pool = READING_PASSAGES.filter(p => p.level === difficulty && p.title !== exclude);
-  return pool.length > 0 ? pick(pool) : pick(READING_PASSAGES.filter(p => p.level === difficulty));
+  const pool = READING_PASSAGES.filter((p) => p.level === difficulty && p.title !== exclude);
+  return pool.length > 0
+    ? pick(pool)
+    : pick(READING_PASSAGES.filter((p) => p.level === difficulty));
 }
 
 export function wordCount(difficulty: Difficulty): number {
-  return WORD_PAIRS.filter(w => w.level === difficulty).length;
+  return WORD_PAIRS.filter((w) => w.level === difficulty).length;
 }
 
 export function passageCount(difficulty: Difficulty): number {
-  return READING_PASSAGES.filter(p => p.level === difficulty).length;
+  return READING_PASSAGES.filter((p) => p.level === difficulty).length;
 }

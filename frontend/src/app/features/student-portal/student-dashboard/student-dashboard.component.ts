@@ -1,4 +1,3 @@
-
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -6,7 +5,11 @@ import { CardModule } from 'primeng/card';
 import { TagModule } from 'primeng/tag';
 import { StatCardComponent } from '../../../shared/ui/stat-card.component';
 import { PageHeaderComponent } from '../../../shared/ui/page-header.component';
-import { LESSON_STATUS_LABELS, LESSON_STATUS_SEVERITY, LessonStatus } from '../../lessons/lessons.models';
+import {
+  LESSON_STATUS_LABELS,
+  LESSON_STATUS_SEVERITY,
+  LessonStatus,
+} from '../../lessons/lessons.models';
 import { declinedPortalRequests, upcomingPortalLessons } from '../../lessons/portal-lessons.util';
 import { StudentLesson } from '../student-portal.models';
 import { StudentPortalService } from '../student-portal.service';
@@ -14,8 +17,16 @@ import { IsraelDatePipe } from '../../../core/i18n/israel-date.pipe';
 
 @Component({
   selector: 'app-student-dashboard',
-  imports: [RouterLink, ButtonModule, CardModule, TagModule, PageHeaderComponent, StatCardComponent, IsraelDatePipe],
-  templateUrl: './student-dashboard.component.html'
+  imports: [
+    RouterLink,
+    ButtonModule,
+    CardModule,
+    TagModule,
+    PageHeaderComponent,
+    StatCardComponent,
+    IsraelDatePipe,
+  ],
+  templateUrl: './student-dashboard.component.html',
 })
 export class StudentDashboardComponent implements OnInit {
   private readonly portalService = inject(StudentPortalService);
@@ -31,15 +42,16 @@ export class StudentDashboardComponent implements OnInit {
     if (!lessons) return null;
     return (
       lessons
-        .filter(l => l.status === LessonStatus.Completed && l.homework)
-        .sort((a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime())[0] ?? null
+        .filter((l) => l.status === LessonStatus.Completed && l.homework)
+        .sort((a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime())[0] ??
+      null
     );
   });
 
   ngOnInit(): void {
     this.portalService.mySchedule().subscribe({
-      next: lessons => this.lessons.set(lessons),
-      error: () => this.lessons.set([])
+      next: (lessons) => this.lessons.set(lessons),
+      error: () => this.lessons.set([]),
     });
   }
 

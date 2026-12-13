@@ -1,17 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { lessonDurationMinutes, suggestLessonAmount, suggestLessonAmountDetailed } from './lesson-pricing.util';
+import {
+  lessonDurationMinutes,
+  suggestLessonAmount,
+  suggestLessonAmountDetailed,
+} from './lesson-pricing.util';
 
 /** מורה טיפוסית: 140 ₪ לשעה, 120 ל-45 דקות, 90 לחצי שעה. */
 const pricing = { pricePerHour: 140, pricePer45: 120, pricePer30: 90 };
 
 describe('suggestLessonAmount', () => {
   it('מעדיף את המחיר שסוכם עם התלמיד/ה על פני המחירון של המורה', () => {
-    expect(suggestLessonAmount(45, pricing, { pricePerLesson: 100, durationMinutes: 45 })).toBe(100);
+    expect(suggestLessonAmount(45, pricing, { pricePerLesson: 100, durationMinutes: 45 })).toBe(
+      100,
+    );
   });
 
   it('מחשב יחסית למחיר של התלמיד/ה כששיעור חורג מהאורך הרגיל שלו', () => {
     // 120 ₪ על 45 דקות → שיעור כפול עולה 240, לא 120
-    expect(suggestLessonAmount(90, pricing, { pricePerLesson: 120, durationMinutes: 45 })).toBe(240);
+    expect(suggestLessonAmount(90, pricing, { pricePerLesson: 120, durationMinutes: 45 })).toBe(
+      240,
+    );
   });
 
   it('משתמש במחיר של התלמיד/ה כמות שהוא כשאין לו משך ברירת מחדל', () => {
@@ -37,7 +45,9 @@ describe('suggestLessonAmount', () => {
   });
 
   it('נופל לחישוב יחסי כשהמחירים לפי אורך אינם מוגדרים', () => {
-    expect(suggestLessonAmount(45, { pricePerHour: 140, pricePer45: null, pricePer30: null })).toBe(105);
+    expect(suggestLessonAmount(45, { pricePerHour: 140, pricePer45: null, pricePer30: null })).toBe(
+      105,
+    );
   });
 
   it('מכבד מחיר 0 של תלמיד/ה — יש שיעורים שלא גובים עליהם', () => {
@@ -51,25 +61,39 @@ describe('suggestLessonAmount', () => {
 
 describe('suggestLessonAmountDetailed', () => {
   it('מסמן מחיר של תלמיד/ה כמקור student', () => {
-    expect(suggestLessonAmountDetailed(45, pricing, { pricePerLesson: 100, durationMinutes: 45 }))
-      .toEqual({ amount: 100, source: 'student', durationMinutes: 45 });
+    expect(
+      suggestLessonAmountDetailed(45, pricing, { pricePerLesson: 100, durationMinutes: 45 }),
+    ).toEqual({ amount: 100, source: 'student', durationMinutes: 45 });
   });
 
   it('מסמן חישוב יחסי למחיר של התלמיד/ה כ-student-prorated', () => {
-    expect(suggestLessonAmountDetailed(90, pricing, { pricePerLesson: 120, durationMinutes: 45 }))
-      .toEqual({ amount: 240, source: 'student-prorated', durationMinutes: 90 });
+    expect(
+      suggestLessonAmountDetailed(90, pricing, { pricePerLesson: 120, durationMinutes: 45 }),
+    ).toEqual({ amount: 240, source: 'student-prorated', durationMinutes: 90 });
   });
 
   it('מסמן התאמה בטבלת המחירון כ-exact', () => {
-    expect(suggestLessonAmountDetailed(30, pricing)).toEqual({ amount: 90, source: 'exact', durationMinutes: 30 });
+    expect(suggestLessonAmountDetailed(30, pricing)).toEqual({
+      amount: 90,
+      source: 'exact',
+      durationMinutes: 30,
+    });
   });
 
   it('מסמן חישוב יחסי כ-prorated', () => {
-    expect(suggestLessonAmountDetailed(90, pricing)).toEqual({ amount: 210, source: 'prorated', durationMinutes: 90 });
+    expect(suggestLessonAmountDetailed(90, pricing)).toEqual({
+      amount: 210,
+      source: 'prorated',
+      durationMinutes: 90,
+    });
   });
 
   it('מסמן חוסר נתונים כ-unknown ולא ממציא סכום', () => {
-    expect(suggestLessonAmountDetailed(45, { pricePerHour: 0 })).toEqual({ amount: 0, source: 'unknown', durationMinutes: 45 });
+    expect(suggestLessonAmountDetailed(45, { pricePerHour: 0 })).toEqual({
+      amount: 0,
+      source: 'unknown',
+      durationMinutes: 45,
+    });
   });
 });
 

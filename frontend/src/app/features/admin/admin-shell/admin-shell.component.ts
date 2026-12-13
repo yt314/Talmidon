@@ -13,8 +13,19 @@ import { AdminService } from '../admin.service';
 
 @Component({
   selector: 'app-admin-shell',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, MenubarModule, BadgeModule, ButtonModule, ToastModule, ConfirmDialogModule, ThemeToggleComponent, UserMenuComponent],
-  templateUrl: './admin-shell.component.html'
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    RouterOutlet,
+    MenubarModule,
+    BadgeModule,
+    ButtonModule,
+    ToastModule,
+    ConfirmDialogModule,
+    ThemeToggleComponent,
+    UserMenuComponent,
+  ],
+  templateUrl: './admin-shell.component.html',
 })
 export class AdminShellComponent implements OnInit {
   private readonly auth = inject(AuthService);
@@ -36,7 +47,7 @@ export class AdminShellComponent implements OnInit {
   ngOnInit(): void {
     this.admin.openErrorCount().subscribe({
       next: ({ open }) => this.menuItems.set(this.buildMenu(open)),
-      error: () => undefined
+      error: () => undefined,
     });
   }
 
@@ -52,8 +63,8 @@ export class AdminShellComponent implements OnInit {
         text: 'תקלות',
         icon: 'pi pi-exclamation-triangle',
         routerLink: '/admin/errors',
-        badge: openErrors > 0 ? String(openErrors) : undefined
-      }
+        badge: openErrors > 0 ? String(openErrors) : undefined,
+      },
     ];
   }
 

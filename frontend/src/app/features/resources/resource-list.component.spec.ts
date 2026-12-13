@@ -1,9 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ResourceListComponent } from './resource-list.component';
-import { PortalResource, detectResourceKind, resourceHost, resourceKindLabel } from './resources.models';
+import {
+  PortalResource,
+  detectResourceKind,
+  resourceHost,
+  resourceKindLabel,
+} from './resources.models';
 
-const resource = (id: string, url: string, extra: Partial<PortalResource> = {}): PortalResource => ({
+const resource = (
+  id: string,
+  url: string,
+  extra: Partial<PortalResource> = {},
+): PortalResource => ({
   id,
   studentId: 's1',
   studentName: 'נועה',
@@ -11,7 +20,7 @@ const resource = (id: string, url: string, extra: Partial<PortalResource> = {}):
   url,
   description: null,
   createdAt: '2026-03-01T10:00:00Z',
-  ...extra
+  ...extra,
 });
 
 /** זיהוי סוג הקישור: אייקון וצבע לכל חומר, ונפילה בטוחה לקישור רגיל. */
@@ -25,10 +34,20 @@ describe('resource kinds', () => {
     ['https://drive.google.com/file/d/1', 'drive'],
     ['https://www.dropbox.com/s/1', 'drive'],
     ['https://onedrive.live.com/?id=1', 'drive'],
+    ['https://1drv.ms/w/s!abc', 'drive'],
     ['https://example.com/page', 'link'],
-    ['not a url', 'link']
+    ['not a url', 'link'],
   ])('%s → %s', (url, kind) => {
     expect(detectResourceKind(url)).toBe(kind);
+  });
+
+  it.each([
+    'https://youtube.com.example.net/watch',
+    'https://notyoutube.com/watch',
+    'https://drive.google.com.example.net/file',
+    'https://example.net/?u=youtube.com',
+  ])('אתר זר שהשם המוכר רק מופיע בכתובת שלו נשאר קישור רגיל: %s', (url) => {
+    expect(detectResourceKind(url)).toBe('link');
   });
 
   it('PDF בגוגל דרייב נחשב PDF, כי זה מה שייפתח', () => {
@@ -55,7 +74,7 @@ describe('ResourceListComponent', () => {
     fixture = TestBed.createComponent(ResourceListComponent);
     fixture.componentRef.setInput('resources', [
       resource('1', 'https://youtu.be/abc', { description: 'לצפות לפני השיעור' }),
-      resource('2', 'https://www.example.com/page', { studentName: 'איתי' })
+      resource('2', 'https://www.example.com/page', { studentName: 'איתי' }),
     ]);
   });
 
@@ -67,9 +86,9 @@ describe('ResourceListComponent', () => {
   it('כל חומר הוא קישור שנפתח בלשונית חדשה, בלי גישה לחלון שפתח אותו', () => {
     const links = [...render().querySelectorAll<HTMLAnchorElement>('a.resource-title')];
 
-    expect(links.map(a => a.textContent)).toEqual(['חומר 1', 'חומר 2']);
+    expect(links.map((a) => a.textContent)).toEqual(['חומר 1', 'חומר 2']);
     expect(links[0].href).toBe('https://youtu.be/abc');
-    expect(links.every(a => a.target === '_blank' && a.rel === 'noopener noreferrer')).toBe(true);
+    expect(links.every((a) => a.target === '_blank' && a.rel === 'noopener noreferrer')).toBe(true);
   });
 
   it('קישור javascript: שהוזן כחומר אינו מגיע ל-href כמו שהוא', () => {

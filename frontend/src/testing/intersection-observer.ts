@@ -9,6 +9,6 @@ export function stubIntersectionObserver(): void {
       unobserve = vi.fn();
       disconnect = vi.fn();
       takeRecords = vi.fn(() => []);
-    }
+    },
   );
 }

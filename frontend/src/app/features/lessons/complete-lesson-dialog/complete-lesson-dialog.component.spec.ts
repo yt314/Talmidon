@@ -9,8 +9,18 @@ import { CompleteLessonDialogComponent } from './complete-lesson-dialog.componen
 
 function lesson(id: string): Lesson {
   return {
-    id, studentId: 's1', studentName: 'דנה', startTime: '2026-03-10T14:00:00Z', endTime: '2026-03-10T14:45:00Z',
-    status: LessonStatus.Scheduled, homework: null, paymentRequired: false, amount: 0, isPaid: false, completedAt: null, seriesId: null
+    id,
+    studentId: 's1',
+    studentName: 'דנה',
+    startTime: '2026-03-10T14:00:00Z',
+    endTime: '2026-03-10T14:45:00Z',
+    status: LessonStatus.Scheduled,
+    homework: null,
+    paymentRequired: false,
+    amount: 0,
+    isPaid: false,
+    completedAt: null,
+    seriesId: null,
   } as Lesson;
 }
 
@@ -25,7 +35,7 @@ describe('CompleteLessonDialogComponent', () => {
     complete = vi.fn(() => of(lesson('x')));
     TestBed.configureTestingModule({
       imports: [CompleteLessonDialogComponent],
-      providers: [MessageService, { provide: LessonsService, useValue: { complete } }]
+      providers: [MessageService, { provide: LessonsService, useValue: { complete } }],
     });
     const fixture = TestBed.createComponent(CompleteLessonDialogComponent);
     fixture.componentRef.setInput('suggestAmount', () => suggestion);
@@ -39,7 +49,11 @@ describe('CompleteLessonDialogComponent', () => {
   it('נפתח עם הסכום המוצע ו"נדרש תשלום" מסומן, ומסביר מאיפה הגיע הסכום', () => {
     component.open(lesson('a'));
 
-    expect(form().getRawValue()).toMatchObject({ completed: true, paymentRequired: true, amount: 150 });
+    expect(form().getRawValue()).toMatchObject({
+      completed: true,
+      paymentRequired: true,
+      amount: 150,
+    });
     expect(component['amountExplanation']()).toBe('לפי מחירון השיעורים שלך ל-45 דק׳.');
   });
 
@@ -49,7 +63,15 @@ describe('CompleteLessonDialogComponent', () => {
 
     component['save']();
 
-    expect(complete).toHaveBeenCalledWith('a', expect.objectContaining({ completed: true, amount: 150, homework: 'עמ׳ 12', noteContent: null }));
+    expect(complete).toHaveBeenCalledWith(
+      'a',
+      expect.objectContaining({
+        completed: true,
+        amount: 150,
+        homework: 'עמ׳ 12',
+        noteContent: null,
+      }),
+    );
     expect(saved).toBe(1);
     expect(component['visible']()).toBe(false);
   });

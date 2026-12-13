@@ -27,7 +27,13 @@ describe('SubjectPickerComponent', () => {
   };
 
   it('ההצעות הלחיצות הן מה שעוד לא נבחר, עד המספר שנקבע', () => {
-    expect(component['quickPicks']()).toEqual(['מתמטיקה', 'English', 'פיזיקה', 'כימיה', 'היסטוריה']);
+    expect(component['quickPicks']()).toEqual([
+      'מתמטיקה',
+      'English',
+      'פיזיקה',
+      'כימיה',
+      'היסטוריה',
+    ]);
 
     fixture.componentRef.setInput('quickPickCount', 2);
     expect(component['quickPicks']()).toEqual(['מתמטיקה', 'English']);
@@ -47,7 +53,10 @@ describe('SubjectPickerComponent', () => {
   });
 
   it('חיפוש ריק מציג את כל מה שזמין, עד עשרים', () => {
-    fixture.componentRef.setInput('suggestions', Array.from({ length: 30 }, (_, i) => `תחום ${i}`));
+    fixture.componentRef.setInput(
+      'suggestions',
+      Array.from({ length: 30 }, (_, i) => `תחום ${i}`),
+    );
     expect(search('')).toHaveLength(20);
   });
 

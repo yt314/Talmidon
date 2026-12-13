@@ -30,22 +30,42 @@ export function toMinutes(hhmm: string): number {
 }
 
 /** מאתר שיעור פעיל (מתוזמן/התקיים/ממתין) שחופף לטווח הנתון — לאזהרת כפל-הזמנה. */
-export function findConflict(lessons: readonly Lesson[], start: Date, end: Date, excludeLessonId?: string): Lesson | null {
+export function findConflict(
+  lessons: readonly Lesson[],
+  start: Date,
+  end: Date,
+  excludeLessonId?: string,
+): Lesson | null {
   return (
     lessons.find(
-      l =>
+      (l) =>
         l.id !== excludeLessonId &&
-        (l.status === LessonStatus.Scheduled || l.status === LessonStatus.Completed || l.status === LessonStatus.Requested) &&
+        (l.status === LessonStatus.Scheduled ||
+          l.status === LessonStatus.Completed ||
+          l.status === LessonStatus.Requested) &&
         start < new Date(l.endTime) &&
-        end > new Date(l.startTime)
+        end > new Date(l.startTime),
     ) ?? null
   );
 }
 
 /** ההתנגשות שמוצעת לשינוי מועד שהורה ביקש. בקשת ביטול אינה מתנגשת בדבר. */
-export function findChangeRequestConflict(lessons: readonly Lesson[], request: ChangeRequest): Lesson | null {
-  if (request.type !== ChangeRequestType.Reschedule || !request.proposedStartTime || !request.proposedEndTime) return null;
-  return findConflict(lessons, new Date(request.proposedStartTime), new Date(request.proposedEndTime), request.lessonId);
+export function findChangeRequestConflict(
+  lessons: readonly Lesson[],
+  request: ChangeRequest,
+): Lesson | null {
+  if (
+    request.type !== ChangeRequestType.Reschedule ||
+    !request.proposedStartTime ||
+    !request.proposedEndTime
+  )
+    return null;
+  return findConflict(
+    lessons,
+    new Date(request.proposedStartTime),
+    new Date(request.proposedEndTime),
+    request.lessonId,
+  );
 }
 
 /** The clash itself, worded once and reused by the dialogs and the prompts. */
@@ -61,27 +81,35 @@ export function preSaveWarning(
   start: Date,
   end: Date,
   locale: string,
-  excludeLessonId?: string
+  excludeLessonId?: string,
 ): string | null {
   const conflict = findConflict(lessons, start, end, excludeLessonId);
   if (conflict) return `${conflictText(conflict, locale)}. לקבוע בכל זאת?`;
-  if (isOutsideAvailability(windows, start, end)) return 'השיעור נקבע מחוץ לשעות הזמינות שהגדרת. לקבוע בכל זאת?';
+  if (isOutsideAvailability(windows, start, end))
+    return 'השיעור נקבע מחוץ לשעות הזמינות שהגדרת. לקבוע בכל זאת?';
   return null;
 }
 
 /** האם הטווח נופל מחוץ לשעות הזמינות שהוגדרו. ללא הגדרות זמינות — תמיד false (אין הגבלה). */
-export function isOutsideAvailability(windows: readonly AvailabilityWindow[], start: Date, end: Date): boolean {
+export function isOutsideAvailability(
+  windows: readonly AvailabilityWindow[],
+  start: Date,
+  end: Date,
+): boolean {
   if (windows.length === 0) return false;
   const day = start.getDay();
   const startMin = start.getHours() * 60 + start.getMinutes();
   const endMin = end.getHours() * 60 + end.getMinutes();
-  return !windows.some(w => w.dayOfWeek === day && startMin >= toMinutes(w.startTime) && endMin <= toMinutes(w.endTime));
+  return !windows.some(
+    (w) =>
+      w.dayOfWeek === day && startMin >= toMinutes(w.startTime) && endMin <= toMinutes(w.endTime),
+  );
 }
 
 /** שיעורים שהמועד שלהם עבר ועדיין "מתוזמן" — ממתינים לסימון (התקיים/בוטל), מהמוקדם. */
 export function lessonsAwaitingMark(lessons: readonly Lesson[], now: number): Lesson[] {
   return lessons
-    .filter(l => l.status === LessonStatus.Scheduled && time(l.endTime) < now)
+    .filter((l) => l.status === LessonStatus.Scheduled && time(l.endTime) < now)
     .sort((a, b) => time(a.startTime) - time(b.startTime));
 }
 
@@ -89,20 +117,31 @@ export function lessonsAwaitingMark(lessons: readonly Lesson[], now: number): Le
  * כמה שיעורים תמחק הסימון "למחוק גם שיעורים עתידיים". בלי המספר הזה זו הייתה
  * פעולה הרסנית בהיקף לא ידוע — שני שיעורים או שלושים, אותה תיבת סימון.
  */
-export function futureOccurrencesOfSeries(lessons: readonly Lesson[], seriesId: string, now: number): number {
-  return lessons.filter(l => l.seriesId === seriesId && l.status === LessonStatus.Scheduled && time(l.startTime) > now).length;
+export function futureOccurrencesOfSeries(
+  lessons: readonly Lesson[],
+  seriesId: string,
+  now: number,
+): number {
+  return lessons.filter(
+    (l) =>
+      l.seriesId === seriesId && l.status === LessonStatus.Scheduled && time(l.startTime) > now,
+  ).length;
 }
 
-export type PendingAnswer = { kind: 'lesson'; lesson: Lesson } | { kind: 'change'; request: ChangeRequest };
+export type PendingAnswer =
+  { kind: 'lesson'; lesson: Lesson } | { kind: 'change'; request: ChangeRequest };
 
 /**
  * הבקשה שהשיעור שלה הכי קרוב, מבין בקשות לשיעור חדש ובקשות שינוי. המיון לפי מועד
  * השיעור ולא לפי מועד הבקשה: בקשה למחר מאבדת את משמעותה לפני בקשה לעוד חודש.
  * בתיקו — בקשה לשיעור חדש קודמת.
  */
-export function nextPendingAnswer(lessonRequests: readonly Lesson[], changeRequests: readonly ChangeRequest[]): PendingAnswer | null {
-  const lesson = earliest(lessonRequests, l => time(l.startTime));
-  const request = earliest(changeRequests, r => time(r.lessonStartTime));
+export function nextPendingAnswer(
+  lessonRequests: readonly Lesson[],
+  changeRequests: readonly ChangeRequest[],
+): PendingAnswer | null {
+  const lesson = earliest(lessonRequests, (l) => time(l.startTime));
+  const request = earliest(changeRequests, (r) => time(r.lessonStartTime));
   const lessonAt = lesson ? time(lesson.startTime) : Infinity;
   const changeAt = request ? time(request.lessonStartTime) : Infinity;
 
@@ -161,7 +200,15 @@ export function defaultEventStart(now: Date): Date {
 
 export function newEventFormValue(now: Date): EventFormValue {
   const start = defaultEventStart(now);
-  return { title: '', date: start, endDate: null, startTime: start, endTime: new Date(start.getTime() + HOUR_MS), isAllDay: false, notes: '' };
+  return {
+    title: '',
+    date: start,
+    endDate: null,
+    startTime: start,
+    endTime: new Date(start.getTime() + HOUR_MS),
+    isAllDay: false,
+    notes: '',
+  };
 }
 
 /**
@@ -179,7 +226,7 @@ export function eventToFormValue(item: CalendarEventItem): EventFormValue {
     startTime: item.isAllDay ? null : start,
     endTime: item.isAllDay ? null : end,
     isAllDay: item.isAllDay,
-    notes: item.notes ?? ''
+    notes: item.notes ?? '',
   };
 }
 
@@ -206,14 +253,16 @@ export function formValueToEventRequest(raw: EventFormValue): SaveCalendarEventR
     startTime: start.toISOString(),
     endTime: end.toISOString(),
     isAllDay: raw.isAllDay,
-    notes: raw.notes.trim() || null
+    notes: raw.notes.trim() || null,
   };
 }
 
 // ===== טפסים ודיאלוגים =====
 
 /** כשמסמנים שיעור כהתקיים+נדרש תשלום, יש להזין סכום גדול מאפס. */
-export function amountRequiredWhenChargingValidator(group: AbstractControl): ValidationErrors | null {
+export function amountRequiredWhenChargingValidator(
+  group: AbstractControl,
+): ValidationErrors | null {
   const completed = group.get('completed')?.value;
   const paymentRequired = group.get('paymentRequired')?.value;
   const amountControl = group.get('amount');
@@ -237,7 +286,7 @@ export function confirmAnyway(
   confirmation: ConfirmationService,
   message: string,
   proceed: () => void,
-  acceptLabel = 'קבע בכל זאת'
+  acceptLabel = 'קבע בכל זאת',
 ): void {
   confirmation.confirm({
     header: 'שים לב',
@@ -245,6 +294,6 @@ export function confirmAnyway(
     icon: 'pi pi-exclamation-triangle',
     acceptLabel,
     rejectLabel: 'ביטול',
-    accept: proceed
+    accept: proceed,
   });
 }

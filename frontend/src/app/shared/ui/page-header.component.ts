@@ -22,7 +22,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       </div>
       <div class="page-header-actions"><ng-content /></div>
     </header>
-  `
+  `,
 })
 export class PageHeaderComponent {
   readonly title = input.required<string>();

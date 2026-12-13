@@ -22,8 +22,16 @@ import { LessonsService } from '../lessons.service';
  */
 @Component({
   selector: 'app-complete-lesson-dialog',
-  imports: [ReactiveFormsModule, ButtonModule, CheckboxModule, DialogModule, InputNumberModule, TextareaModule, IsraelDatePipe],
-  templateUrl: './complete-lesson-dialog.component.html'
+  imports: [
+    ReactiveFormsModule,
+    ButtonModule,
+    CheckboxModule,
+    DialogModule,
+    InputNumberModule,
+    TextareaModule,
+    IsraelDatePipe,
+  ],
+  templateUrl: './complete-lesson-dialog.component.html',
 })
 export class CompleteLessonDialogComponent {
   private readonly fb = inject(FormBuilder);
@@ -63,9 +71,9 @@ export class CompleteLessonDialogComponent {
       homework: ['', [Validators.maxLength(2000)]],
       noteContent: ['', [Validators.maxLength(4000)]],
       noteVisibleToStudent: [false],
-      noteVisibleToParent: [false]
+      noteVisibleToParent: [false],
     },
-    { validators: amountRequiredWhenChargingValidator }
+    { validators: amountRequiredWhenChargingValidator },
   );
 
   open(lesson: Lesson, batch = false): void {
@@ -83,7 +91,7 @@ export class CompleteLessonDialogComponent {
       homework: '',
       noteContent: '',
       noteVisibleToStudent: false,
-      noteVisibleToParent: false
+      noteVisibleToParent: false,
     });
     this.visible.set(true);
   }
@@ -119,7 +127,7 @@ export class CompleteLessonDialogComponent {
         homework: raw.homework || null,
         noteContent: raw.noteContent || null,
         noteVisibleToStudent: raw.noteVisibleToStudent,
-        noteVisibleToParent: raw.noteVisibleToParent
+        noteVisibleToParent: raw.noteVisibleToParent,
       })
       .subscribe({
         next: () => {
@@ -128,10 +136,14 @@ export class CompleteLessonDialogComponent {
           this.saved.emit();
           this.continueOrClose(id);
         },
-        error: err => {
+        error: (err) => {
           this.saving.set(false);
-          this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'העדכון נכשל.') });
-        }
+          this.messageService.add({
+            severity: 'error',
+            summary: 'שגיאה',
+            detail: extractErrorMessage(err, 'העדכון נכשל.'),
+          });
+        },
       });
   }
 
@@ -141,7 +153,7 @@ export class CompleteLessonDialogComponent {
    * הטעינה מחדש, ולכן מדלגים על מה שהרגע נשמר.
    */
   private continueOrClose(savedId: string): void {
-    const next = this.batch() ? this.pending().find(l => l.id !== savedId) : undefined;
+    const next = this.batch() ? this.pending().find((l) => l.id !== savedId) : undefined;
     if (next) this.open(next, true);
     else this.visible.set(false);
   }

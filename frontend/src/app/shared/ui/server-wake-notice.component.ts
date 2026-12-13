@@ -52,8 +52,8 @@ import { ServerWakeService } from '../../core/http/server-wake.service';
           display: none;
         }
       }
-    `
-  ]
+    `,
+  ],
 })
 export class ServerWakeNoticeComponent {
   protected readonly waking = inject(ServerWakeService).waking;

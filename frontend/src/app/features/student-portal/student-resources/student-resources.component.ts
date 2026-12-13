@@ -10,7 +10,7 @@ import { ResourcesService } from '../../resources/resources.service';
 @Component({
   selector: 'app-student-resources',
   imports: [CardModule, EmptyStateComponent, PageHeaderComponent, ResourceListComponent],
-  templateUrl: './student-resources.component.html'
+  templateUrl: './student-resources.component.html',
 })
 export class StudentResourcesComponent implements OnInit {
   private readonly resourcesService = inject(ResourcesService);
@@ -20,11 +20,11 @@ export class StudentResourcesComponent implements OnInit {
 
   ngOnInit(): void {
     this.resourcesService.myResources().subscribe({
-      next: resources => {
+      next: (resources) => {
         this.resources.set(resources);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 }

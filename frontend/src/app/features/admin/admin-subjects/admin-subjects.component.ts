@@ -28,9 +28,9 @@ import { AdminService } from '../admin.service';
     TagModule,
     TooltipModule,
     EmptyStateComponent,
-    PageHeaderComponent
+    PageHeaderComponent,
   ],
-  templateUrl: './admin-subjects.component.html'
+  templateUrl: './admin-subjects.component.html',
 })
 export class AdminSubjectsComponent implements OnInit {
   private readonly service = inject(AdminService);
@@ -48,20 +48,20 @@ export class AdminSubjectsComponent implements OnInit {
   protected readonly filterOptions = [
     { label: 'מוצעים', value: 'active' as const },
     { label: 'מוסתרים', value: 'hidden' as const },
-    { label: 'הכול', value: null }
+    { label: 'הכול', value: null },
   ];
 
   protected readonly visible = computed(() => {
     const term = this.search().trim().toLowerCase();
     const mode = this.filter();
     return this.all().filter(
-      row =>
+      (row) =>
         (!term || row.name.toLowerCase().includes(term)) &&
-        (mode === null || (mode === 'hidden' ? row.isHidden : !row.isHidden))
+        (mode === null || (mode === 'hidden' ? row.isHidden : !row.isHidden)),
     );
   });
 
-  protected readonly hiddenCount = computed(() => this.all().filter(r => r.isHidden).length);
+  protected readonly hiddenCount = computed(() => this.all().filter((r) => r.isHidden).length);
 
   ngOnInit(): void {
     this.load();
@@ -76,9 +76,13 @@ export class AdminSubjectsComponent implements OnInit {
         this.newName.set('');
         this.busy.set(null);
         this.load();
-        this.messageService.add({ severity: 'success', summary: 'נוסף', detail: `"${name}" יוצע מעכשיו למורות.` });
+        this.messageService.add({
+          severity: 'success',
+          summary: 'נוסף',
+          detail: `"${name}" יוצע מעכשיו למורות.`,
+        });
       },
-      error: err => this.fail(err, 'ההוספה נכשלה.')
+      error: (err) => this.fail(err, 'ההוספה נכשלה.'),
     });
   }
 
@@ -98,9 +102,9 @@ export class AdminSubjectsComponent implements OnInit {
             this.busy.set(null);
             this.load();
           },
-          error: err => this.fail(err, 'ההסתרה נכשלה.')
+          error: (err) => this.fail(err, 'ההסתרה נכשלה.'),
         });
-      }
+      },
     });
   }
 
@@ -112,23 +116,27 @@ export class AdminSubjectsComponent implements OnInit {
         this.busy.set(null);
         this.load();
       },
-      error: err => this.fail(err, 'השחזור נכשל.')
+      error: (err) => this.fail(err, 'השחזור נכשל.'),
     });
   }
 
   private load(): void {
     this.loading.set(true);
     this.service.listSubjectSuggestions().subscribe({
-      next: rows => {
+      next: (rows) => {
         this.all.set(rows);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 
   private fail(err: unknown, fallback: string): void {
     this.busy.set(null);
-    this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, fallback) });
+    this.messageService.add({
+      severity: 'error',
+      summary: 'שגיאה',
+      detail: extractErrorMessage(err, fallback),
+    });
   }
 }

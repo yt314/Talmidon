@@ -33,8 +33,18 @@ interface LessonFormValue {
 /** הוספת שיעור — בודד, או סדרה שבועית. מזהיר לפני קביעה על שיעור קיים או מחוץ לשעות הזמינות. */
 @Component({
   selector: 'app-add-lesson-dialog',
-  imports: [ReactiveFormsModule, PrimeTemplate, ButtonModule, CheckboxModule, DatePickerModule, DialogModule, InputNumberModule, SelectModule, SelectButtonModule],
-  templateUrl: './add-lesson-dialog.component.html'
+  imports: [
+    ReactiveFormsModule,
+    PrimeTemplate,
+    ButtonModule,
+    CheckboxModule,
+    DatePickerModule,
+    DialogModule,
+    InputNumberModule,
+    SelectModule,
+    SelectButtonModule,
+  ],
+  templateUrl: './add-lesson-dialog.component.html',
 })
 export class AddLessonDialogComponent {
   private readonly fb = inject(FormBuilder);
@@ -60,7 +70,7 @@ export class AddLessonDialogComponent {
   protected readonly endConditionOptions = [
     { label: 'מספר שיעורים', value: LessonSeriesEndCondition.Count },
     { label: 'עד תאריך', value: LessonSeriesEndCondition.EndDate },
-    { label: 'ללא הגבלה', value: LessonSeriesEndCondition.Indefinite }
+    { label: 'ללא הגבלה', value: LessonSeriesEndCondition.Indefinite },
   ];
 
   /** מדכא מילוי-אוטומטי של שעת הסיום כשהמקור הוא גרירה ביומן (הטווח כבר נבחר ידנית). */
@@ -75,9 +85,9 @@ export class AddLessonDialogComponent {
       recurring: [false],
       endCondition: [LessonSeriesEndCondition.Count],
       occurrenceCount: [10, [Validators.min(1)]],
-      endDate: this.fb.control<Date | null>(null)
+      endDate: this.fb.control<Date | null>(null),
     },
-    { validators: endAfterStartValidator('startTime', 'endTime') }
+    { validators: endAfterStartValidator('startTime', 'endTime') },
   );
 
   constructor() {
@@ -96,7 +106,12 @@ export class AddLessonDialogComponent {
   /** פתיחה מטווח שנבחר בגרירה ביומן — הטווח נשמר כמו שנבחר. */
   openForSlot(range: CalendarSlotSelection): void {
     this.suppressAutoEnd = true;
-    this.form.reset({ ...defaultFormValue(), date: range.start, startTime: range.start, endTime: range.end });
+    this.form.reset({
+      ...defaultFormValue(),
+      date: range.start,
+      startTime: range.start,
+      endTime: range.end,
+    });
     this.suppressAutoEnd = false;
     this.visible.set(true);
   }
@@ -115,7 +130,10 @@ export class AddLessonDialogComponent {
     const start = combineDateTime(raw.date!, raw.startTime!);
     const end = combineDateTime(raw.date!, raw.endTime!);
     const warning = preSaveWarning(this.lessons(), this.availability(), start, end, this.locale);
-    if (warning) confirmAnyway(this.confirmationService, warning, () => this.create(raw.studentId, start, end));
+    if (warning)
+      confirmAnyway(this.confirmationService, warning, () =>
+        this.create(raw.studentId, start, end),
+      );
     else this.create(raw.studentId, start, end);
   }
 
@@ -131,7 +149,7 @@ export class AddLessonDialogComponent {
 
   /** ערך התלמיד גובר, ואם אין — ברירת המחדל של המורה. */
   private durationFor(studentId: string): number {
-    const student = this.students().find(s => s.id === studentId);
+    const student = this.students().find((s) => s.id === studentId);
     return student?.defaultDurationMinutes ?? this.defaultDurationMinutes();
   }
 
@@ -141,7 +159,7 @@ export class AddLessonDialogComponent {
       .create({ studentId, startTime: start.toISOString(), endTime: end.toISOString() })
       .subscribe({
         next: () => this.done('השיעור נוסף בהצלחה'),
-        error: err => this.failed(err, 'הוספת השיעור נכשלה.')
+        error: (err) => this.failed(err, 'הוספת השיעור נכשלה.'),
       });
   }
 
@@ -162,11 +180,12 @@ export class AddLessonDialogComponent {
         firstEndTime: combineDateTime(raw.date!, raw.endTime!).toISOString(),
         endCondition: raw.endCondition,
         occurrenceCount: isCount ? raw.occurrenceCount : null,
-        endDate: isEndDate && raw.endDate ? formatDate(raw.endDate, 'yyyy-MM-dd', this.locale) : null
+        endDate:
+          isEndDate && raw.endDate ? formatDate(raw.endDate, 'yyyy-MM-dd', this.locale) : null,
       })
       .subscribe({
-        next: result => this.done(`נוצרו ${result.occurrencesCreated} שיעורים חוזרים`),
-        error: err => this.failed(err, 'יצירת הסדרה נכשלה.')
+        next: (result) => this.done(`נוצרו ${result.occurrencesCreated} שיעורים חוזרים`),
+        error: (err) => this.failed(err, 'יצירת הסדרה נכשלה.'),
       });
   }
 
@@ -179,7 +198,11 @@ export class AddLessonDialogComponent {
 
   private failed(err: unknown, fallback: string): void {
     this.saving.set(false);
-    this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, fallback) });
+    this.messageService.add({
+      severity: 'error',
+      summary: 'שגיאה',
+      detail: extractErrorMessage(err, fallback),
+    });
   }
 }
 
@@ -192,13 +215,15 @@ function defaultFormValue(): LessonFormValue {
     recurring: false,
     endCondition: LessonSeriesEndCondition.Count,
     occurrenceCount: 10,
-    endDate: null
+    endDate: null,
   };
 }
 
 /** מה חסר כדי לדעת מתי הסדרה נגמרת, או null. */
 function missingSeriesEnd(raw: LessonFormValue): string | null {
-  if (raw.endCondition === LessonSeriesEndCondition.Count && !raw.occurrenceCount) return 'יש להזין מספר שיעורים.';
-  if (raw.endCondition === LessonSeriesEndCondition.EndDate && !raw.endDate) return 'יש לבחור תאריך סיום.';
+  if (raw.endCondition === LessonSeriesEndCondition.Count && !raw.occurrenceCount)
+    return 'יש להזין מספר שיעורים.';
+  if (raw.endCondition === LessonSeriesEndCondition.EndDate && !raw.endDate)
+    return 'יש לבחור תאריך סיום.';
   return null;
 }

@@ -3,7 +3,7 @@ export enum NotificationType {
   ChangeRequest = 1,
   General = 2,
   ContactRequest = 3,
-  Message = 4
+  Message = 4,
 }
 
 export interface AppNotification {
@@ -21,7 +21,7 @@ export const NOTIFICATION_ICON: Record<NotificationType, string> = {
   [NotificationType.ChangeRequest]: 'pi pi-clock',
   [NotificationType.General]: 'pi pi-info-circle',
   [NotificationType.ContactRequest]: 'pi pi-inbox',
-  [NotificationType.Message]: 'pi pi-comments'
+  [NotificationType.Message]: 'pi pi-comments',
 };
 
 /**

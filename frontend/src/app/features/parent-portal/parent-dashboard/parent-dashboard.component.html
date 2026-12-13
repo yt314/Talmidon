@@ -3,7 +3,8 @@
     label="בקש שיעור חדש"
     icon="pi pi-plus"
     routerLink="/parent/lessons"
-    [queryParams]="{ request: 1 }" />
+    [queryParams]="{ request: 1 }"
+  />
 </app-page-header>
 
 <div class="grid">
@@ -15,7 +16,8 @@
       tone="primary"
       link="/parent/lessons"
       [value]="children() === null ? null : children()!.length"
-      [hint]="childrenNames()" />
+      [hint]="childrenNames()"
+    />
   </div>
 
   <div class="col-12 md:col-4">
@@ -25,8 +27,17 @@
       icon="pi-calendar"
       tone="info"
       link="/parent/lessons"
-      [value]="nextLesson() ? (nextLesson()!.startTime | ilDate: 'dd/MM HH:mm') : (lessons() === null ? null : '—')"
-      [hint]="nextLesson() ? nextLesson()!.studentName : (lessons() === null ? null : 'אין שיעורים קרובים')" />
+      [value]="
+        nextLesson()
+          ? (nextLesson()!.startTime | ilDate: 'dd/MM HH:mm')
+          : lessons() === null
+            ? null
+            : '—'
+      "
+      [hint]="
+        nextLesson() ? nextLesson()!.studentName : lessons() === null ? null : 'אין שיעורים קרובים'
+      "
+    />
   </div>
 
   <div class="col-12 md:col-4">
@@ -37,7 +48,8 @@
       tone="warn"
       link="/parent/payments"
       [value]="openChargesTotal() === null ? null : openChargesTotal() + ' ₪'"
-      [badge]="openChargesCount() ? openChargesCount() + ' חיובים' : null" />
+      [badge]="openChargesCount() ? openChargesCount() + ' חיובים' : null"
+    />
   </div>
 </div>
 
@@ -63,7 +75,8 @@
       [outlined]="true"
       styleClass="mt-3"
       routerLink="/parent/lessons"
-      [queryParams]="{ request: 1 }" />
+      [queryParams]="{ request: 1 }"
+    />
   </p-card>
 }
 

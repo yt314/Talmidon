@@ -15,22 +15,22 @@ export const GAMES: readonly GameDefinition[] = [
     title: 'חשבון מהיר',
     description: 'תרגילי חיבור, חיסור, כפל וחילוק — כמה תצליחו בדקה?',
     icon: 'pi-calculator',
-    tone: 'primary'
+    tone: 'primary',
   },
   {
     id: 'english',
     title: 'אוצר מילים באנגלית',
     description: 'מתאימים בין המילה באנגלית לתרגום בעברית.',
     icon: 'pi-language',
-    tone: 'info'
+    tone: 'info',
   },
   {
     id: 'reading',
     title: 'הבנת הנקרא',
     description: 'קוראים קטע קצר ועונים על שאלות.',
     icon: 'pi-book',
-    tone: 'success'
-  }
+    tone: 'success',
+  },
 ];
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
@@ -38,7 +38,7 @@ export type Difficulty = 'easy' | 'medium' | 'hard';
 export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   easy: 'קל',
   medium: 'בינוני',
-  hard: 'מאתגר'
+  hard: 'מאתגר',
 };
 
 export interface MathQuestion {

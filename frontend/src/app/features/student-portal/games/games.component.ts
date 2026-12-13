@@ -6,14 +6,21 @@ import { CardModule } from 'primeng/card';
 import { SelectButtonModule } from 'primeng/selectbutton';
 import { TagModule } from 'primeng/tag';
 import { PageHeaderComponent } from '../../../shared/ui/page-header.component';
-import { DIFFICULTY_LABELS, Difficulty, GAMES, GameId, MathQuestion, ReadingPassage } from './games.models';
+import {
+  DIFFICULTY_LABELS,
+  Difficulty,
+  GAMES,
+  GameId,
+  MathQuestion,
+  ReadingPassage,
+} from './games.models';
 import {
   EnglishQuestion,
   nextEnglishQuestion,
   nextMathQuestion,
   nextPassage,
   passageCount,
-  wordCount
+  wordCount,
 } from './games.engine';
 
 const ROUND_SECONDS = 60;
@@ -28,18 +35,27 @@ const BEST_SCORE_PREFIX = 'talmidon_game_best_';
  */
 @Component({
   selector: 'app-student-games',
-  imports: [FormsModule, ButtonModule, CardModule, SelectButtonModule, TagModule, PageHeaderComponent],
+  imports: [
+    FormsModule,
+    ButtonModule,
+    CardModule,
+    SelectButtonModule,
+    TagModule,
+    PageHeaderComponent,
+  ],
   templateUrl: './games.component.html',
-  styleUrl: './games.component.scss'
+  styleUrl: './games.component.scss',
 })
 export class StudentGamesComponent implements OnDestroy {
   private readonly document = inject(DOCUMENT);
 
   protected readonly games = GAMES;
-  protected readonly difficultyOptions = (['easy', 'medium', 'hard'] as Difficulty[]).map(value => ({
-    label: DIFFICULTY_LABELS[value],
-    value
-  }));
+  protected readonly difficultyOptions = (['easy', 'medium', 'hard'] as Difficulty[]).map(
+    (value) => ({
+      label: DIFFICULTY_LABELS[value],
+      value,
+    }),
+  );
 
   protected readonly activeGame = signal<GameId | null>(null);
   protected difficulty: Difficulty = 'easy';
@@ -69,12 +85,12 @@ export class StudentGamesComponent implements OnDestroy {
       ? wordCount(this.difficulty)
       : this.activeGame() === 'reading'
         ? passageCount(this.difficulty)
-        : 0
+        : 0,
   );
 
   protected readonly readingQuestion = computed(() => {
     const p = this.passage();
-    return p ? p.questions[this.questionIndex()] ?? null : null;
+    return p ? (p.questions[this.questionIndex()] ?? null) : null;
   });
 
   ngOnDestroy(): void {
@@ -183,8 +199,8 @@ export class StudentGamesComponent implements OnDestroy {
 
     if (correct) {
       // רצף נכונות מזכה בבונוס — כך יש מה להפסיד, וזה מה שהופך תרגול למשחק
-      this.streak.update(s => s + 1);
-      this.score.update(s => s + 10 + Math.min(this.streak() - 1, 5) * 2);
+      this.streak.update((s) => s + 1);
+      this.score.update((s) => s + 10 + Math.min(this.streak() - 1, 5) * 2);
     } else {
       this.streak.set(0);
     }
@@ -201,8 +217,8 @@ export class StudentGamesComponent implements OnDestroy {
     const correct = index === question.correctIndex;
     this.picked.set(index);
     this.wasCorrect.set(correct);
-    this.readingAnswers.update(a => [...a, index]);
-    if (correct) this.score.update(s => s + 20);
+    this.readingAnswers.update((a) => [...a, index]);
+    if (correct) this.score.update((s) => s + 20);
 
     setTimeout(() => {
       const p = this.passage();
@@ -210,7 +226,7 @@ export class StudentGamesComponent implements OnDestroy {
       if (this.questionIndex() + 1 >= p.questions.length) {
         this.finish();
       } else {
-        this.questionIndex.update(i => i + 1);
+        this.questionIndex.update((i) => i + 1);
         this.picked.set(null);
         this.wasCorrect.set(null);
       }
@@ -225,7 +241,9 @@ export class StudentGamesComponent implements OnDestroy {
    */
   private readBest(id: GameId): number {
     try {
-      const raw = this.document.defaultView?.localStorage.getItem(`${BEST_SCORE_PREFIX}${id}_${this.difficulty}`);
+      const raw = this.document.defaultView?.localStorage.getItem(
+        `${BEST_SCORE_PREFIX}${id}_${this.difficulty}`,
+      );
       return raw ? Number(raw) || 0 : 0;
     } catch {
       return 0;
@@ -234,7 +252,10 @@ export class StudentGamesComponent implements OnDestroy {
 
   private writeBest(id: GameId, value: number): void {
     try {
-      this.document.defaultView?.localStorage.setItem(`${BEST_SCORE_PREFIX}${id}_${this.difficulty}`, String(value));
+      this.document.defaultView?.localStorage.setItem(
+        `${BEST_SCORE_PREFIX}${id}_${this.difficulty}`,
+        String(value),
+      );
     } catch {
       // אין שיא שמור — לא נורא
     }
@@ -242,11 +263,12 @@ export class StudentGamesComponent implements OnDestroy {
 
   protected optionClass(index: number): string {
     if (this.picked() === null) return '';
-    if (index === this.picked()) return this.wasCorrect() ? 'game-option-correct' : 'game-option-wrong';
+    if (index === this.picked())
+      return this.wasCorrect() ? 'game-option-correct' : 'game-option-wrong';
     return '';
   }
 
   protected gameTitle(): string {
-    return this.games.find(g => g.id === this.activeGame())?.title ?? '';
+    return this.games.find((g) => g.id === this.activeGame())?.title ?? '';
   }
 }

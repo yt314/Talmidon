@@ -1,4 +1,10 @@
-<p-dialog header="סיום שיעור" [(visible)]="visible" [modal]="true" [style]="{ width: '480px' }" (onHide)="onHidden()">
+<p-dialog
+  header="סיום שיעור"
+  [(visible)]="visible"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+  (onHide)="onHidden()"
+>
   <form [formGroup]="form" (ngSubmit)="save()">
     @if (lesson(); as lesson) {
       <p class="mt-0 mb-3 text-color-secondary text-sm">
@@ -31,7 +37,8 @@
             [maxFractionDigits]="2"
             styleClass="w-full"
             inputStyleClass="w-full"
-            [invalid]="isInvalid(form.controls.amount)" />
+            [invalid]="isInvalid(form.controls.amount)"
+          />
           @if (fieldError(form.controls.amount); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           } @else if (amountExplanation(); as hint) {
@@ -48,7 +55,8 @@
           formControlName="homework"
           rows="2"
           class="w-full"
-          [invalid]="isInvalid(form.controls.homework)"></textarea>
+          [invalid]="isInvalid(form.controls.homework)"
+        ></textarea>
         @if (fieldError(form.controls.homework); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -62,7 +70,8 @@
           formControlName="noteContent"
           rows="3"
           class="w-full"
-          [invalid]="isInvalid(form.controls.noteContent)"></textarea>
+          [invalid]="isInvalid(form.controls.noteContent)"
+        ></textarea>
         @if (fieldError(form.controls.noteContent); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -74,21 +83,34 @@
             inputId="c-noteVisibleToStudent"
             formControlName="noteVisibleToStudent"
             [binary]="true"
-            (onChange)="onNoteVisibleToStudentChange($event.checked)" />
+            (onChange)="onNoteVisibleToStudentChange($event.checked)"
+          />
           <label for="c-noteVisibleToStudent" class="m-0">גלוי לתלמיד</label>
         </div>
         <div class="field flex align-items-center gap-2">
-          <p-checkbox inputId="c-noteVisibleToParent" formControlName="noteVisibleToParent" [binary]="true" />
+          <p-checkbox
+            inputId="c-noteVisibleToParent"
+            formControlName="noteVisibleToParent"
+            [binary]="true"
+          />
           <label for="c-noteVisibleToParent" class="m-0">גלוי להורה</label>
         </div>
-        <p class="text-sm text-color-secondary mt-0 mb-3">הערה שמסומנת "גלוי לתלמיד" גלויה אוטומטית גם להורה.</p>
+        <p class="text-sm text-color-secondary mt-0 mb-3">
+          הערה שמסומנת "גלוי לתלמיד" גלויה אוטומטית גם להורה.
+        </p>
       }
     } @else {
       <p class="text-color-secondary">השיעור יסומן כמבוטל.</p>
     }
 
     <div class="flex justify-content-end gap-2 mt-4">
-      <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="visible.set(false)" type="button" />
+      <p-button
+        label="ביטול"
+        severity="secondary"
+        [text]="true"
+        (onClick)="visible.set(false)"
+        type="button"
+      />
       <p-button label="שמירה" icon="pi pi-check" type="submit" [loading]="saving()" />
     </div>
   </form>

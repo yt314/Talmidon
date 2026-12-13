@@ -1,0 +1,12 @@
+# Generated or vendored: formatting them is either undone on the next install/build or not ours to do.
+package-lock.json
+dist/
+coverage/
+.angular/
+playwright-report/
+test-results/
+public/
+
+# The inline script is allowed by its SHA-256 hash in the CSP (vercel.json, Caddyfile), so
+# reflowing it would block it in production. security-headers.spec.ts checks the hash.
+src/index.html

@@ -16,7 +16,14 @@ import { ContactRequestsService } from './contact-requests.service';
  */
 @Component({
   selector: 'app-contact-form',
-  imports: [ReactiveFormsModule, ButtonModule, InputTextModule, MessageModule, SelectModule, TextareaModule],
+  imports: [
+    ReactiveFormsModule,
+    ButtonModule,
+    InputTextModule,
+    MessageModule,
+    SelectModule,
+    TextareaModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (sent()) {
@@ -33,7 +40,13 @@ import { ContactRequestsService } from './contact-requests.service';
 
         <div class="field">
           <label for="c-name">שם מלא *</label>
-          <input pInputText id="c-name" formControlName="fullName" class="w-full" [invalid]="isInvalid(form.controls.fullName)" />
+          <input
+            pInputText
+            id="c-name"
+            formControlName="fullName"
+            class="w-full"
+            [invalid]="isInvalid(form.controls.fullName)"
+          />
           @if (fieldError(form.controls.fullName); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
@@ -41,7 +54,14 @@ import { ContactRequestsService } from './contact-requests.service';
 
         <div class="field">
           <label for="c-phone">טלפון *</label>
-          <input pInputText id="c-phone" formControlName="phone" class="w-full" inputmode="tel" [invalid]="isInvalid(form.controls.phone)" />
+          <input
+            pInputText
+            id="c-phone"
+            formControlName="phone"
+            class="w-full"
+            inputmode="tel"
+            [invalid]="isInvalid(form.controls.phone)"
+          />
           @if (fieldError(form.controls.phone); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
@@ -49,7 +69,14 @@ import { ContactRequestsService } from './contact-requests.service';
 
         <div class="field">
           <label for="c-email">מייל</label>
-          <input pInputText id="c-email" formControlName="email" class="w-full" type="email" [invalid]="isInvalid(form.controls.email)" />
+          <input
+            pInputText
+            id="c-email"
+            formControlName="email"
+            class="w-full"
+            type="email"
+            [invalid]="isInvalid(form.controls.email)"
+          />
           @if (fieldError(form.controls.email); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
@@ -64,7 +91,8 @@ import { ContactRequestsService } from './contact-requests.service';
               formControlName="subject"
               placeholder="בחר/י תחום"
               [showClear]="true"
-              styleClass="w-full" />
+              styleClass="w-full"
+            />
           </div>
         }
 
@@ -77,17 +105,24 @@ import { ContactRequestsService } from './contact-requests.service';
             rows="4"
             class="w-full"
             placeholder="כיתה, מטרת השיעורים, זמינות — כל מה שיעזור לענות לך מדויק"
-            [invalid]="isInvalid(form.controls.message)"></textarea>
+            [invalid]="isInvalid(form.controls.message)"
+          ></textarea>
           @if (fieldError(form.controls.message); as msg) {
             <small role="alert" class="field-error block mt-1">{{ msg }}</small>
           }
         </div>
 
-        <p-button label="שליחת פנייה" icon="pi pi-send" type="submit" [loading]="sending()" styleClass="w-full" />
+        <p-button
+          label="שליחת פנייה"
+          icon="pi pi-send"
+          type="submit"
+          [loading]="sending()"
+          styleClass="w-full"
+        />
         <p class="text-xs text-color-secondary mt-2 mb-0 text-center">הפרטים נשלחים למורה בלבד.</p>
       </form>
     }
-  `
+  `,
 })
 export class ContactFormComponent {
   readonly teacherId = input.required<string>();
@@ -108,7 +143,7 @@ export class ContactFormComponent {
     phone: ['', [Validators.required, Validators.maxLength(40)]],
     email: ['', [Validators.email, Validators.maxLength(256)]],
     subject: this.fb.control<string | null>(null),
-    message: ['', [Validators.required, Validators.maxLength(2000)]]
+    message: ['', [Validators.required, Validators.maxLength(2000)]],
   });
 
   protected submit(): void {
@@ -127,17 +162,17 @@ export class ContactFormComponent {
         phone: raw.phone,
         email: raw.email || null,
         subject: raw.subject,
-        message: raw.message
+        message: raw.message,
       })
       .subscribe({
         next: () => {
           this.sending.set(false);
           this.sent.set(true);
         },
-        error: err => {
+        error: (err) => {
           this.sending.set(false);
           this.error.set(sendFailureMessage(err));
-        }
+        },
       });
   }
 }

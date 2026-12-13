@@ -3,7 +3,12 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 import { AuthService } from '../../../core/auth/auth.service';
-import { AvailabilityWindow, Subject, TeacherProfile, UpdateTeacherProfileRequest } from './profile.models';
+import {
+  AvailabilityWindow,
+  Subject,
+  TeacherProfile,
+  UpdateTeacherProfileRequest,
+} from './profile.models';
 
 @Injectable({ providedIn: 'root' })
 export class TeacherProfileService {
@@ -32,12 +37,12 @@ export class TeacherProfileService {
         profile$: this.http.get<TeacherProfile>(this.api).pipe(
           // A failure must not be replayed to every later caller as though it
           // were the answer — drop the cache and let the next one try again.
-          catchError(error => {
+          catchError((error) => {
             this.cached = null;
             return throwError(() => error);
           }),
-          shareReplay({ bufferSize: 1, refCount: false })
-        )
+          shareReplay({ bufferSize: 1, refCount: false }),
+        ),
       };
     }
     return this.cached.profile$;
@@ -54,7 +59,9 @@ export class TeacherProfileService {
 
   /** מחליף את רשימת התחומים כולה — הממשק עורך אותה כמכלול לפני שמירה. */
   setSubjects(names: string[]): Observable<Subject[]> {
-    return this.http.put<Subject[]>(`${this.api}/subjects`, { names }).pipe(tap(() => this.invalidate()));
+    return this.http
+      .put<Subject[]>(`${this.api}/subjects`, { names })
+      .pipe(tap(() => this.invalidate()));
   }
 
   /** הצעות להשלמה אוטומטית. אינן רשימה סגורה — אפשר להזין כל תחום. */

@@ -17,25 +17,34 @@ describe('RegisterComponent', () => {
     auth = { register: vi.fn(() => of({ message: 'נשלח מייל לאימות.' })) };
     TestBed.configureTestingModule({
       imports: [RegisterComponent],
-      providers: [provideRouter([]), { provide: AuthService, useValue: auth }]
+      providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
     });
     component = TestBed.createComponent(RegisterComponent).componentInstance;
   });
 
-  const fill = (extra: Partial<Record<'fullName' | 'email' | 'password' | 'confirmPassword' | 'phone', string>> = {}) =>
+  const fill = (
+    extra: Partial<
+      Record<'fullName' | 'email' | 'password' | 'confirmPassword' | 'phone', string>
+    > = {},
+  ) =>
     component['form'].setValue({
       fullName: 'דנה כהן',
       email: 'dana@example.com',
       password: 'Secret123',
       confirmPassword: 'Secret123',
       phone: '',
-      ...extra
+      ...extra,
     });
 
   it('נרשמת, ורואה את ההודעה מהשרת', () => {
     fill();
     component.submit();
-    expect(auth.register).toHaveBeenCalledWith({ fullName: 'דנה כהן', email: 'dana@example.com', password: 'Secret123', phone: undefined });
+    expect(auth.register).toHaveBeenCalledWith({
+      fullName: 'דנה כהן',
+      email: 'dana@example.com',
+      password: 'Secret123',
+      phone: undefined,
+    });
     expect(component['done']()).toBe(true);
     expect(component['successMessage']()).toBe('נשלח מייל לאימות.');
   });
@@ -59,7 +68,9 @@ describe('RegisterComponent', () => {
   });
 
   it('כשל — ההודעה מהשרת מוצגת, והטופס נשאר', () => {
-    auth.register.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 400, error: { message: 'ההרשמה נכשלה.' } })));
+    auth.register.mockReturnValue(
+      throwError(() => new HttpErrorResponse({ status: 400, error: { message: 'ההרשמה נכשלה.' } })),
+    );
     fill();
     component.submit();
     expect(component['error']()).toBe('ההרשמה נכשלה.');

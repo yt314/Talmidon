@@ -35,9 +35,11 @@ import { ignoreError } from '../../../core/http/ignore-error';
     TextareaModule,
     PageHeaderComponent,
     AvatarComponent,
-    SubjectPickerComponent
-  , ShareProfileComponent, AvailabilityEditorComponent],
-  templateUrl: './profile.component.html'
+    SubjectPickerComponent,
+    ShareProfileComponent,
+    AvailabilityEditorComponent,
+  ],
+  templateUrl: './profile.component.html',
 })
 export class TeacherProfileSettingsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -54,7 +56,8 @@ export class TeacherProfileSettingsComponent implements OnInit {
   protected readonly subjectsError = signal<string | null>(null);
   protected readonly subjectsSaved = signal(false);
   protected readonly photo = new TeacherPhoto(this.profileService, () =>
-    this.messageService.add({ severity: 'success', summary: 'התמונה עודכנה' }));
+    this.messageService.add({ severity: 'success', summary: 'התמונה עודכנה' }),
+  );
   /** null עד שהפרופיל נטען — מונע הבהוב של באנר "הפרופיל חסר". */
   protected readonly profileComplete = signal<boolean | null>(null);
   protected readonly fieldError = fieldError;
@@ -73,12 +76,14 @@ export class TeacherProfileSettingsComponent implements OnInit {
     defaultDurationMinutes: [60, [Validators.required, Validators.min(1), Validators.max(1440)]],
     rulesText: ['', [Validators.maxLength(4000)]],
     isPublic: [true],
-    acceptingStudents: [true]
+    acceptingStudents: [true],
   });
 
   ngOnInit(): void {
     // Only suggestions: any subject can still be typed in
-    this.profileService.subjectSuggestions().subscribe({ next: names => this.allSuggestions.set(names), error: ignoreError });
+    this.profileService
+      .subjectSuggestions()
+      .subscribe({ next: (names) => this.allSuggestions.set(names), error: ignoreError });
     this.load();
   }
 
@@ -102,7 +107,7 @@ export class TeacherProfileSettingsComponent implements OnInit {
         defaultDurationMinutes: raw.defaultDurationMinutes,
         rulesText: raw.rulesText || null,
         isPublic: raw.isPublic,
-        acceptingStudents: raw.acceptingStudents
+        acceptingStudents: raw.acceptingStudents,
       })
       .subscribe({
         next: () => {
@@ -111,19 +116,22 @@ export class TeacherProfileSettingsComponent implements OnInit {
           this.refreshCompleteness();
           this.messageService.add({ severity: 'success', summary: 'הפרטים נשמרו' });
         },
-        error: err => {
+        error: (err) => {
           this.saving.set(false);
-          this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'השמירה נכשלה.') });
-        }
+          this.messageService.add({
+            severity: 'error',
+            summary: 'שגיאה',
+            detail: extractErrorMessage(err, 'השמירה נכשלה.'),
+          });
+        },
       });
   }
-
 
   /** שולף מחדש את מצב השלמות מהשרת, שהוא מקור האמת היחיד לכלל הזה. */
   private refreshCompleteness(): void {
     this.profileService.getMyProfile().subscribe({
-      next: profile => this.setCompleteness(profile.isProfileComplete),
-      error: () => undefined
+      next: (profile) => this.setCompleteness(profile.isProfileComplete),
+      error: () => undefined,
     });
   }
 
@@ -141,8 +149,8 @@ export class TeacherProfileSettingsComponent implements OnInit {
    * שמרו מיידית), ותיבת התגיות לא מזמינה "שמור" נפרד.
    */
   onSubjectsChange(names: string[]): void {
-    const cleaned = names.map(n => n.trim()).filter(Boolean);
-    const tooLong = cleaned.find(n => n.length > 100);
+    const cleaned = names.map((n) => n.trim()).filter(Boolean);
+    const tooLong = cleaned.find((n) => n.length > 100);
     if (tooLong) {
       this.subjectsError.set('שם תחום ארוך מדי (עד 100 תווים).');
       return;
@@ -158,17 +166,16 @@ export class TeacherProfileSettingsComponent implements OnInit {
         this.profileComplete.set(null);
         this.refreshCompleteness();
       },
-      error: err => this.subjectsError.set(extractErrorMessage(err, 'שמירת התחומים נכשלה.'))
+      error: (err) => this.subjectsError.set(extractErrorMessage(err, 'שמירת התחומים נכשלה.')),
     });
   }
-
 
   private load(): void {
     this.loading.set(true);
     this.profileService.getMyProfile().subscribe({
-      next: profile => {
+      next: (profile) => {
         this.profile.set(profile);
-        this.subjectNames.set(profile.subjects.map(s => s.name));
+        this.subjectNames.set(profile.subjects.map((s) => s.name));
         this.photo.show(profile.id, profile.photoVersion);
         this.setCompleteness(profile.isProfileComplete);
         this.form.reset({
@@ -183,11 +190,11 @@ export class TeacherProfileSettingsComponent implements OnInit {
           defaultDurationMinutes: profile.defaultDurationMinutes,
           rulesText: profile.rulesText ?? '',
           isPublic: profile.isPublic,
-          acceptingStudents: profile.acceptingStudents
+          acceptingStudents: profile.acceptingStudents,
         });
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 }

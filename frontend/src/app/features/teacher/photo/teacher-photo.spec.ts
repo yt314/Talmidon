@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { TeacherProfileService } from '../profile/profile.service';
 import { TeacherPhoto } from './teacher-photo';
 
-function photoWith(service: Partial<Record<'uploadPhoto' | 'deletePhoto', ReturnType<typeof vi.fn>>>) {
+function photoWith(
+  service: Partial<Record<'uploadPhoto' | 'deletePhoto', ReturnType<typeof vi.fn>>>,
+) {
   return new TeacherPhoto(service as unknown as TeacherProfileService);
 }
 
@@ -21,7 +23,10 @@ describe('TeacherPhoto', () => {
   it('קובץ שאינו תמונה נדחה, והשדה מתאפס כדי שאותו קובץ יוכל להיבחר שוב', async () => {
     const uploadPhoto = vi.fn();
     const photo = photoWith({ uploadPhoto });
-    const input = { files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })], value: 'a.pdf' };
+    const input = {
+      files: [new File(['x'], 'a.pdf', { type: 'application/pdf' })],
+      value: 'a.pdf',
+    };
 
     await photo.upload({ target: input } as unknown as Event);
 

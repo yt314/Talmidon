@@ -22,7 +22,11 @@ export async function cropToSquareJpeg(file: File, size = 400, quality = 0.85): 
     ctx.drawImage(bitmap, sx, sy, edge, edge, 0, 0, size, size);
 
     return await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('toBlob failed'))), 'image/jpeg', quality)
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))),
+        'image/jpeg',
+        quality,
+      ),
     );
   } finally {
     bitmap.close();

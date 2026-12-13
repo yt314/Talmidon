@@ -11,7 +11,7 @@ import { DestroyRef, Directive, ElementRef, inject, input } from '@angular/core'
  */
 @Directive({
   selector: '[appReveal]',
-  host: { '[class.reveal]': 'true', '[style.--reveal-delay]': 'delay()' }
+  host: { '[class.reveal]': 'true', '[style.--reveal-delay]': 'delay()' },
 })
 export class RevealDirective {
   /** השהיה לפני החשיפה, לאפקט מדורג בין אחים. למשל '0.1s'. */
@@ -26,7 +26,7 @@ export class RevealDirective {
     }
 
     const observer = new IntersectionObserver(
-      entries => {
+      (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           entry.target.classList.add('reveal-visible');
@@ -34,7 +34,7 @@ export class RevealDirective {
         }
       },
       // חושפים כשהאלמנט כבר נכנס מספיק פנימה, לא ברגע שקצהו נוגע במסך
-      { threshold: 0.15, rootMargin: '0px 0px -60px 0px' }
+      { threshold: 0.15, rootMargin: '0px 0px -60px 0px' },
     );
 
     observer.observe(element);

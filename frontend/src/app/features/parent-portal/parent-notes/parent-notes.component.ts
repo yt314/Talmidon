@@ -1,4 +1,3 @@
-
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -16,8 +15,17 @@ import { ignoreError } from '../../../core/http/ignore-error';
 
 @Component({
   selector: 'app-parent-notes',
-  imports: [ FormsModule, ButtonModule, CardModule, SelectModule, SkeletonModule, PageHeaderComponent, EmptyStateComponent, IsraelDatePipe],
-  templateUrl: './parent-notes.component.html'
+  imports: [
+    FormsModule,
+    ButtonModule,
+    CardModule,
+    SelectModule,
+    SkeletonModule,
+    PageHeaderComponent,
+    EmptyStateComponent,
+    IsraelDatePipe,
+  ],
+  templateUrl: './parent-notes.component.html',
 })
 export class ParentNotesComponent implements OnInit {
   private readonly portalService = inject(ParentPortalService);
@@ -32,14 +40,16 @@ export class ParentNotesComponent implements OnInit {
 
   ngOnInit(): void {
     // Only the child picker: the notes of all children still load without it
-    this.portalService.myChildren().subscribe({ next: children => this.children.set(children), error: ignoreError });
+    this.portalService
+      .myChildren()
+      .subscribe({ next: (children) => this.children.set(children), error: ignoreError });
     this.load();
   }
 
   /** תגובה על הערה — נפתחת כשיחה במסך ההודעות, עם ההערה ועם הילד שאליו היא שייכת. */
   protected reply(note: ParentNote): void {
     this.router.navigate(['/parent/messages'], {
-      queryParams: { noteId: note.id, studentId: note.studentId, subject: 'תגובה להערה' }
+      queryParams: { noteId: note.id, studentId: note.studentId, subject: 'תגובה להערה' },
     });
   }
 
@@ -50,11 +60,11 @@ export class ParentNotesComponent implements OnInit {
   private load(): void {
     this.loading.set(true);
     this.portalService.myNotes(this.selectedChildId()).subscribe({
-      next: notes => {
+      next: (notes) => {
         this.notes.set(notes);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 }

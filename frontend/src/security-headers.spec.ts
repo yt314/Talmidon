@@ -18,8 +18,8 @@ interface VercelConfig {
 
 const vercelHeaders = (): Map<string, string> => {
   const config = JSON.parse(read('vercel.json')) as VercelConfig;
-  const all = config.headers.find(rule => rule.source === '/(.*)');
-  return new Map((all?.headers ?? []).map(header => [header.key, header.value]));
+  const all = config.headers.find((rule) => rule.source === '/(.*)');
+  return new Map((all?.headers ?? []).map((header) => [header.key, header.value]));
 };
 
 const caddyHeaders = (): Map<string, string> => {
@@ -34,7 +34,11 @@ const indexDocument = () => new DOMParser().parseFromString(read('src/index.html
 const csp = () => vercelHeaders().get('Content-Security-Policy') ?? '';
 
 const directive = (name: string) =>
-  csp().split(';').map(part => part.trim().split(/\s+/)).find(([key]) => key === name)?.slice(1) ?? [];
+  csp()
+    .split(';')
+    .map((part) => part.trim().split(/\s+/))
+    .find(([key]) => key === name)
+    ?.slice(1) ?? [];
 
 describe('security headers', () => {
   it('Caddyfile קובע בדיוק את אותן כותרות כמו vercel.json', () => {
@@ -42,7 +46,9 @@ describe('security headers', () => {
   });
 
   it('כל סקריפט מוטבע ב-index.html מותר ב-CSP לפי הגיבוב שלו', () => {
-    const scripts = [...indexDocument().querySelectorAll('script:not([src])')].map(script => script.textContent ?? '');
+    const scripts = [...indexDocument().querySelectorAll('script:not([src])')].map(
+      (script) => script.textContent ?? '',
+    );
     expect(scripts.length).toBeGreaterThan(0);
 
     for (const body of scripts) {
@@ -62,15 +68,21 @@ describe('security headers', () => {
     // טוענת את גיליון הסגנונות דרך onload="this.media='all'", ולכן היא כבויה ב-angular.json —
     // אחרת האתר כולו היה עולה בלי עיצוב.
     const handlers = [...indexDocument().querySelectorAll('*')]
-      .flatMap(element => [...element.attributes].map(attribute => attribute.name))
-      .filter(name => name.startsWith('on'));
+      .flatMap((element) => [...element.attributes].map((attribute) => attribute.name))
+      .filter((name) => name.startsWith('on'));
     expect(handlers).toEqual([]);
 
     const angular = JSON.parse(read('angular.json'));
     const project = Object.values(angular.projects)[0] as {
-      architect: { build: { configurations: { production: { optimization: { styles: { inlineCritical: boolean } } } } } };
+      architect: {
+        build: {
+          configurations: { production: { optimization: { styles: { inlineCritical: boolean } } } };
+        };
+      };
     };
-    expect(project.architect.build.configurations.production.optimization.styles.inlineCritical).toBe(false);
+    expect(
+      project.architect.build.configurations.production.optimization.styles.inlineCritical,
+    ).toBe(false);
   });
 
   it('האתר אינו ניתן להטמעה באתר אחר', () => {

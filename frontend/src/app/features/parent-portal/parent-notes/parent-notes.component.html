@@ -1,4 +1,8 @@
-<app-page-header title="הערות פדגוגיות" icon="pi-book" subtitle="ההערות שהמורה סימנה כגלויות להורים." />
+<app-page-header
+  title="הערות פדגוגיות"
+  icon="pi-book"
+  subtitle="ההערות שהמורה סימנה כגלויות להורים."
+/>
 
 @if (children().length > 1) {
   <div class="field" style="max-width: 300px">
@@ -12,7 +16,8 @@
       [showClear]="true"
       [ngModel]="selectedChildId()"
       (ngModelChange)="selectedChildId.set($event); onChildChange()"
-      styleClass="w-full" />
+      styleClass="w-full"
+    />
   </div>
 }
 
@@ -34,23 +39,36 @@
     class="block mt-3"
     icon="pi-file-edit"
     title="אין הערות עדיין"
-    hint="הערות שהמורה תסמן כגלויות להורים יופיעו כאן." />
+    hint="הערות שהמורה תסמן כגלויות להורים יופיעו כאן."
+  />
 } @else {
   <ul class="parent-list mt-3">
     @for (note of notes(); track note.id) {
       <li class="py-3 note-item">
         <div class="flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
           <div class="flex align-items-center gap-2">
-            <span class="avatar-circle" style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem" [style.--avatar-color]="avatarColor(note.studentName)">
+            <span
+              class="avatar-circle"
+              style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem"
+              [style.--avatar-color]="avatarColor(note.studentName)"
+            >
               {{ initials(note.studentName) }}
             </span>
             <span class="font-bold">{{ note.studentName }}</span>
           </div>
-          <span class="text-sm text-color-secondary">{{ note.createdAt | ilDate: 'dd/MM/yyyy HH:mm' }}</span>
+          <span class="text-sm text-color-secondary">{{
+            note.createdAt | ilDate: 'dd/MM/yyyy HH:mm'
+          }}</span>
         </div>
         <p class="m-0" style="white-space: pre-wrap">{{ note.content }}</p>
         <div class="mt-2">
-          <p-button label="השב" icon="pi pi-reply" [text]="true" size="small" (onClick)="reply(note)" />
+          <p-button
+            label="השב"
+            icon="pi pi-reply"
+            [text]="true"
+            size="small"
+            (onClick)="reply(note)"
+          />
         </div>
       </li>
     }

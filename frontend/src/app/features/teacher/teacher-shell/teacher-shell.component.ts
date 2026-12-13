@@ -19,8 +19,21 @@ import { QuickSearchComponent } from '../../../shared/ui/quick-search.component'
 import { ignoreError } from '../../../core/http/ignore-error';
 @Component({
   selector: 'app-teacher-shell',
-  imports: [RouterOutlet, MenubarModule, ButtonModule, ToastModule, ConfirmDialogModule, MessagesIconComponent, NotificationsBellComponent, ThemeToggleComponent, UserMenuComponent, RouterLink, QuickSearchComponent, TooltipModule],
-  templateUrl: './teacher-shell.component.html'
+  imports: [
+    RouterOutlet,
+    MenubarModule,
+    ButtonModule,
+    ToastModule,
+    ConfirmDialogModule,
+    MessagesIconComponent,
+    NotificationsBellComponent,
+    ThemeToggleComponent,
+    UserMenuComponent,
+    RouterLink,
+    QuickSearchComponent,
+    TooltipModule,
+  ],
+  templateUrl: './teacher-shell.component.html',
 })
 export class TeacherShellComponent implements OnInit {
   private readonly auth = inject(AuthService);
@@ -31,9 +44,9 @@ export class TeacherShellComponent implements OnInit {
   private readonly url = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      map(e => e.urlAfterRedirects)
+      map((e) => e.urlAfterRedirects),
     ),
-    { initialValue: this.router.url }
+    { initialValue: this.router.url },
   );
 
   /**
@@ -46,7 +59,7 @@ export class TeacherShellComponent implements OnInit {
     () =>
       this.profileSetup.needsSetup() &&
       !this.profileSetup.bannerHidden() &&
-      !this.url().startsWith('/app/setup')
+      !this.url().startsWith('/app/setup'),
   );
   private readonly profileService = inject(TeacherProfileService);
 
@@ -58,7 +71,7 @@ export class TeacherShellComponent implements OnInit {
     { label: 'יומן', icon: 'pi pi-calendar', routerLink: '/app/lessons' },
     { label: 'תשלומים', icon: 'pi pi-wallet', routerLink: '/app/payments' },
     { label: 'דוחות', icon: 'pi pi-chart-bar', routerLink: '/app/reports' },
-    { label: 'פניות', icon: 'pi pi-inbox', routerLink: '/app/contact-requests' }
+    { label: 'פניות', icon: 'pi pi-inbox', routerLink: '/app/contact-requests' },
   ];
 
   /**
@@ -70,12 +83,14 @@ export class TeacherShellComponent implements OnInit {
    */
   protected readonly accountMenu: MenuItem[] = [
     { label: 'פרופיל ציבורי', icon: 'pi pi-id-card', routerLink: '/app/profile' },
-    { label: 'חשבון וסיסמה', icon: 'pi pi-lock', routerLink: '/app/account' }
+    { label: 'חשבון וסיסמה', icon: 'pi pi-lock', routerLink: '/app/account' },
   ];
 
   ngOnInit(): void {
     // Only the name in the top bar: the app works without it
-    this.profileService.getMyProfile().subscribe({ next: profile => this.fullName.set(profile.fullName), error: ignoreError });
+    this.profileService
+      .getMyProfile()
+      .subscribe({ next: (profile) => this.fullName.set(profile.fullName), error: ignoreError });
   }
 
   protected dismissSetupBanner(): void {

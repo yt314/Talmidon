@@ -1,4 +1,3 @@
-
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -33,7 +32,8 @@ import { toDateOnly } from '../../../shared/dates/date-only.util';
 
 @Component({
   selector: 'app-student-detail',
-  imports: [ ReactiveFormsModule,
+  imports: [
+    ReactiveFormsModule,
     FormsModule,
     RouterLink,
     ButtonModule,
@@ -48,8 +48,12 @@ import { toDateOnly } from '../../../shared/dates/date-only.util';
     TextareaModule,
     TooltipModule,
     EmptyStateComponent,
-    IsraelDatePipe, RestoreFocusOnCloseDirective, StudentNotesCardComponent, StudentResourcesCardComponent],
-  templateUrl: './student-detail.component.html'
+    IsraelDatePipe,
+    RestoreFocusOnCloseDirective,
+    StudentNotesCardComponent,
+    StudentResourcesCardComponent,
+  ],
+  templateUrl: './student-detail.component.html',
 })
 export class StudentDetailComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -78,8 +82,8 @@ export class StudentDetailComponent implements OnInit {
   protected readonly genderOptions = GENDER_OPTIONS;
 
   protected readonly availableParents = computed(() => {
-    const linkedIds = new Set(this.student()?.parents.map(p => p.id) ?? []);
-    return this.allParents().filter(p => !linkedIds.has(p.id));
+    const linkedIds = new Set(this.student()?.parents.map((p) => p.id) ?? []);
+    return this.allParents().filter((p) => !linkedIds.has(p.id));
   });
 
   protected readonly editForm = this.fb.nonNullable.group({
@@ -89,20 +93,24 @@ export class StudentDetailComponent implements OnInit {
     birthDate: this.fb.control<Date | null>(null),
     generalInfo: ['', [Validators.maxLength(4000)]],
     defaultPricePerLesson: this.fb.control<number | null>(null, [Validators.min(0)]),
-    defaultDurationMinutes: this.fb.control<number | null>(null, [Validators.min(1), Validators.max(1440)]),
-    isActive: [true]
+    defaultDurationMinutes: this.fb.control<number | null>(null, [
+      Validators.min(1),
+      Validators.max(1440),
+    ]),
+    isActive: [true],
   });
 
   ngOnInit(): void {
     this.load();
     this.parentsService.list().subscribe({
-      next: parents => this.allParents.set(parents),
+      next: (parents) => this.allParents.set(parents),
       // בלי ההודעה, קישור הורה פשוט נעלם מהכרטיס, כאילו אין הורה שאפשר לקשר
-      error: err => this.messageService.add({
-        severity: 'error',
-        summary: 'שגיאה',
-        detail: extractErrorMessage(err, 'רשימת ההורים לקישור לא נטענה.')
-      })
+      error: (err) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'רשימת ההורים לקישור לא נטענה.'),
+        }),
     });
   }
 
@@ -117,7 +125,7 @@ export class StudentDetailComponent implements OnInit {
       generalInfo: s.generalInfo ?? '',
       defaultPricePerLesson: s.defaultPricePerLesson,
       defaultDurationMinutes: s.defaultDurationMinutes,
-      isActive: s.isActive
+      isActive: s.isActive,
     });
     this.showEditDialog.set(true);
   }
@@ -138,7 +146,7 @@ export class StudentDetailComponent implements OnInit {
         generalInfo: raw.generalInfo || null,
         defaultPricePerLesson: raw.defaultPricePerLesson,
         defaultDurationMinutes: raw.defaultDurationMinutes,
-        isActive: raw.isActive
+        isActive: raw.isActive,
       })
       .subscribe({
         next: () => {
@@ -147,10 +155,14 @@ export class StudentDetailComponent implements OnInit {
           this.messageService.add({ severity: 'success', summary: 'הפרטים נשמרו' });
           this.load();
         },
-        error: err => {
+        error: (err) => {
           this.saving.set(false);
-          this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'העדכון נכשל.') });
-        }
+          this.messageService.add({
+            severity: 'error',
+            summary: 'שגיאה',
+            detail: extractErrorMessage(err, 'העדכון נכשל.'),
+          });
+        },
       });
   }
 
@@ -176,7 +188,7 @@ export class StudentDetailComponent implements OnInit {
     const link = buildMailtoLink(
       parent.email,
       studentName ? `בנוגע ל${studentName}` : 'הודעה מהמורה',
-      `שלום ${parent.fullName},\n\nאני המורה של ${studentName}.\n\n`
+      `שלום ${parent.fullName},\n\nאני המורה של ${studentName}.\n\n`,
     );
     if (link) window.open(link, '_blank', 'noopener');
   }
@@ -189,7 +201,7 @@ export class StudentDetailComponent implements OnInit {
       acceptLabel: 'מחק',
       rejectLabel: 'ביטול',
       acceptButtonStyleClass: 'p-button-danger',
-      accept: () => this.deleteStudent()
+      accept: () => this.deleteStudent(),
     });
   }
 
@@ -203,8 +215,12 @@ export class StudentDetailComponent implements OnInit {
   unlinkParent(parentId: string): void {
     this.studentsService.unlinkParent(this.studentId, parentId).subscribe({
       next: () => this.load(),
-      error: err =>
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'ביטול הקישור נכשל.') })
+      error: (err) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'ביטול הקישור נכשל.'),
+        }),
     });
   }
 
@@ -215,10 +231,14 @@ export class StudentDetailComponent implements OnInit {
         this.linkingParentId.set(null);
         this.load();
       },
-      error: err => {
+      error: (err) => {
         this.linkingParentId.set(null);
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'קישור ההורה נכשל.') });
-      }
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'קישור ההורה נכשל.'),
+        });
+      },
     });
   }
 
@@ -228,23 +248,26 @@ export class StudentDetailComponent implements OnInit {
         this.messageService.add({ severity: 'success', summary: 'התלמיד נמחק' });
         this.router.navigate(['/app/students']);
       },
-      error: err =>
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'המחיקה נכשלה.') })
+      error: (err) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'המחיקה נכשלה.'),
+        }),
     });
   }
 
   private load(): void {
     this.loading.set(true);
     this.studentsService.getById(this.studentId).subscribe({
-      next: student => {
+      next: (student) => {
         this.student.set(student);
         this.loading.set(false);
       },
       error: () => {
         this.loading.set(false);
         this.student.set(null);
-      }
+      },
     });
   }
-
 }

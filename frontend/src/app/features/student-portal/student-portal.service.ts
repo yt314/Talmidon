@@ -23,7 +23,11 @@ export class StudentPortalService {
   }
 
   /** בקשת שיעור. אין כאן מזהה תלמיד — השרת יודע מי מבקש. */
-  requestLesson(request: { startTime: string; endTime: string; reason: string | null }): Observable<StudentLesson> {
+  requestLesson(request: {
+    startTime: string;
+    endTime: string;
+    reason: string | null;
+  }): Observable<StudentLesson> {
     return this.http.post<StudentLesson>(`${this.base}/lessons/my-requests`, request);
   }
 }

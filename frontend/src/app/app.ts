@@ -12,6 +12,6 @@ import { ServerWakeNoticeComponent } from './shared/ui/server-wake-notice.compon
   // אזהרת ההתנתקות כאן מאותה סיבה — היא נוגעת לכל מסך שמאחורי התחברות.
   // והודעת "השרת מתעורר" כאן כי היא נוגעת דווקא למסכים הציבוריים, שבהם מבקר
   // חדש פוגש שרת שנרדם ואין לו שום סיבה להמתין בלי הסבר.
-  template: '<router-outlet /><app-beta-notice /><app-idle-warning /><app-server-wake-notice />'
+  template: '<router-outlet /><app-beta-notice /><app-idle-warning /><app-server-wake-notice />',
 })
 export class App {}

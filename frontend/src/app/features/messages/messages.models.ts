@@ -2,7 +2,7 @@
 export enum MessageAuthor {
   Teacher = 0,
   Parent = 1,
-  Student = 2
+  Student = 2,
 }
 
 export interface ChatMessage {
@@ -57,5 +57,5 @@ export interface UnreadCount {
 export const AUTHOR_LABELS: Record<MessageAuthor, string> = {
   [MessageAuthor.Teacher]: 'המורה',
   [MessageAuthor.Parent]: 'הורה',
-  [MessageAuthor.Student]: 'תלמידה'
+  [MessageAuthor.Student]: 'תלמידה',
 };

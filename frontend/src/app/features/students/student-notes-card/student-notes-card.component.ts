@@ -18,9 +18,19 @@ import { NotesService } from '../../notes/notes.service';
 /** ההערות הפדגוגיות בכרטיס התלמיד: רשימה, הוספה, עריכה ומחיקה. */
 @Component({
   selector: 'app-student-notes-card',
-  imports: [ReactiveFormsModule, ButtonModule, CardModule, CheckboxModule, DialogModule, TagModule, TextareaModule, EmptyStateComponent, IsraelDatePipe],
+  imports: [
+    ReactiveFormsModule,
+    ButtonModule,
+    CardModule,
+    CheckboxModule,
+    DialogModule,
+    TagModule,
+    TextareaModule,
+    EmptyStateComponent,
+    IsraelDatePipe,
+  ],
   templateUrl: './student-notes-card.component.html',
-  host: { class: 'block' }
+  host: { class: 'block' },
 })
 export class StudentNotesCardComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -41,7 +51,7 @@ export class StudentNotesCardComponent implements OnInit {
   protected readonly form = this.fb.nonNullable.group({
     content: ['', [Validators.required, Validators.maxLength(4000)]],
     visibleToStudent: [false],
-    visibleToParent: [false]
+    visibleToParent: [false],
   });
 
   ngOnInit(): void {
@@ -64,7 +74,11 @@ export class StudentNotesCardComponent implements OnInit {
 
   protected openEdit(note: Note): void {
     this.editingId.set(note.id);
-    this.form.reset({ content: note.content, visibleToStudent: note.visibleToStudent, visibleToParent: note.visibleToParent });
+    this.form.reset({
+      content: note.content,
+      visibleToStudent: note.visibleToStudent,
+      visibleToParent: note.visibleToParent,
+    });
     this.showDialog.set(true);
   }
 
@@ -87,10 +101,14 @@ export class StudentNotesCardComponent implements OnInit {
         this.messageService.add({ severity: 'success', summary: 'ההערה נשמרה' });
         this.load();
       },
-      error: err => {
+      error: (err) => {
         this.saving.set(false);
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'שמירת ההערה נכשלה.') });
-      }
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'שמירת ההערה נכשלה.'),
+        });
+      },
     });
   }
 
@@ -102,7 +120,7 @@ export class StudentNotesCardComponent implements OnInit {
       acceptLabel: 'מחק',
       rejectLabel: 'ביטול',
       acceptButtonStyleClass: 'p-button-danger',
-      accept: () => this.delete(note.id)
+      accept: () => this.delete(note.id),
     });
   }
 
@@ -112,19 +130,23 @@ export class StudentNotesCardComponent implements OnInit {
         this.messageService.add({ severity: 'success', summary: 'ההערה נמחקה' });
         this.load();
       },
-      error: err =>
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'המחיקה נכשלה.') })
+      error: (err) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'המחיקה נכשלה.'),
+        }),
     });
   }
 
   private load(): void {
     this.loading.set(true);
     this.notesService.listForStudent(this.studentId()).subscribe({
-      next: notes => {
+      next: (notes) => {
         this.notes.set(notes);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false)
+      error: () => this.loading.set(false),
     });
   }
 }

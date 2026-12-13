@@ -1,4 +1,3 @@
-
 import { DecimalPipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -26,7 +25,8 @@ import { ignoreError } from '../../../core/http/ignore-error';
 
 @Component({
   selector: 'app-payments-list',
-  imports: [ ReactiveFormsModule,
+  imports: [
+    ReactiveFormsModule,
     FormsModule,
     ButtonModule,
     CheckboxModule,
@@ -35,8 +35,13 @@ import { ignoreError } from '../../../core/http/ignore-error';
     SelectModule,
     TableModule,
     TabsModule,
-    TagModule, PageHeaderComponent, EmptyStateComponent, IsraelDatePipe, DecimalPipe],
-  templateUrl: './payments-list.component.html'
+    TagModule,
+    PageHeaderComponent,
+    EmptyStateComponent,
+    IsraelDatePipe,
+    DecimalPipe,
+  ],
+  templateUrl: './payments-list.component.html',
 })
 export class PaymentsListComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -65,25 +70,31 @@ export class PaymentsListComponent implements OnInit {
   protected readonly fieldError = fieldError;
   protected readonly isInvalid = isInvalid;
 
-  protected readonly totalOwed = computed(() => this.summary().reduce((sum, row) => sum + row.total, 0));
-  protected readonly totalOpenLessons = computed(() => this.summary().reduce((sum, row) => sum + row.lessonCount, 0));
+  protected readonly totalOwed = computed(() =>
+    this.summary().reduce((sum, row) => sum + row.total, 0),
+  );
+  protected readonly totalOpenLessons = computed(() =>
+    this.summary().reduce((sum, row) => sum + row.lessonCount, 0),
+  );
 
   protected readonly selectedTotal = computed(() => {
     const ids = this.selectedLessonIds();
     return this.openCharges()
-      .filter(c => ids.has(c.lessonId))
+      .filter((c) => ids.has(c.lessonId))
       .reduce((sum, c) => sum + c.amount, 0);
   });
 
   protected readonly paymentForm = this.fb.nonNullable.group({
     paidDate: this.fb.nonNullable.control<Date>(new Date(), Validators.required),
     method: ['', [Validators.maxLength(50)]],
-    note: ['', [Validators.maxLength(1000)]]
+    note: ['', [Validators.maxLength(1000)]],
   });
 
   ngOnInit(): void {
     // Only the parent switcher on a parent's page: the summary lists every parent on its own
-    this.parentsService.list().subscribe({ next: parents => this.parents.set(parents), error: ignoreError });
+    this.parentsService
+      .list()
+      .subscribe({ next: (parents) => this.parents.set(parents), error: ignoreError });
     this.loadSummary();
     this.loadPayments();
   }
@@ -91,11 +102,11 @@ export class PaymentsListComponent implements OnInit {
   private loadSummary(): void {
     this.summaryLoading.set(true);
     this.paymentsService.openChargesSummary().subscribe({
-      next: rows => {
+      next: (rows) => {
         this.summary.set(rows);
         this.summaryLoading.set(false);
       },
-      error: () => this.summaryLoading.set(false)
+      error: () => this.summaryLoading.set(false),
     });
   }
 
@@ -127,13 +138,13 @@ export class PaymentsListComponent implements OnInit {
     }
     this.openChargesLoading.set(true);
     this.paymentsService.openCharges(parentId).subscribe({
-      next: charges => {
+      next: (charges) => {
         this.openCharges.set(charges);
         // המורה נכנסה כדי לגבות — הכול מסומן, והיא מורידה סימון מהחריגים
-        this.selectedLessonIds.set(new Set(charges.map(c => c.lessonId)));
+        this.selectedLessonIds.set(new Set(charges.map((c) => c.lessonId)));
         this.openChargesLoading.set(false);
       },
-      error: () => this.openChargesLoading.set(false)
+      error: () => this.openChargesLoading.set(false),
     });
   }
 
@@ -151,7 +162,11 @@ export class PaymentsListComponent implements OnInit {
 
   toggleAll(): void {
     const all = this.openCharges();
-    this.selectedLessonIds.set(this.selectedLessonIds().size === all.length ? new Set() : new Set(all.map(c => c.lessonId)));
+    this.selectedLessonIds.set(
+      this.selectedLessonIds().size === all.length
+        ? new Set()
+        : new Set(all.map((c) => c.lessonId)),
+    );
     this.noSelectionError.set(false);
   }
 
@@ -172,21 +187,28 @@ export class PaymentsListComponent implements OnInit {
         lessonIds,
         paidDate: toDateOnly(raw.paidDate),
         method: raw.method || null,
-        note: raw.note || null
+        note: raw.note || null,
       })
       .subscribe({
         next: () => {
           this.saving.set(false);
-          this.messageService.add({ severity: 'success', summary: 'התשלום נרשם ונשלח אישור להורה' });
+          this.messageService.add({
+            severity: 'success',
+            summary: 'התשלום נרשם ונשלח אישור להורה',
+          });
           this.paymentForm.reset({ paidDate: new Date(), method: '', note: '' });
           this.onParentChange();
           this.loadSummary();
           this.loadPayments();
         },
-        error: err => {
+        error: (err) => {
           this.saving.set(false);
-          this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'רישום התשלום נכשל.') });
-        }
+          this.messageService.add({
+            severity: 'error',
+            summary: 'שגיאה',
+            detail: extractErrorMessage(err, 'רישום התשלום נכשל.'),
+          });
+        },
       });
   }
 
@@ -198,21 +220,28 @@ export class PaymentsListComponent implements OnInit {
       acceptLabel: 'בטל תשלום',
       rejectLabel: 'סגור',
       acceptButtonStyleClass: 'p-button-danger',
-      accept: () => this.deletePayment(payment.id)
+      accept: () => this.deletePayment(payment.id),
     });
   }
 
   sendMonthlyReminders(): void {
     this.sendingReminders.set(true);
     this.paymentsService.sendMonthlyReminders().subscribe({
-      next: result => {
+      next: (result) => {
         this.sendingReminders.set(false);
-        this.messageService.add({ severity: 'success', summary: `נשלחו ${result.sentCount} תזכורות תשלום` });
+        this.messageService.add({
+          severity: 'success',
+          summary: `נשלחו ${result.sentCount} תזכורות תשלום`,
+        });
       },
-      error: err => {
+      error: (err) => {
         this.sendingReminders.set(false);
-        this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'שליחת התזכורות נכשלה.') });
-      }
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'שליחת התזכורות נכשלה.'),
+        });
+      },
     });
   }
 
@@ -224,19 +253,23 @@ export class PaymentsListComponent implements OnInit {
         this.loadPayments();
         if (this.selectedParentId()) this.onParentChange();
       },
-      error: err => this.messageService.add({ severity: 'error', summary: 'שגיאה', detail: extractErrorMessage(err, 'הביטול נכשל.') })
+      error: (err) =>
+        this.messageService.add({
+          severity: 'error',
+          summary: 'שגיאה',
+          detail: extractErrorMessage(err, 'הביטול נכשל.'),
+        }),
     });
   }
 
   private loadPayments(): void {
     this.paymentsLoading.set(true);
     this.paymentsService.list().subscribe({
-      next: payments => {
+      next: (payments) => {
         this.payments.set(payments);
         this.paymentsLoading.set(false);
       },
-      error: () => this.paymentsLoading.set(false)
+      error: () => this.paymentsLoading.set(false),
     });
   }
-
 }

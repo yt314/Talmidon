@@ -12,7 +12,8 @@ import { StudentsService } from '../students/students.service';
 import { ProfileSetupService } from '../teacher/profile-setup/profile-setup.service';
 import { DashboardComponent } from './dashboard.component';
 
-const lesson = (id: string, endTime: string): Lesson => ({ id, endTime, startTime: endTime }) as unknown as Lesson;
+const lesson = (id: string, endTime: string): Lesson =>
+  ({ id, endTime, startTime: endTime }) as unknown as Lesson;
 const offline = () => throwError(() => new Error('offline'));
 
 /** לוח הבקרה — המסך הראשון אחרי ההתחברות. */
@@ -40,8 +41,8 @@ describe('DashboardComponent', () => {
         { provide: StudentsService, useValue: students },
         { provide: ProfileSetupService, useValue: profile },
         { provide: PaymentsService, useValue: payments },
-        { provide: ContactRequestsService, useValue: contacts }
-      ]
+        { provide: ContactRequestsService, useValue: contacts },
+      ],
     });
     const component = TestBed.createComponent(DashboardComponent).componentInstance;
     component.ngOnInit();
@@ -51,14 +52,19 @@ describe('DashboardComponent', () => {
   beforeEach(() => {
     stubMatchMedia();
     stubIntersectionObserver();
-    lessonsBy = { all: () => of([]), today: () => of([]), requested: () => of([]), toMark: () => of([]) };
+    lessonsBy = {
+      all: () => of([]),
+      today: () => of([]),
+      requested: () => of([]),
+      toMark: () => of([]),
+    };
     lessons = {
       list: vi.fn((from?: Date, to?: Date, status?: LessonStatus) => {
         if (status === LessonStatus.Requested) return lessonsBy.requested();
         if (status === LessonStatus.Scheduled) return lessonsBy.toMark();
         return from ? lessonsBy.today() : lessonsBy.all();
       }),
-      listChangeRequests: vi.fn(() => of([{}, {}]))
+      listChangeRequests: vi.fn(() => of([{}, {}])),
     };
     students = { list: vi.fn(() => of([{}])) };
     profile = { load: vi.fn(() => of({ isProfileComplete: true })) };
@@ -67,15 +73,17 @@ describe('DashboardComponent', () => {
   });
 
   it('היום של המורה במשפט אחד', () => {
-    lessonsBy.today = () => of([lesson('a', '2026-03-01T10:00:00Z'), lesson('b', '2026-03-01T11:00:00Z')]);
+    lessonsBy.today = () =>
+      of([lesson('a', '2026-03-01T10:00:00Z'), lesson('b', '2026-03-01T11:00:00Z')]);
     expect(create()['todaySummary']()).toBe('2 שיעורים מתוזמנים להיום.');
   });
 
   it.each([
     [0, 'אין שיעורים מתוזמנים להיום.'],
-    [1, 'שיעור אחד מתוזמן להיום.']
+    [1, 'שיעור אחד מתוזמן להיום.'],
   ])('%i שיעורים: "%s"', (count, summary) => {
-    lessonsBy.today = () => of(Array.from({ length: count }, (_, i) => lesson(`${i}`, '2026-03-01T10:00:00Z')));
+    lessonsBy.today = () =>
+      of(Array.from({ length: count }, (_, i) => lesson(`${i}`, '2026-03-01T10:00:00Z')));
     expect(create()['todaySummary']()).toBe(summary);
   });
 
@@ -107,7 +115,7 @@ describe('DashboardComponent', () => {
   it('חשבון חדש — שלושת הצעדים, וכמה מהם הושלמו', () => {
     students.list.mockReturnValue(of([]));
     const component = create();
-    expect(component['onboarding']()!.map(s => s.done)).toEqual([true, false, false]);
+    expect(component['onboarding']()!.map((s) => s.done)).toEqual([true, false, false]);
     expect(component['onboardingDone']()).toBe(1);
   });
 
@@ -132,6 +140,6 @@ describe('DashboardComponent', () => {
     expect(component['openChargesCount']()).toBe(0);
     expect(component['lessonsToMark']()).toBe(0);
     expect(component['newContactRequests']()).toBe(0);
-    expect(component['onboarding']()!.find(s => s.link === '/app/profile')!.done).toBe(true);
+    expect(component['onboarding']()!.find((s) => s.link === '/app/profile')!.done).toBe(true);
   });
 });

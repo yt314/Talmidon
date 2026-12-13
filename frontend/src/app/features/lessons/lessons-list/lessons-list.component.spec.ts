@@ -13,7 +13,13 @@ import { AvailabilityWindow } from '../../teacher/profile/profile.models';
 import { TeacherProfileService } from '../../teacher/profile/profile.service';
 import { CalendarEventItem } from '../calendar-events.models';
 import { CalendarEventsService } from '../calendar-events.service';
-import { ChangeRequest, ChangeRequestStatus, ChangeRequestType, Lesson, LessonStatus } from '../lessons.models';
+import {
+  ChangeRequest,
+  ChangeRequestStatus,
+  ChangeRequestType,
+  Lesson,
+  LessonStatus,
+} from '../lessons.models';
 import { LessonsService } from '../lessons.service';
 import { AddLessonDialogComponent } from '../add-lesson-dialog/add-lesson-dialog.component';
 import { LessonsListComponent } from './lessons-list.component';
@@ -50,7 +56,7 @@ const lesson = (id: string, patch: Partial<Lesson>): Lesson => ({
   isPaid: false,
   completedAt: null,
   seriesId: null,
-  ...patch
+  ...patch,
 });
 
 /** אתמול, עבר ועדיין "מתוזמן" — ממתין לסימון. */
@@ -58,11 +64,20 @@ const past = lesson('past', { startTime: iso(9, 16), endTime: iso(9, 17) });
 /** שיעור קבוע מסדרה, ביום חמישי. */
 const thursday = lesson('thu', { seriesId: 's1' });
 /** בקשה של הורה לשיעור שחופף לשיעור של יום חמישי. */
-const requested = lesson('req', { status: LessonStatus.Requested, startTime: iso(12, 16, 30), endTime: iso(12, 17, 30) });
+const requested = lesson('req', {
+  status: LessonStatus.Requested,
+  startTime: iso(12, 16, 30),
+  endTime: iso(12, 17, 30),
+});
 /** אותה סדרה, שבוע אחר כך. */
 const nextWeek = lesson('next', { seriesId: 's1', startTime: iso(19, 16), endTime: iso(19, 17) });
 /** תלמיד אחר. */
-const other = lesson('other', { studentId: 'kid2', studentName: 'איתי', startTime: iso(13, 10), endTime: iso(13, 11) });
+const other = lesson('other', {
+  studentId: 'kid2',
+  studentName: 'איתי',
+  startTime: iso(13, 10),
+  endTime: iso(13, 11),
+});
 
 const change = (id: string, patch: Partial<ChangeRequest>): ChangeRequest => ({
   id,
@@ -78,7 +93,7 @@ const change = (id: string, patch: Partial<ChangeRequest>): ChangeRequest => ({
   reason: null,
   status: ChangeRequestStatus.Pending,
   createdAt: iso(8, 9),
-  ...patch
+  ...patch,
 });
 
 const reschedule = change('cr1', {});
@@ -88,10 +103,14 @@ const cancelNextWeek = change('cr2', {
   lessonStartTime: iso(19, 16),
   lessonEndTime: iso(19, 17),
   proposedStartTime: null,
-  proposedEndTime: null
+  proposedEndTime: null,
 });
 
-const student = (id: string, fullName: string, patch: Partial<StudentListItem> = {}): StudentListItem => ({
+const student = (
+  id: string,
+  fullName: string,
+  patch: Partial<StudentListItem> = {},
+): StudentListItem => ({
   id,
   fullName,
   gradeLevel: null,
@@ -101,7 +120,7 @@ const student = (id: string, fullName: string, patch: Partial<StudentListItem> =
   defaultPricePerLesson: null,
   defaultDurationMinutes: null,
   accountActivated: false,
-  ...patch
+  ...patch,
 });
 
 const personal: CalendarEventItem = {
@@ -110,7 +129,7 @@ const personal: CalendarEventItem = {
   startTime: iso(11, 9),
   endTime: iso(11, 10),
   isAllDay: false,
-  notes: null
+  notes: null,
 };
 
 /** יומן השיעורים של המורה: מה ממתין לה, תשובה לבקשות, גרירה ביומן ועדכוני מועד. */
@@ -146,24 +165,35 @@ describe('LessonsListComponent', () => {
           provide: TeacherProfileService,
           useValue: {
             getMyProfile: () =>
-              of({ defaultPricePerLesson: 120, pricePer45Minutes: null, pricePer30Minutes: null, defaultDurationMinutes: 60 }),
-            getAvailability: () => of(availability)
-          }
+              of({
+                defaultPricePerLesson: 120,
+                pricePer45Minutes: null,
+                pricePer30Minutes: null,
+                defaultDurationMinutes: 60,
+              }),
+            getAvailability: () => of(availability),
+          },
         },
-        { provide: AiService, useValue: { loadAvailability: vi.fn(), lessonPlannerAvailable: signal(false) } },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } } }
-      ]
+        {
+          provide: AiService,
+          useValue: { loadAvailability: vi.fn(), lessonPlannerAvailable: signal(false) },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap: convertToParamMap(queryParams) } },
+        },
+      ],
     });
     // היומן עצמו (FullCalendar) אינו נושא הבדיקה, ואינו נבנה ונהרס כראוי ב-jsdom
     TestBed.overrideComponent(LessonsListComponent, {
       remove: { imports: [LessonCalendarComponent] },
-      add: { imports: [CalendarStub] }
+      add: { imports: [CalendarStub] },
     });
 
     messages = TestBed.inject(MessageService);
     vi.spyOn(messages, 'add');
     confirmations = [];
-    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation(c => {
+    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation((c) => {
       confirmations.push(c);
       return TestBed.inject(ConfirmationService);
     });
@@ -175,7 +205,10 @@ describe('LessonsListComponent', () => {
       students$.error(new Error('x'));
       return;
     }
-    students$.next([student('kid1', 'נועה', { defaultPricePerLesson: 150 }), student('kid2', 'איתי')]);
+    students$.next([
+      student('kid1', 'נועה', { defaultPricePerLesson: 150 }),
+      student('kid2', 'איתי'),
+    ]);
     students$.complete();
   }
 
@@ -196,7 +229,7 @@ describe('LessonsListComponent', () => {
       approveRequest: vi.fn(() => of({})),
       declineRequest: vi.fn(() => of({})),
       approveChangeRequest: vi.fn(() => of({})),
-      rejectChangeRequest: vi.fn(() => of({}))
+      rejectChangeRequest: vi.fn(() => of({})),
     };
     eventsApi = { list: vi.fn(() => of([personal])), update: vi.fn(() => of({})) };
   });
@@ -210,10 +243,16 @@ describe('LessonsListComponent', () => {
     studentsFail = true;
     create();
 
-    expect(toasts()).toContainEqual(expect.objectContaining({ severity: 'error', detail: expect.stringContaining('רשימת התלמידים לא נטענה') }));
+    expect(toasts()).toContainEqual(
+      expect.objectContaining({
+        severity: 'error',
+        detail: expect.stringContaining('רשימת התלמידים לא נטענה'),
+      }),
+    );
   });
 
-  const drop = (refId: string, start: Date, end: Date) => ({ refId, start, end, revert: vi.fn<() => void>() }) satisfies CalendarEventDrop;
+  const drop = (refId: string, start: Date, end: Date) =>
+    ({ refId, start, end, revert: vi.fn<() => void>() }) satisfies CalendarEventDrop;
 
   describe('מה ממתין למורה', () => {
     beforeEach(() => create());
@@ -231,7 +270,7 @@ describe('LessonsListComponent', () => {
     });
 
     it('שיעור שעבר ועדיין "מתוזמן" ממתין לסימון; שיעורים עתידיים לא', () => {
-      expect((state()['pendingToMark']() as Lesson[]).map(l => l.id)).toEqual(['past']);
+      expect((state()['pendingToMark']() as Lesson[]).map((l) => l.id)).toEqual(['past']);
     });
 
     it('"סמני עכשיו" פותח את דיאלוג הסיום על השיעור הראשון, במצב רצף', () => {
@@ -249,7 +288,9 @@ describe('LessonsListComponent', () => {
 
     it('סינון לפי תלמיד משאיר ביומן רק את השיעורים שלו, ואת האירועים האישיים', () => {
       component['studentFilter'].set('kid2');
-      const refIds = (state()['calendarEvents']() as { extendedProps: { refId: string } }[]).map(e => e.extendedProps.refId);
+      const refIds = (state()['calendarEvents']() as { extendedProps: { refId: string } }[]).map(
+        (e) => e.extendedProps.refId,
+      );
       expect(refIds).toContain('other');
       expect(refIds).toContain('ev1');
       expect(refIds).not.toContain('thu');
@@ -277,12 +318,20 @@ describe('LessonsListComponent', () => {
       availability = [
         { dayOfWeek: 3, startTime: '16:00', endTime: '19:00' },
         { dayOfWeek: 0, startTime: '14:00', endTime: '18:00' },
-        { dayOfWeek: 0, startTime: '09:00', endTime: '12:00' }
+        { dayOfWeek: 0, startTime: '09:00', endTime: '12:00' },
       ];
       create();
 
-      expect(state()['availabilitySummary']()).toEqual(['ראשון 09:00–12:00', 'ראשון 14:00–18:00', 'רביעי 16:00–19:00']);
-      expect(state()['businessHours']()).toContainEqual({ daysOfWeek: [3], startTime: '16:00', endTime: '19:00' });
+      expect(state()['availabilitySummary']()).toEqual([
+        'ראשון 09:00–12:00',
+        'ראשון 14:00–18:00',
+        'רביעי 16:00–19:00',
+      ]);
+      expect(state()['businessHours']()).toContainEqual({
+        daysOfWeek: [3],
+        startTime: '16:00',
+        endTime: '19:00',
+      });
     });
   });
 
@@ -348,7 +397,10 @@ describe('LessonsListComponent', () => {
     });
 
     it('בקשת שינוי למועד תפוס מבקשת אישור', () => {
-      const clash = change('cr3', { proposedStartTime: iso(13, 10, 30), proposedEndTime: iso(13, 11, 30) });
+      const clash = change('cr3', {
+        proposedStartTime: iso(13, 10, 30),
+        proposedEndTime: iso(13, 11, 30),
+      });
       component.approveChangeRequest(clash);
 
       expect(lessonsApi['approveChangeRequest']).not.toHaveBeenCalled();
@@ -365,7 +417,11 @@ describe('LessonsListComponent', () => {
       lessonsApi['declineRequest'].mockReturnValue(throwError(() => new Error('boom')));
       component.declineRequest(requested);
 
-      expect(toasts()).toContainEqual({ severity: 'error', summary: 'שגיאה', detail: 'הדחייה נכשלה.' });
+      expect(toasts()).toContainEqual({
+        severity: 'error',
+        summary: 'שגיאה',
+        detail: 'הדחייה נכשלה.',
+      });
       expect(state()['busyRequestId']()).toBeNull();
     });
   });
@@ -384,7 +440,7 @@ describe('LessonsListComponent', () => {
       lastConfirmation().accept!();
       expect(lessonsApi['update']).toHaveBeenCalledWith('thu', {
         startTime: at(12, 18).toISOString(),
-        endTime: at(12, 19).toISOString()
+        endTime: at(12, 19).toISOString(),
       });
       expect(toasts()).toContainEqual({ severity: 'success', summary: 'המועד עודכן' });
       expect(move.revert).not.toHaveBeenCalled();
@@ -406,7 +462,11 @@ describe('LessonsListComponent', () => {
       lastConfirmation().accept!();
 
       expect(move.revert).toHaveBeenCalled();
-      expect(toasts()).toContainEqual({ severity: 'error', summary: 'שגיאה', detail: 'עדכון המועד נכשל.' });
+      expect(toasts()).toContainEqual({
+        severity: 'error',
+        summary: 'שגיאה',
+        detail: 'עדכון המועד נכשל.',
+      });
     });
 
     it('מתיחת שיעור מבקשת אישור לשינוי המשך', () => {
@@ -423,7 +483,7 @@ describe('LessonsListComponent', () => {
         startTime: at(11, 11).toISOString(),
         endTime: at(11, 12).toISOString(),
         isAllDay: false,
-        notes: null
+        notes: null,
       });
     });
 
@@ -464,7 +524,7 @@ describe('LessonsListComponent', () => {
         homework: null,
         noteContent: null,
         noteVisibleToStudent: false,
-        noteVisibleToParent: false
+        noteVisibleToParent: false,
       });
       expect(toasts()).toContainEqual({ severity: 'success', summary: 'השיעור סומן כהתקיים' });
     });
@@ -506,12 +566,16 @@ describe('LessonsListComponent', () => {
 
     it('מועד פנוי נשמר, והדיאלוג נסגר', () => {
       component.openEditTimeDialog(thursday);
-      component['timeForm'].patchValue({ date: at(16, 0), startTime: at(16, 10), endTime: at(16, 11) });
+      component['timeForm'].patchValue({
+        date: at(16, 0),
+        startTime: at(16, 10),
+        endTime: at(16, 11),
+      });
       component.saveTime();
 
       expect(lessonsApi['update']).toHaveBeenCalledWith('thu', {
         startTime: at(16, 10).toISOString(),
-        endTime: at(16, 11).toISOString()
+        endTime: at(16, 11).toISOString(),
       });
       expect(state()['showEditTimeDialog']()).toBe(false);
       expect(state()['savingTime']()).toBe(false);
@@ -519,7 +583,11 @@ describe('LessonsListComponent', () => {
 
     it('מועד שחופף לשיעור אחר מבקש אישור קודם', () => {
       component.openEditTimeDialog(thursday);
-      component['timeForm'].patchValue({ date: at(13, 0), startTime: at(13, 10), endTime: at(13, 11) });
+      component['timeForm'].patchValue({
+        date: at(13, 0),
+        startTime: at(13, 10),
+        endTime: at(13, 11),
+      });
       component.saveTime();
 
       expect(lessonsApi['update']).not.toHaveBeenCalled();
@@ -531,7 +599,11 @@ describe('LessonsListComponent', () => {
     it('כשהשמירה נכשלת הדיאלוג נשאר פתוח', () => {
       lessonsApi['update'].mockReturnValue(throwError(() => new Error('boom')));
       component.openEditTimeDialog(thursday);
-      component['timeForm'].patchValue({ date: at(16, 0), startTime: at(16, 10), endTime: at(16, 11) });
+      component['timeForm'].patchValue({
+        date: at(16, 0),
+        startTime: at(16, 10),
+        endTime: at(16, 11),
+      });
       component.saveTime();
 
       expect(state()['showEditTimeDialog']()).toBe(true);
@@ -560,7 +632,7 @@ describe('LessonsListComponent', () => {
       expect(toasts()).toContainEqual({
         severity: 'success',
         summary: 'הסדרה בוטלה',
-        detail: '2 שיעורים עתידיים בוטלו, והמשפחה קיבלה הודעה.'
+        detail: '2 שיעורים עתידיים בוטלו, והמשפחה קיבלה הודעה.',
       });
       expect(state()['showCancelSeriesDialog']()).toBe(false);
     });
@@ -570,7 +642,9 @@ describe('LessonsListComponent', () => {
       component.confirmCancelSeries();
 
       expect(lessonsApi['cancelSeries']).toHaveBeenCalledWith('s1', false);
-      expect(toasts().at(-1)?.detail).toBe('לא ייווצרו שיעורים חדשים מהסדרה. שיעורים שכבר נקבעו נשארו ביומן.');
+      expect(toasts().at(-1)?.detail).toBe(
+        'לא ייווצרו שיעורים חדשים מהסדרה. שיעורים שכבר נקבעו נשארו ביומן.',
+      );
     });
 
     it('שיעור בודד, שאינו מסדרה, לא פותח את הדיאלוג', () => {

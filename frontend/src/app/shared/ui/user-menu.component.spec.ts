@@ -13,7 +13,8 @@ describe('UserMenuComponent', () => {
     component = fixture.componentInstance;
   });
 
-  const trigger = () => fixture.nativeElement.querySelector('.user-menu-trigger') as HTMLButtonElement;
+  const trigger = () =>
+    fixture.nativeElement.querySelector('.user-menu-trigger') as HTMLButtonElement;
   const items = (): MenuItem[] => component['items']();
 
   it('ראשי התיבות של השם על הכפתור, והם גם תחילת שמו הנגיש', () => {
@@ -33,13 +34,20 @@ describe('UserMenuComponent', () => {
   });
 
   it('בלי קישורים: רק ההתנתקות', () => {
-    expect(items().map(i => i.label ?? '—')).toEqual(['—', 'התנתקות']);
+    expect(items().map((i) => i.label ?? '—')).toEqual(['—', 'התנתקות']);
   });
 
   it('קישורים נוספים מעל ההתנתקות, מופרדים ממנה בקו', () => {
-    fixture.componentRef.setInput('links', [{ label: 'הגדרות חשבון', routerLink: '/teacher/account' }]);
+    fixture.componentRef.setInput('links', [
+      { label: 'הגדרות חשבון', routerLink: '/teacher/account' },
+    ]);
 
-    expect(items().map(i => (i.separator ? '—' : i.label))).toEqual(['—', 'הגדרות חשבון', '—', 'התנתקות']);
+    expect(items().map((i) => (i.separator ? '—' : i.label))).toEqual([
+      '—',
+      'הגדרות חשבון',
+      '—',
+      'התנתקות',
+    ]);
   });
 
   it('בחירת ההתנתקות מודיעה למסך', () => {

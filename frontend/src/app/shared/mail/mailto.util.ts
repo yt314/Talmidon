@@ -6,7 +6,7 @@
 export function buildMailtoLink(
   email: string | null | undefined,
   subject?: string,
-  body?: string
+  body?: string,
 ): string | null {
   if (!hasEmail(email)) return null;
 

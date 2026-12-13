@@ -1,4 +1,3 @@
-
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MessageAuthor, ThreadSummary } from './messages.models';
 import { IsraelDatePipe } from '../../core/i18n/israel-date.pipe';
@@ -10,9 +9,9 @@ import { IsraelDatePipe } from '../../core/i18n/israel-date.pipe';
 @Component({
   selector: 'app-thread-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ IsraelDatePipe],
+  imports: [IsraelDatePipe],
   templateUrl: './thread-list.component.html',
-  styleUrl: './messages.scss'
+  styleUrl: './messages.scss',
 })
 export class ThreadListComponent {
   readonly threads = input.required<ThreadSummary[]>();
@@ -36,6 +35,8 @@ export class ThreadListComponent {
    */
   protected context(thread: ThreadSummary): string | null {
     if (!this.isTeacherView()) return thread.subject;
-    return thread.counterpartRole === MessageAuthor.Parent ? `בעניין ${thread.studentName}` : thread.subject;
+    return thread.counterpartRole === MessageAuthor.Parent
+      ? `בעניין ${thread.studentName}`
+      : thread.subject;
   }
 }

@@ -22,8 +22,8 @@ describe('TeacherProfileService', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: AuthService, useValue: { currentEmail: email } }
-      ]
+        { provide: AuthService, useValue: { currentEmail: email } },
+      ],
     });
     service = TestBed.inject(TeacherProfileService);
     http = TestBed.inject(HttpTestingController);
@@ -35,12 +35,12 @@ describe('TeacherProfileService', () => {
     it('בקשה אחת, כמה מקומות שיבקשו באותו דף', () => {
       const seen: TeacherProfile[] = [];
 
-      service.getMyProfile().subscribe(p => seen.push(p));
-      service.getMyProfile().subscribe(p => seen.push(p));
+      service.getMyProfile().subscribe((p) => seen.push(p));
+      service.getMyProfile().subscribe((p) => seen.push(p));
       http.expectOne(api).flush(profile('דנה'));
-      service.getMyProfile().subscribe(p => seen.push(p));
+      service.getMyProfile().subscribe((p) => seen.push(p));
 
-      expect(seen.map(p => p.fullName)).toEqual(['דנה', 'דנה', 'דנה']);
+      expect(seen.map((p) => p.fullName)).toEqual(['דנה', 'דנה', 'דנה']);
     });
 
     it('לחשבון אחר נשלחת בקשה חדשה', () => {
@@ -49,7 +49,7 @@ describe('TeacherProfileService', () => {
 
       email.set('rivka@example.com');
       let name = '';
-      service.getMyProfile().subscribe(p => (name = p.fullName));
+      service.getMyProfile().subscribe((p) => (name = p.fullName));
       http.expectOne(api).flush(profile('רבקה'));
 
       expect(name).toBe('רבקה');
@@ -62,7 +62,7 @@ describe('TeacherProfileService', () => {
       expect(failed).toBe(true);
 
       let name = '';
-      service.getMyProfile().subscribe(p => (name = p.fullName));
+      service.getMyProfile().subscribe((p) => (name = p.fullName));
       http.expectOne(api).flush(profile('דנה'));
 
       expect(name).toBe('דנה');

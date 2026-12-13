@@ -14,25 +14,35 @@
       [showClear]="true"
       [ngModel]="selectedChildId()"
       (ngModelChange)="selectedChildId.set($event); onChildChange()"
-      styleClass="w-full" />
+      styleClass="w-full"
+    />
   </div>
 }
 
 <div class="calendar-card mt-3">
-  <app-lesson-calendar [events]="calendarEvents()" [selectable]="false" (eventClicked)="onEventClicked($event)" />
+  <app-lesson-calendar
+    [events]="calendarEvents()"
+    [selectable]="false"
+    (eventClicked)="onEventClicked($event)"
+  />
 </div>
 
 @if (relevantChangeRequests().length > 0) {
   <div class="change-request-list mt-4">
     <h3 class="mt-0 mb-1">הבקשות שלי</h3>
-    <p class="mt-0 mb-3 text-sm text-color-secondary">בקשות לשינוי מועד או ביטול, והתשובה של המורה.</p>
+    <p class="mt-0 mb-3 text-sm text-color-secondary">
+      בקשות לשינוי מועד או ביטול, והתשובה של המורה.
+    </p>
     @for (request of relevantChangeRequests(); track request.id) {
       <div class="change-request-row">
         <div class="flex justify-content-between align-items-start gap-2 flex-wrap">
           <span class="font-medium">
             {{ changeTypeLabel(request.type) }} · {{ request.studentName }}
           </span>
-          <p-tag [value]="changeStatusLabel(request.status)" [severity]="changeStatusSeverity(request.status)" />
+          <p-tag
+            [value]="changeStatusLabel(request.status)"
+            [severity]="changeStatusSeverity(request.status)"
+          />
         </div>
         <div class="text-sm text-color-secondary mt-1">
           {{ request.lessonStartTime | ilDate: 'dd/MM HH:mm' }}
@@ -52,7 +62,12 @@
   </div>
 }
 
-<p-dialog header="בקשת שיעור חדש" [(visible)]="showRequestDialog" [modal]="true" [style]="{ width: '480px' }">
+<p-dialog
+  header="בקשת שיעור חדש"
+  [(visible)]="showRequestDialog"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+>
   <form [formGroup]="requestForm" (ngSubmit)="submitRequest()">
     <div class="field">
       <label for="r-student">ילד/ה *</label>
@@ -64,7 +79,8 @@
         formControlName="studentId"
         placeholder="בחר/י ילד/ה"
         styleClass="w-full"
-        [invalid]="isInvalid(requestForm.controls.studentId)" />
+        [invalid]="isInvalid(requestForm.controls.studentId)"
+      />
       @if (fieldError(requestForm.controls.studentId); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -81,7 +97,8 @@
         [appendTo]="'body'"
         styleClass="w-full"
         inputStyleClass="w-full"
-        [invalid]="isInvalid(requestForm.controls.startTime)" />
+        [invalid]="isInvalid(requestForm.controls.startTime)"
+      />
       @if (fieldError(requestForm.controls.startTime); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
@@ -98,33 +115,51 @@
         [appendTo]="'body'"
         styleClass="w-full"
         inputStyleClass="w-full"
-        [invalid]="isInvalid(requestForm.controls.endTime)" />
+        [invalid]="isInvalid(requestForm.controls.endTime)"
+      />
       @if (fieldError(requestForm.controls.endTime); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       } @else if (requestForm.errors?.['dateRange'] && requestForm.controls.endTime.touched) {
-        <small role="alert" class="field-error block mt-1">שעת הסיום חייבת להיות אחרי שעת ההתחלה</small>
+        <small role="alert" class="field-error block mt-1"
+          >שעת הסיום חייבת להיות אחרי שעת ההתחלה</small
+        >
       }
     </div>
     <div class="field">
       <label for="r-reason">הערה (אופציונלי)</label>
-      <input pInputText id="r-reason" formControlName="reason" class="w-full" [invalid]="isInvalid(requestForm.controls.reason)" />
+      <input
+        pInputText
+        id="r-reason"
+        formControlName="reason"
+        class="w-full"
+        [invalid]="isInvalid(requestForm.controls.reason)"
+      />
       @if (fieldError(requestForm.controls.reason); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
     </div>
 
     <div class="flex justify-content-end gap-2 mt-4">
-      <p-button label="ביטול" severity="secondary" [text]="true" (onClick)="showRequestDialog.set(false)" type="button" />
+      <p-button
+        label="ביטול"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showRequestDialog.set(false)"
+        type="button"
+      />
       <p-button label="שלח בקשה" icon="pi pi-send" type="submit" [loading]="savingRequest()" />
     </div>
   </form>
 </p-dialog>
 
 <p-dialog
-  [header]="changeRequestType() === ChangeRequestType.Cancel ? 'בקשת ביטול שיעור' : 'בקשת שינוי מועד'"
+  [header]="
+    changeRequestType() === ChangeRequestType.Cancel ? 'בקשת ביטול שיעור' : 'בקשת שינוי מועד'
+  "
   [(visible)]="showChangeDialog"
   [modal]="true"
-  [style]="{ width: '480px' }">
+  [style]="{ width: '480px' }"
+>
   <form [formGroup]="changeForm" (ngSubmit)="submitChangeRequest()">
     @if (changeRequestType() === ChangeRequestType.Reschedule) {
       <div class="field">
@@ -139,7 +174,8 @@
           [appendTo]="'body'"
           styleClass="w-full"
           inputStyleClass="w-full"
-          [invalid]="isInvalid(changeForm.controls.proposedStartTime)" />
+          [invalid]="isInvalid(changeForm.controls.proposedStartTime)"
+        />
         @if (fieldError(changeForm.controls.proposedStartTime); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -156,7 +192,8 @@
           [appendTo]="'body'"
           styleClass="w-full"
           inputStyleClass="w-full"
-          [invalid]="isInvalid(changeForm.controls.proposedEndTime)" />
+          [invalid]="isInvalid(changeForm.controls.proposedEndTime)"
+        />
         @if (fieldError(changeForm.controls.proposedEndTime); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
@@ -164,42 +201,83 @@
     }
     <div class="field">
       <label for="c-reason">סיבה (אופציונלי)</label>
-      <input pInputText id="c-reason" formControlName="reason" class="w-full" [invalid]="isInvalid(changeForm.controls.reason)" />
+      <input
+        pInputText
+        id="c-reason"
+        formControlName="reason"
+        class="w-full"
+        [invalid]="isInvalid(changeForm.controls.reason)"
+      />
       @if (fieldError(changeForm.controls.reason); as msg) {
         <small role="alert" class="field-error block mt-1">{{ msg }}</small>
       }
     </div>
 
     <div class="flex justify-content-end gap-2 mt-4">
-      <p-button label="סגירה" severity="secondary" [text]="true" (onClick)="showChangeDialog.set(false)" type="button" />
+      <p-button
+        label="סגירה"
+        severity="secondary"
+        [text]="true"
+        (onClick)="showChangeDialog.set(false)"
+        type="button"
+      />
       <p-button label="שלח בקשה" icon="pi pi-send" type="submit" [loading]="savingChange()" />
     </div>
   </form>
 </p-dialog>
 
-<p-dialog header="פרטי שיעור" [(visible)]="showLessonDetailDialog" [modal]="true" [style]="{ width: '420px' }">
+<p-dialog
+  header="פרטי שיעור"
+  [(visible)]="showLessonDetailDialog"
+  [modal]="true"
+  [style]="{ width: '420px' }"
+>
   @if (selectedLesson(); as lesson) {
     <div class="flex flex-column gap-2">
       <div><strong>ילד/ה:</strong> {{ lesson.studentName }}</div>
-      <div><strong>מועד:</strong> {{ lesson.startTime | ilDate: 'dd/MM/yyyy HH:mm' }} – {{ lesson.endTime | ilDate: 'HH:mm' }}</div>
-      <div><strong>סטטוס:</strong> <p-tag [value]="statusLabel(lesson.status)" [severity]="statusSeverity(lesson.status)" /></div>
+      <div>
+        <strong>מועד:</strong> {{ lesson.startTime | ilDate: 'dd/MM/yyyy HH:mm' }} –
+        {{ lesson.endTime | ilDate: 'HH:mm' }}
+      </div>
+      <div>
+        <strong>סטטוס:</strong>
+        <p-tag [value]="statusLabel(lesson.status)" [severity]="statusSeverity(lesson.status)" />
+      </div>
       @if (lesson.homework) {
         <div><strong>שיעורי בית:</strong> {{ lesson.homework }}</div>
       }
       @if (lesson.paymentRequired) {
         <div>
           <strong>תשלום:</strong>
-          <p-tag [value]="lesson.isPaid ? 'שולם' : 'נדרש (' + lesson.amount + ' ₪)'" [severity]="lesson.isPaid ? 'success' : 'warn'" />
+          <p-tag
+            [value]="lesson.isPaid ? 'שולם' : 'נדרש (' + lesson.amount + ' ₪)'"
+            [severity]="lesson.isPaid ? 'success' : 'warn'"
+          />
         </div>
       }
     </div>
 
     <div class="flex justify-content-end gap-2 mt-4 flex-wrap">
       @if (lesson.status === LessonStatus.Scheduled) {
-        <p-button label="בקש ביטול" severity="danger" [text]="true" (onClick)="lessonDetailCancel()" />
-        <p-button label="בקש שינוי מועד" severity="secondary" [outlined]="true" (onClick)="lessonDetailReschedule()" />
+        <p-button
+          label="בקש ביטול"
+          severity="danger"
+          [text]="true"
+          (onClick)="lessonDetailCancel()"
+        />
+        <p-button
+          label="בקש שינוי מועד"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="lessonDetailReschedule()"
+        />
       } @else {
-        <p-button label="סגירה" severity="secondary" [text]="true" (onClick)="showLessonDetailDialog.set(false)" />
+        <p-button
+          label="סגירה"
+          severity="secondary"
+          [text]="true"
+          (onClick)="showLessonDetailDialog.set(false)"
+        />
       }
     </div>
   }

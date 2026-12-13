@@ -17,7 +17,9 @@ describe('AuthService', () => {
   let http: HttpTestingController;
 
   const create = () => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
     http = TestBed.inject(HttpTestingController);
     return TestBed.inject(AuthService);
   };
@@ -37,7 +39,10 @@ describe('AuthService', () => {
 
     expect(auth.isAuthenticated()).toBe(true);
     expect(auth.accessToken()).toBe('access-1');
-    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toMatchObject({ refreshToken: 'refresh-1', roles: ['Teacher'] });
+    expect(JSON.parse(localStorage.getItem(STORAGE_KEY)!)).toMatchObject({
+      refreshToken: 'refresh-1',
+      roles: ['Teacher'],
+    });
   });
 
   it('הפעלה שמורה נטענת בפתיחת האתר', () => {
@@ -62,7 +67,7 @@ describe('AuthService', () => {
     [['Teacher'], '/app/dashboard'],
     [['Parent'], '/parent'],
     [['Student'], '/student'],
-    [[], '/login']
+    [[], '/login'],
   ] as [Role[], string][])('תפקידים %j נכנסים אל %s', (roles, home) => {
     const auth = create();
     signIn(auth, roles);
@@ -74,7 +79,7 @@ describe('AuthService', () => {
     signIn(auth, ['Teacher']);
     let fresh: string | undefined;
 
-    auth.refresh().subscribe(token => (fresh = token));
+    auth.refresh().subscribe((token) => (fresh = token));
     const request = http.expectOne(`${api}/refresh`);
     request.flush(response(['Teacher'], 'access-2'));
 

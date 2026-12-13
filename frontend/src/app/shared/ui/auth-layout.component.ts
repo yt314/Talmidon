@@ -51,13 +51,13 @@ import { ThemeToggleComponent } from './theme-toggle.component';
         </div>
       </div>
     </div>
-  `
+  `,
 })
 export class AuthLayoutComponent {
   readonly headline = input('ניהול שיעורים פרטיים, במקום אחד');
   readonly points = input<readonly string[]>([
     'יומן שיעורים עם בקשות ואישורים',
     'מעקב פדגוגי וחומרי לימוד לתלמיד',
-    'חיוב לפי שיעור, בלי מנויים'
+    'חיוב לפי שיעור, בלי מנויים',
   ]);
 }

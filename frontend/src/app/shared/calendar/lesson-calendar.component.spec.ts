@@ -8,15 +8,23 @@ function stubScreen(narrow: boolean) {
   const listeners = new Set<(e: { matches: boolean }) => void>();
   const media = {
     matches: narrow,
-    addEventListener: vi.fn((_t: string, fn: (e: { matches: boolean }) => void) => listeners.add(fn)),
-    removeEventListener: vi.fn((_t: string, fn: (e: { matches: boolean }) => void) => listeners.delete(fn))
+    addEventListener: vi.fn((_t: string, fn: (e: { matches: boolean }) => void) =>
+      listeners.add(fn),
+    ),
+    removeEventListener: vi.fn((_t: string, fn: (e: { matches: boolean }) => void) =>
+      listeners.delete(fn),
+    ),
   };
-  Object.defineProperty(window, 'matchMedia', { configurable: true, writable: true, value: vi.fn(() => media) });
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    writable: true,
+    value: vi.fn(() => media),
+  });
   return {
     media,
     rotate(nowNarrow: boolean) {
-      listeners.forEach(fn => fn({ matches: nowNarrow }));
-    }
+      listeners.forEach((fn) => fn({ matches: nowNarrow }));
+    },
   };
 }
 
@@ -82,7 +90,7 @@ describe('LessonCalendarComponent', () => {
         editable: true,
         allDaySlot: true,
         initialView: 'dayGridMonth',
-        businessHours: false
+        businessHours: false,
       });
 
       const hours = [{ daysOfWeek: [0], startTime: '16:00', endTime: '20:00' }];
@@ -103,21 +111,28 @@ describe('LessonCalendarComponent', () => {
       const { call } = create();
       const date = new Date(2026, 11, 10);
 
-      const today = call('dayHeaderContent', { date, isToday: true }) as { domNodes: HTMLElement[] };
+      const today = call('dayHeaderContent', { date, isToday: true }) as {
+        domNodes: HTMLElement[];
+      };
       const [head] = today.domNodes;
       expect(head.querySelector('.cal-dayhead-dow')!.textContent).toBe(
-        new Intl.DateTimeFormat('he-IL', { weekday: 'narrow' }).format(date)
+        new Intl.DateTimeFormat('he-IL', { weekday: 'narrow' }).format(date),
       );
       expect(head.querySelector('.cal-dayhead-num')!.textContent).toBe('10');
       expect(head.querySelector('.cal-dayhead-today')).not.toBeNull();
 
-      const other = call('dayHeaderContent', { date, isToday: false }) as { domNodes: HTMLElement[] };
+      const other = call('dayHeaderContent', { date, isToday: false }) as {
+        domNodes: HTMLElement[];
+      };
       expect(other.domNodes[0].querySelector('.cal-dayhead-today')).toBeNull();
     });
 
     it.each([
       [{ buttonGroup: true, isSelected: false, isIconOnly: false }, 'cal-btn cal-btn-in-group'],
-      [{ buttonGroup: false, isSelected: true, isIconOnly: true }, 'cal-btn cal-btn-solo cal-btn-selected cal-btn-icon']
+      [
+        { buttonGroup: false, isSelected: true, isIconOnly: true },
+        'cal-btn cal-btn-solo cal-btn-selected cal-btn-icon',
+      ],
     ])('מחלקות לכפתורי הסרגל: %o', (info, classes) => {
       expect(create().call('buttonClass', info)).toBe(classes);
     });
@@ -145,7 +160,7 @@ describe('LessonCalendarComponent', () => {
 
       expect(selected).toHaveBeenCalledWith({
         start: new Date(2026, 11, 10, 9, 0),
-        end: new Date(2026, 11, 10, 10, 0)
+        end: new Date(2026, 11, 10, 10, 0),
       });
     });
 
@@ -164,7 +179,7 @@ describe('LessonCalendarComponent', () => {
 
     it.each([
       ['eventDrop', 'eventDropped'],
-      ['eventResize', 'eventResized']
+      ['eventResize', 'eventResized'],
     ] as const)('%s מעביר את המועד החדש ואת האפשרות לבטל', (option, output) => {
       const { component, call } = create();
       const emitted = vi.fn();
@@ -173,7 +188,10 @@ describe('LessonCalendarComponent', () => {
       const end = new Date(2026, 11, 11, 11, 0);
       const revert = vi.fn();
 
-      call(option, { event: { start, end, extendedProps: { kind: 'lesson', refId: 'l1' } }, revert });
+      call(option, {
+        event: { start, end, extendedProps: { kind: 'lesson', refId: 'l1' } },
+        revert,
+      });
 
       expect(emitted).toHaveBeenCalledWith({ refId: 'l1', start, end, revert });
     });

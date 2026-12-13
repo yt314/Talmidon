@@ -34,7 +34,7 @@ const KIND_STYLES: Record<ResourceKind, ResourceKindStyle> = {
   drive: { icon: 'pi-cloud', color: 'var(--p-amber-500)', label: 'קובץ בענן' },
   document: { icon: 'pi-file-edit', color: 'var(--p-blue-500)', label: 'מסמך' },
   pdf: { icon: 'pi-file-pdf', color: 'var(--p-orange-500)', label: 'PDF' },
-  link: { icon: 'pi-link', color: 'var(--p-primary-color)', label: 'קישור' }
+  link: { icon: 'pi-link', color: 'var(--p-primary-color)', label: 'קישור' },
 };
 
 /**
@@ -52,11 +52,20 @@ export function detectResourceKind(url: string): ResourceKind {
     return 'link';
   }
 
-  if (host.includes('youtube.com') || host.includes('youtu.be') || host.includes('vimeo.com')) return 'video';
+  if (onDomain(host, 'youtube.com', 'youtu.be', 'vimeo.com')) return 'video';
   if (path.endsWith('.pdf')) return 'pdf';
-  if (host.includes('docs.google.com')) return 'document';
-  if (host.includes('drive.google.com') || host.includes('dropbox.com') || host.includes('onedrive')) return 'drive';
+  if (onDomain(host, 'docs.google.com')) return 'document';
+  if (onDomain(host, 'drive.google.com', 'dropbox.com', 'onedrive.live.com', '1drv.ms'))
+    return 'drive';
   return 'link';
+}
+
+/**
+ * האתר עצמו או תת-דומיין שלו. לא בדיקת "מכיל": ‎youtube.com.example.net‎ אינו יוטיוב, וסימונו
+ * כסרטון היה נותן לקישור זר מראה של אתר מוכר.
+ */
+function onDomain(host: string, ...domains: string[]): boolean {
+  return domains.some((domain) => host === domain || host.endsWith(`.${domain}`));
 }
 
 export function resourceIcon(url: string): string {

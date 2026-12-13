@@ -14,7 +14,7 @@ const teacher = (id: string, extra: Partial<AdminTeacher> = {}): AdminTeacher =>
   isPublic: true,
   studentCount: 5,
   isLockedOut: false,
-  ...extra
+  ...extra,
 });
 
 /** רשימת המורות אצל המנהל, ונעילת חשבון — תמיד רק אחרי אישור. */
@@ -28,7 +28,7 @@ describe('AdminTeachersComponent', () => {
     service = {
       listTeachers: vi.fn(() => of([teacher('t1'), teacher('t2', { isLockedOut: true })])),
       lockTeacher: vi.fn(() => of(undefined)),
-      unlockTeacher: vi.fn(() => of(undefined))
+      unlockTeacher: vi.fn(() => of(undefined)),
     };
     toast = { add: vi.fn() };
     confirmed = undefined;
@@ -37,15 +37,18 @@ describe('AdminTeachersComponent', () => {
       providers: [
         { provide: AdminService, useValue: service },
         { provide: MessageService, useValue: toast },
-        { provide: ConfirmationService, useValue: { confirm: (c: Confirmation) => (confirmed = c) } }
-      ]
+        {
+          provide: ConfirmationService,
+          useValue: { confirm: (c: Confirmation) => (confirmed = c) },
+        },
+      ],
     });
     component = TestBed.createComponent(AdminTeachersComponent).componentInstance;
     component.ngOnInit();
   });
 
   it('טוען את המורות', () => {
-    expect(component['teachers']().map(t => t.id)).toEqual(['t1', 't2']);
+    expect(component['teachers']().map((t) => t.id)).toEqual(['t1', 't2']);
     expect(component['loading']()).toBe(false);
   });
 
@@ -65,7 +68,9 @@ describe('AdminTeachersComponent', () => {
     expect(service.lockTeacher).toHaveBeenCalledWith('t1');
     expect(service.unlockTeacher).not.toHaveBeenCalled();
     expect(component['busyTeacherId']()).toBeNull();
-    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'success', summary: 'החשבון ננעל' }));
+    expect(toast.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'success', summary: 'החשבון ננעל' }),
+    );
     expect(service.listTeachers).toHaveBeenCalledTimes(2);
   });
 
@@ -81,13 +86,17 @@ describe('AdminTeachersComponent', () => {
   });
 
   it('פעולה שנכשלה משחררת את הכפתור, עם ההודעה מהשרת, ולא מרעננת', () => {
-    service.lockTeacher.mockReturnValue(throwError(() => ({ error: { message: 'לא ניתן לנעול מנהל' } })));
+    service.lockTeacher.mockReturnValue(
+      throwError(() => ({ error: { message: 'לא ניתן לנעול מנהל' } })),
+    );
     component.confirmLock(teacher('t1'));
 
     confirmed!.accept!();
 
     expect(component['busyTeacherId']()).toBeNull();
-    expect(toast.add).toHaveBeenCalledWith(expect.objectContaining({ severity: 'error', detail: 'לא ניתן לנעול מנהל' }));
+    expect(toast.add).toHaveBeenCalledWith(
+      expect.objectContaining({ severity: 'error', detail: 'לא ניתן לנעול מנהל' }),
+    );
     expect(service.listTeachers).toHaveBeenCalledTimes(1);
   });
 });

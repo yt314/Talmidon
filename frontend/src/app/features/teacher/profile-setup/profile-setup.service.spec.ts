@@ -11,7 +11,7 @@ describe('ProfileSetupService', () => {
   beforeEach(() => {
     getMyProfile.mockReset();
     TestBed.configureTestingModule({
-      providers: [{ provide: TeacherProfileService, useValue: { getMyProfile } }]
+      providers: [{ provide: TeacherProfileService, useValue: { getMyProfile } }],
     });
     service = TestBed.inject(ProfileSetupService);
   });
@@ -25,7 +25,7 @@ describe('ProfileSetupService', () => {
 
   it.each([
     [false, true],
-    [true, false]
+    [true, false],
   ])('לומד מהפרופיל (מלא: %s, צריך הקמה: %s)', (complete, needsSetup) => {
     getMyProfile.mockReturnValue(of({ isProfileComplete: complete }));
 

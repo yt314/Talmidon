@@ -15,14 +15,18 @@ describe('StudentResourcesCardComponent', () => {
     service = {
       listForStudent: vi.fn(() => of([])),
       create: vi.fn(() => of({})),
-      delete: vi.fn(() => of(undefined))
+      delete: vi.fn(() => of(undefined)),
     };
     confirmations = [];
     TestBed.configureTestingModule({
       imports: [StudentResourcesCardComponent],
-      providers: [MessageService, ConfirmationService, { provide: ResourcesService, useValue: service }]
+      providers: [
+        MessageService,
+        ConfirmationService,
+        { provide: ResourcesService, useValue: service },
+      ],
     });
-    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation(c => {
+    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation((c) => {
       confirmations.push(c);
       return TestBed.inject(ConfirmationService);
     });
@@ -40,7 +44,11 @@ describe('StudentResourcesCardComponent', () => {
 
     component['save']();
 
-    expect(service.create).toHaveBeenCalledWith('s1', { title: 'דף תרגול', url: 'https://example.com/page', description: null });
+    expect(service.create).toHaveBeenCalledWith('s1', {
+      title: 'דף תרגול',
+      url: 'https://example.com/page',
+      description: null,
+    });
   });
 
   it('קישור שאינו http/https לא נשלח', () => {

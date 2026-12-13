@@ -1,11 +1,16 @@
-<app-page-header title="תשלומים" icon="pi-wallet" subtitle="חיובים פתוחים לגבייה והיסטוריית התשלומים.">
+<app-page-header
+  title="תשלומים"
+  icon="pi-wallet"
+  subtitle="חיובים פתוחים לגבייה והיסטוריית התשלומים."
+>
   <p-button
     label="שלח תזכורות תשלום חודשיות"
     icon="pi pi-envelope"
     severity="secondary"
     [outlined]="true"
     [loading]="sendingReminders()"
-    (onClick)="sendMonthlyReminders()" />
+    (onClick)="sendMonthlyReminders()"
+  />
 </app-page-header>
 
 <p-tabs value="open">
@@ -23,85 +28,126 @@
         </div>
 
         <div class="owed-table">
-        <p-table [value]="summary()" [loading]="summaryLoading()" dataKey="parentName">
-          <ng-template pTemplate="header">
-            <tr>
-              <th>הורה</th>
-              <th>שיעורים</th>
-              <th>ממתין מאז</th>
-              <th>סכום</th>
-              <th style="width: 10rem"></th>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="body" let-row>
-            <tr>
-              <td>
-                <div class="flex align-items-center gap-2">
-                  <span class="avatar-circle" style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem" [style.--avatar-color]="avatarColor(row.parentName)">
-                    {{ initials(row.parentName) }}
-                  </span>
-                  <span>
-                    {{ row.parentName }}
-                    @if (row.studentCount > 1) {
-                      <small class="block text-color-secondary">{{ row.studentCount }} תלמידים</small>
-                    }
-                  </span>
-                </div>
-              </td>
-              <td>{{ row.lessonCount }}</td>
-              <td>
-                {{ row.oldestLessonStartTime | ilDate: 'dd/MM/yyyy' }}
-                <small class="block text-color-secondary">לפני {{ daysWaiting(row.oldestLessonStartTime) }} ימים</small>
-              </td>
-              <td class="font-bold">{{ row.total | number: '1.0-2' }} ₪</td>
-              <td>
-                @if (row.parentId) {
-                  <p-button label="גבייה" icon="pi pi-wallet" size="small" [text]="true" (onClick)="openParent(row)" />
-                } @else {
-                  <small class="text-color-secondary">אין הורה לשייך אליו תשלום</small>
-                }
-              </td>
-            </tr>
-          </ng-template>
-          <ng-template pTemplate="emptymessage">
-            <tr>
-              <td colspan="5">
-                <app-empty-state icon="pi-check-circle" title="אין חיובים פתוחים" hint="כל השיעורים שהתקיימו שולמו." />
-              </td>
-            </tr>
-          </ng-template>
-        </p-table>
+          <p-table [value]="summary()" [loading]="summaryLoading()" dataKey="parentName">
+            <ng-template pTemplate="header">
+              <tr>
+                <th>הורה</th>
+                <th>שיעורים</th>
+                <th>ממתין מאז</th>
+                <th>סכום</th>
+                <th style="width: 10rem"></th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-row>
+              <tr>
+                <td>
+                  <div class="flex align-items-center gap-2">
+                    <span
+                      class="avatar-circle"
+                      style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem"
+                      [style.--avatar-color]="avatarColor(row.parentName)"
+                    >
+                      {{ initials(row.parentName) }}
+                    </span>
+                    <span>
+                      {{ row.parentName }}
+                      @if (row.studentCount > 1) {
+                        <small class="block text-color-secondary"
+                          >{{ row.studentCount }} תלמידים</small
+                        >
+                      }
+                    </span>
+                  </div>
+                </td>
+                <td>{{ row.lessonCount }}</td>
+                <td>
+                  {{ row.oldestLessonStartTime | ilDate: 'dd/MM/yyyy' }}
+                  <small class="block text-color-secondary"
+                    >לפני {{ daysWaiting(row.oldestLessonStartTime) }} ימים</small
+                  >
+                </td>
+                <td class="font-bold">{{ row.total | number: '1.0-2' }} ₪</td>
+                <td>
+                  @if (row.parentId) {
+                    <p-button
+                      label="גבייה"
+                      icon="pi pi-wallet"
+                      size="small"
+                      [text]="true"
+                      (onClick)="openParent(row)"
+                    />
+                  } @else {
+                    <small class="text-color-secondary">אין הורה לשייך אליו תשלום</small>
+                  }
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="emptymessage">
+              <tr>
+                <td colspan="5">
+                  <app-empty-state
+                    icon="pi-check-circle"
+                    title="אין חיובים פתוחים"
+                    hint="כל השיעורים שהתקיימו שולמו."
+                  />
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
         </div>
 
         <div class="owed-cards">
           @for (row of summary(); track row.parentName) {
             <div class="owed-card">
               <div class="flex align-items-center gap-2 mb-2">
-                <span class="avatar-circle" style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem" [style.--avatar-color]="avatarColor(row.parentName)">
+                <span
+                  class="avatar-circle"
+                  style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem"
+                  [style.--avatar-color]="avatarColor(row.parentName)"
+                >
                   {{ initials(row.parentName) }}
                 </span>
                 <span class="font-medium">{{ row.parentName }}</span>
                 <span class="owed-card-amount font-bold">{{ row.total | number: '1.0-2' }} ₪</span>
               </div>
               <div class="text-color-secondary text-sm mb-2">
-                {{ row.lessonCount }} שיעורים · ממתין מאז {{ row.oldestLessonStartTime | ilDate: 'dd/MM/yyyy' }} ({{ daysWaiting(row.oldestLessonStartTime) }} ימים)
+                {{ row.lessonCount }} שיעורים · ממתין מאז
+                {{ row.oldestLessonStartTime | ilDate: 'dd/MM/yyyy' }} ({{
+                  daysWaiting(row.oldestLessonStartTime)
+                }}
+                ימים)
               </div>
               @if (row.parentId) {
-                <p-button label="גבייה" icon="pi pi-wallet" size="small" [outlined]="true" (onClick)="openParent(row)" />
+                <p-button
+                  label="גבייה"
+                  icon="pi pi-wallet"
+                  size="small"
+                  [outlined]="true"
+                  (onClick)="openParent(row)"
+                />
               } @else {
                 <small class="text-color-secondary">אין הורה לשייך אליו תשלום</small>
               }
             </div>
           } @empty {
-            <app-empty-state icon="pi-check-circle" title="אין חיובים פתוחים" hint="כל השיעורים שהתקיימו שולמו." />
+            <app-empty-state
+              icon="pi-check-circle"
+              title="אין חיובים פתוחים"
+              hint="כל השיעורים שהתקיימו שולמו."
+            />
           }
         </div>
-
       }
 
       @if (selectedParentId()) {
         <div class="flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-          <p-button label="חזרה לכל ההורים" icon="pi pi-arrow-right" severity="secondary" [text]="true" (onClick)="backToSummary()" />
+          <p-button
+            label="חזרה לכל ההורים"
+            icon="pi pi-arrow-right"
+            severity="secondary"
+            [text]="true"
+            (onClick)="backToSummary()"
+          />
           <div class="field m-0" style="min-width: 220px">
             <p-select
               inputId="p-parent"
@@ -111,18 +157,27 @@
               placeholder="בחר הורה"
               [ngModel]="selectedParentId()"
               (ngModelChange)="selectedParentId.set($event); onParentChange()"
-              styleClass="w-full" />
+              styleClass="w-full"
+            />
           </div>
         </div>
 
-        <p-table [value]="openCharges()" [loading]="openChargesLoading()" dataKey="lessonId" class="mt-3">
+        <p-table
+          [value]="openCharges()"
+          [loading]="openChargesLoading()"
+          dataKey="lessonId"
+          class="mt-3"
+        >
           <ng-template pTemplate="header">
             <tr>
               <th style="width: 3rem">
                 <p-checkbox
                   [binary]="true"
-                  [ngModel]="openCharges().length > 0 && selectedLessonIds().size === openCharges().length"
-                  (onChange)="toggleAll()" />
+                  [ngModel]="
+                    openCharges().length > 0 && selectedLessonIds().size === openCharges().length
+                  "
+                  (onChange)="toggleAll()"
+                />
               </th>
               <th>תלמיד</th>
               <th class="charge-date-col">תאריך שיעור</th>
@@ -132,17 +187,27 @@
           <ng-template pTemplate="body" let-charge>
             <tr>
               <td>
-                <p-checkbox [binary]="true" [ngModel]="isSelected(charge.lessonId)" (onChange)="toggleLesson(charge.lessonId)" />
+                <p-checkbox
+                  [binary]="true"
+                  [ngModel]="isSelected(charge.lessonId)"
+                  (onChange)="toggleLesson(charge.lessonId)"
+                />
               </td>
               <td>
                 <div class="flex align-items-center gap-2">
-                  <span class="avatar-circle charge-avatar" style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem" [style.--avatar-color]="avatarColor(charge.studentName)">
+                  <span
+                    class="avatar-circle charge-avatar"
+                    style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem"
+                    [style.--avatar-color]="avatarColor(charge.studentName)"
+                  >
                     {{ initials(charge.studentName) }}
                   </span>
                   <span>
                     {{ charge.studentName }}
                     <!-- בטלפון עמודת התאריך מוסתרת, והתאריך יורד לכאן -->
-                    <small class="charge-date-inline text-color-secondary">{{ charge.lessonStartTime | ilDate: 'dd/MM/yyyy' }}</small>
+                    <small class="charge-date-inline text-color-secondary">{{
+                      charge.lessonStartTime | ilDate: 'dd/MM/yyyy'
+                    }}</small>
                   </span>
                 </div>
               </td>
@@ -160,7 +225,12 @@
         </p-table>
 
         @if (openCharges().length > 0) {
-          <form [formGroup]="paymentForm" (ngSubmit)="markAsPaid()" class="mt-4" style="max-width: 480px">
+          <form
+            [formGroup]="paymentForm"
+            (ngSubmit)="markAsPaid()"
+            class="mt-4"
+            style="max-width: 480px"
+          >
             <div class="payment-summary-bar flex justify-content-between align-items-center mb-3">
               <span class="font-medium">סה"כ נבחר</span>
               <span class="font-bold text-xl">{{ selectedTotal() | number: '1.0-2' }} ₪</span>
@@ -178,7 +248,8 @@
                 [appendTo]="'body'"
                 styleClass="w-full"
                 inputStyleClass="w-full"
-                [invalid]="isInvalid(paymentForm.controls.paidDate)" />
+                [invalid]="isInvalid(paymentForm.controls.paidDate)"
+              />
               @if (fieldError(paymentForm.controls.paidDate); as msg) {
                 <small role="alert" class="field-error block mt-1">{{ msg }}</small>
               }
@@ -191,19 +262,31 @@
                 formControlName="method"
                 class="w-full"
                 placeholder="מזומן / העברה / ביט..."
-                [invalid]="isInvalid(paymentForm.controls.method)" />
+                [invalid]="isInvalid(paymentForm.controls.method)"
+              />
               @if (fieldError(paymentForm.controls.method); as msg) {
                 <small role="alert" class="field-error block mt-1">{{ msg }}</small>
               }
             </div>
             <div class="field">
               <label for="p-note">הערה (אופציונלי)</label>
-              <input pInputText id="p-note" formControlName="note" class="w-full" [invalid]="isInvalid(paymentForm.controls.note)" />
+              <input
+                pInputText
+                id="p-note"
+                formControlName="note"
+                class="w-full"
+                [invalid]="isInvalid(paymentForm.controls.note)"
+              />
               @if (fieldError(paymentForm.controls.note); as msg) {
                 <small role="alert" class="field-error block mt-1">{{ msg }}</small>
               }
             </div>
-            <p-button label="סמן כשולם ושלח אישור להורה" icon="pi pi-check" type="submit" [loading]="saving()" />
+            <p-button
+              label="סמן כשולם ושלח אישור להורה"
+              icon="pi pi-check"
+              type="submit"
+              [loading]="saving()"
+            />
           </form>
         }
       }
@@ -226,7 +309,11 @@
           <tr>
             <td>
               <div class="flex align-items-center gap-2">
-                <span class="avatar-circle" style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem" [style.--avatar-color]="avatarColor(payment.parentName)">
+                <span
+                  class="avatar-circle"
+                  style="width: 2.25rem; height: 2.25rem; font-size: 0.85rem"
+                  [style.--avatar-color]="avatarColor(payment.parentName)"
+                >
                   {{ initials(payment.parentName) }}
                 </span>
                 {{ payment.parentName }}
@@ -237,10 +324,24 @@
             <td>{{ payment.method || '—' }}</td>
             <td>{{ payment.lessonCount }}</td>
             <td>
-              <p-tag [value]="payment.confirmationSentAt ? 'נשלח' : 'לא נשלח'" [severity]="payment.confirmationSentAt ? 'success' : 'secondary'" />
+              <p-tag
+                [value]="payment.confirmationSentAt ? 'נשלח' : 'לא נשלח'"
+                [severity]="payment.confirmationSentAt ? 'success' : 'secondary'"
+              />
             </td>
             <td>
-              <p-button icon="pi pi-trash" severity="danger" [text]="true" (onClick)="confirmDeletePayment(payment)" [ariaLabel]="'מחיקת התשלום של ' + payment.parentName + ' מ־' + (payment.paidDate | ilDate: 'dd/MM/yyyy')" />
+              <p-button
+                icon="pi pi-trash"
+                severity="danger"
+                [text]="true"
+                (onClick)="confirmDeletePayment(payment)"
+                [ariaLabel]="
+                  'מחיקת התשלום של ' +
+                  payment.parentName +
+                  ' מ־' +
+                  (payment.paidDate | ilDate: 'dd/MM/yyyy')
+                "
+              />
             </td>
           </tr>
         </ng-template>

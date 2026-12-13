@@ -1,7 +1,8 @@
 <app-page-header
   title="תחומי לימוד"
   icon="pi-tags"
-  subtitle="הרשימה שמוצעת למורות בהשלמה האוטומטית. אפשר להוסיף תחום, ולהסתיר שם שנכנס בטעות." />
+  subtitle="הרשימה שמוצעת למורות בהשלמה האוטומטית. אפשר להוסיף תחום, ולהסתיר שם שנכנס בטעות."
+/>
 
 <p-card class="block" [style]="{ 'max-width': '760px' }">
   <div class="flex gap-2 flex-wrap mb-3">
@@ -10,10 +11,12 @@
       type="text"
       class="flex-1"
       style="min-width: 220px"
-      placeholder="תחום חדש להצעה" aria-label="תחום חדש להצעה"
+      placeholder="תחום חדש להצעה"
+      aria-label="תחום חדש להצעה"
       [ngModel]="newName()"
       (ngModelChange)="newName.set($event)"
-      (keydown.enter)="add()" />
+      (keydown.enter)="add()"
+    />
     <p-button label="הוספה" icon="pi pi-plus" [disabled]="!newName().trim()" (onClick)="add()" />
   </div>
 
@@ -23,23 +26,30 @@
       type="text"
       class="flex-1"
       style="min-width: 200px"
-      placeholder="סינון הרשימה" aria-label="סינון רשימת התחומים"
+      placeholder="סינון הרשימה"
+      aria-label="סינון רשימת התחומים"
       [ngModel]="search()"
-      (ngModelChange)="search.set($event)" />
+      (ngModelChange)="search.set($event)"
+    />
     <p-selectbutton
       [options]="filterOptions"
       optionLabel="label"
       optionValue="value"
       [allowEmpty]="false"
       [ngModel]="filter()"
-      (ngModelChange)="filter.set($event)" />
+      (ngModelChange)="filter.set($event)"
+    />
   </div>
 
   @if (loading()) {
     <div class="skeleton skeleton-line" style="height: 3rem"></div>
     <div class="skeleton skeleton-line" style="height: 3rem"></div>
   } @else if (visible().length === 0) {
-    <app-empty-state icon="pi-tags" title="אין תחומים להצגה" hint="אפשר לשנות את הסינון או להוסיף תחום חדש." />
+    <app-empty-state
+      icon="pi-tags"
+      title="אין תחומים להצגה"
+      hint="אפשר לשנות את הסינון או להוסיף תחום חדש."
+    />
   } @else {
     <ul class="subject-admin-list">
       @for (row of visible(); track row.name) {
@@ -64,7 +74,8 @@
               [text]="true"
               size="small"
               [loading]="busy() === row.name"
-              (onClick)="restore(row)" />
+              (onClick)="restore(row)"
+            />
           } @else if (!row.isBuiltIn) {
             <p-button
               icon="pi pi-eye-slash"
@@ -75,7 +86,8 @@
               tooltipPosition="top"
               ariaLabel="הסתרה"
               [loading]="busy() === row.name"
-              (onClick)="hide(row)" />
+              (onClick)="hide(row)"
+            />
           }
         </li>
       }

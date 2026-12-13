@@ -24,7 +24,7 @@ export default defineConfig({
     timezoneId: 'Asia/Jerusalem',
     actionTimeout: 15_000,
     trace: 'retain-on-failure',
-    screenshot: 'only-on-failure'
+    screenshot: 'only-on-failure',
   },
   projects: [
     {
@@ -32,13 +32,16 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         // בסביבה שבה הדפדפן כבר מותקן מראש, בלי להוריד אותו שוב
-        launchOptions: process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {}
-      }
-    }
+        launchOptions: process.env.PLAYWRIGHT_CHROMIUM_PATH
+          ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH }
+          : {},
+      },
+    },
   ],
   webServer: [
     {
-      command: 'dotnet run --project ../backend/Talmidon.Api --no-launch-profile --urls http://localhost:5208',
+      command:
+        'dotnet run --project ../backend/Talmidon.Api --no-launch-profile --urls http://localhost:5208',
       url: 'http://localhost:5208/api/health',
       timeout: 180_000,
       reuseExistingServer: !process.env.CI,
@@ -51,13 +54,13 @@ export default defineConfig({
         // כל הבדיקות יוצאות מאותה כתובת IP, ומגבלת ההתחברות הרגילה הייתה חוסמת אותן
         RateLimiting__Auth__PermitLimit: '1000',
         Admin__Email: ADMIN.email,
-        Admin__Password: ADMIN.password
-      }
+        Admin__Password: ADMIN.password,
+      },
     },
     {
       command: 'node e2e/serve.mjs',
       url: 'http://localhost:4200',
-      reuseExistingServer: !process.env.CI
-    }
-  ]
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

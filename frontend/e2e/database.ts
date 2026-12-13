@@ -9,14 +9,14 @@ import { resolve } from 'node:path';
 const DATABASE = 'talmidon_e2e';
 
 const appSettings = JSON.parse(
-  readFileSync(resolve(__dirname, '../../backend/Talmidon.Api/appsettings.json'), 'utf-8')
+  readFileSync(resolve(__dirname, '../../backend/Talmidon.Api/appsettings.json'), 'utf-8'),
 ) as { ConnectionStrings: { Default: string } };
 
 const parts = new Map(
   appSettings.ConnectionStrings.Default.split(';')
     .filter(Boolean)
-    .map(pair => pair.split('=') as [string, string])
-    .map(([key, value]) => [key.trim().toLowerCase(), value.trim()])
+    .map((pair) => pair.split('=') as [string, string])
+    .map(([key, value]) => [key.trim().toLowerCase(), value.trim()]),
 );
 parts.set('database', DATABASE);
 
@@ -29,5 +29,5 @@ export const psqlEnvironment = {
   PGPORT: parts.get('port') ?? '5432',
   PGDATABASE: DATABASE,
   PGUSER: parts.get('username') ?? '',
-  PGPASSWORD: parts.get('password') ?? ''
+  PGPASSWORD: parts.get('password') ?? '',
 };

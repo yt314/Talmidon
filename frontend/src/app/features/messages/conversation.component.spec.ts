@@ -16,9 +16,14 @@ const thread = (extra: Partial<ThreadDetail> = {}): ThreadDetail => ({
   createdAt: '2026-12-01T10:00:00Z',
   messages: [
     { id: 'm1', senderRole: MessageAuthor.Parent, body: 'שלום', createdAt: '2026-12-01T10:00:00Z' },
-    { id: 'm2', senderRole: MessageAuthor.Teacher, body: 'שלום וברכה', createdAt: '2026-12-01T11:00:00Z' }
+    {
+      id: 'm2',
+      senderRole: MessageAuthor.Teacher,
+      body: 'שלום וברכה',
+      createdAt: '2026-12-01T11:00:00Z',
+    },
   ],
-  ...extra
+  ...extra,
 });
 
 /** חלון השיחה: מי מול מי, איזו הודעה "שלי", ומה נשלח. */
@@ -37,7 +42,8 @@ describe('ConversationComponent', () => {
     el = fixture.nativeElement;
   }
 
-  const withText = () => el.querySelector('.conversation-with')!.textContent!.replace(/\s+/g, ' ').trim();
+  const withText = () =>
+    el.querySelector('.conversation-with')!.textContent!.replace(/\s+/g, ' ').trim();
 
   describe('כותרת', () => {
     it('אצל המורה: שם ההורה, ובעניין איזו תלמידה', () => {
@@ -48,7 +54,10 @@ describe('ConversationComponent', () => {
     });
 
     it('אצל המורה מול התלמידה עצמה: בלי "בעניין"', () => {
-      create(MessageAuthor.Teacher, { counterpartRole: MessageAuthor.Student, counterpartName: 'שרה' });
+      create(MessageAuthor.Teacher, {
+        counterpartRole: MessageAuthor.Student,
+        counterpartName: 'שרה',
+      });
 
       expect(withText()).toBe('שרה');
     });
@@ -70,8 +79,11 @@ describe('ConversationComponent', () => {
     create(MessageAuthor.Teacher);
 
     const bubbles = Array.from(el.querySelectorAll('.bubble'));
-    expect(bubbles.map(b => b.classList.contains('is-mine'))).toEqual([false, true]);
-    expect(bubbles.map(b => b.querySelector('.bubble-body')!.textContent)).toEqual(['שלום', 'שלום וברכה']);
+    expect(bubbles.map((b) => b.classList.contains('is-mine'))).toEqual([false, true]);
+    expect(bubbles.map((b) => b.querySelector('.bubble-body')!.textContent)).toEqual([
+      'שלום',
+      'שלום וברכה',
+    ]);
   });
 
   it('מציג את ההערה שהשיחה נפתחה בעקבותיה', () => {
@@ -130,7 +142,7 @@ describe('ConversationComponent', () => {
 
     it.each([
       [false, true],
-      [true, false]
+      [true, false],
     ])('המורה מחליפה את המצב (סגורה: %s, נשלח: %s)', (isClosed, expected) => {
       create(MessageAuthor.Teacher, { isClosed }, true);
       const toggled = vi.fn();

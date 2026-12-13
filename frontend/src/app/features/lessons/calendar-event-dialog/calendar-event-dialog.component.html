@@ -74,7 +74,12 @@
           >
             <ng-template pTemplate="footer">
               <div class="flex justify-content-end p-2 pt-0">
-                <p-button label="אישור שעה" icon="pi pi-check" size="small" (onClick)="eStart.toggle()" />
+                <p-button
+                  label="אישור שעה"
+                  icon="pi pi-check"
+                  size="small"
+                  (onClick)="eStart.toggle()"
+                />
               </div>
             </ng-template>
           </p-datepicker>
@@ -93,14 +98,21 @@
           >
             <ng-template pTemplate="footer">
               <div class="flex justify-content-end p-2 pt-0">
-                <p-button label="אישור שעה" icon="pi pi-check" size="small" (onClick)="eEnd.toggle()" />
+                <p-button
+                  label="אישור שעה"
+                  icon="pi pi-check"
+                  size="small"
+                  (onClick)="eEnd.toggle()"
+                />
               </div>
             </ng-template>
           </p-datepicker>
         </div>
       </div>
       @if (form.errors?.['dateRange']) {
-        <small role="alert" class="field-error block mb-3">שעת הסיום חייבת להיות אחרי שעת ההתחלה.</small>
+        <small role="alert" class="field-error block mb-3"
+          >שעת הסיום חייבת להיות אחרי שעת ההתחלה.</small
+        >
       }
     }
 

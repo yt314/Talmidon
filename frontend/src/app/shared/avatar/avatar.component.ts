@@ -11,11 +11,19 @@ import { getAvatarColor, getInitials } from './avatar.util';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (photoUrl()) {
-      <img class="avatar-circle avatar-photo" [class]="sizeClass()" [src]="photoUrl()" [alt]="name()" loading="lazy" />
+      <img
+        class="avatar-circle avatar-photo"
+        [class]="sizeClass()"
+        [src]="photoUrl()"
+        [alt]="name()"
+        loading="lazy"
+      />
     } @else {
-      <span class="avatar-circle" [class]="sizeClass()" [style.--avatar-color]="color()">{{ initials() }}</span>
+      <span class="avatar-circle" [class]="sizeClass()" [style.--avatar-color]="color()">{{
+        initials()
+      }}</span>
     }
-  `
+  `,
 })
 export class AvatarComponent {
   readonly name = input.required<string>();
@@ -25,6 +33,6 @@ export class AvatarComponent {
   protected readonly initials = computed(() => getInitials(this.name()));
   protected readonly color = computed(() => getAvatarColor(this.name()));
   protected readonly sizeClass = computed(() =>
-    this.size() === 'lg' ? 'avatar-circle-lg' : this.size() === 'sm' ? 'avatar-circle-sm' : ''
+    this.size() === 'lg' ? 'avatar-circle-lg' : this.size() === 'sm' ? 'avatar-circle-sm' : '',
   );
 }

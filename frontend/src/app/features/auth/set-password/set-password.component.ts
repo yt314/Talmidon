@@ -12,8 +12,15 @@ import { passwordPolicyValidator, passwordsMatchValidator } from '../../../core/
 
 @Component({
   selector: 'app-set-password',
-  imports: [ReactiveFormsModule, RouterLink, ButtonModule, MessageModule, PasswordModule, AuthLayoutComponent],
-  templateUrl: './set-password.component.html'
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    ButtonModule,
+    MessageModule,
+    PasswordModule,
+    AuthLayoutComponent,
+  ],
+  templateUrl: './set-password.component.html',
 })
 export class SetPasswordComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
@@ -34,9 +41,9 @@ export class SetPasswordComponent implements OnInit {
   protected readonly form = this.fb.nonNullable.group(
     {
       password: ['', [Validators.required, Validators.maxLength(100), passwordPolicyValidator]],
-      confirmPassword: ['', [Validators.required]]
+      confirmPassword: ['', [Validators.required]],
     },
-    { validators: passwordsMatchValidator('password', 'confirmPassword') }
+    { validators: passwordsMatchValidator('password', 'confirmPassword') },
   );
 
   ngOnInit(): void {
@@ -62,10 +69,10 @@ export class SetPasswordComponent implements OnInit {
         this.loading.set(false);
         this.done.set(true);
       },
-      error: err => {
+      error: (err) => {
         this.loading.set(false);
         this.error.set(extractErrorMessage(err, 'קביעת הסיסמה נכשלה. ייתכן שהקישור פג תוקף.'));
-      }
+      },
     });
   }
 

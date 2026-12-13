@@ -6,10 +6,10 @@
    כדי שהמצב הכהה יעבוד מעצמו בלי גיליון נפרד ובלי כפילויות.
    ============================================================================ */
 
-@import "primeicons/primeicons.css";
-@import "primeflex/primeflex.css";
-@import "fullcalendar/skeleton.css";
-@import "fullcalendar/themes/classic/theme.css";
+@import 'primeicons/primeicons.css';
+@import 'primeflex/primeflex.css';
+@import 'fullcalendar/skeleton.css';
+@import 'fullcalendar/themes/classic/theme.css';
 
 /* ---------------------------------------------------------------- בסיס ---- */
 
@@ -18,7 +18,12 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  font-family: "Heebo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    'Heebo',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   background: var(--p-talmidon-app-background);
   color: var(--p-text-color);
   -webkit-font-smoothing: antialiased;
@@ -136,7 +141,12 @@ a.inline-link {
   animation: talmidon-shimmer 1.4s linear infinite;
 }
 .app-dark .skeleton {
-  background: linear-gradient(110deg, var(--p-surface-800) 8%, var(--p-surface-700) 18%, var(--p-surface-800) 33%);
+  background: linear-gradient(
+    110deg,
+    var(--p-surface-800) 8%,
+    var(--p-surface-700) 18%,
+    var(--p-surface-800) 33%
+  );
   background-size: 200% 100%;
 }
 .skeleton-line {
@@ -163,12 +173,20 @@ a.inline-link {
 
 /* "זוהר" רקע — שני כתמי צבע רכים במקום רקע שטוח */
 .auth-page::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: -20%;
   background:
-    radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--p-primary-color) 22%, transparent), transparent 42%),
-    radial-gradient(circle at 82% 78%, color-mix(in srgb, var(--p-talmidon-accent) 16%, transparent), transparent 45%);
+    radial-gradient(
+      circle at 18% 20%,
+      color-mix(in srgb, var(--p-primary-color) 22%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 82% 78%,
+      color-mix(in srgb, var(--p-talmidon-accent) 16%, transparent),
+      transparent 45%
+    );
   pointer-events: none;
 }
 
@@ -271,7 +289,7 @@ a.inline-link {
   text-align: center;
 }
 .library-hero::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   background:
@@ -376,7 +394,8 @@ a.inline-link {
   color: #fff;
   background: var(--avatar-color, var(--p-primary-color));
   /* טבעת דקה בצבע הרקע — מפרידה את העיגול מהכרטיס שמאחוריו */
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--avatar-color, var(--p-primary-color)) 18%, transparent);
+  box-shadow: 0 0 0 3px
+    color-mix(in srgb, var(--avatar-color, var(--p-primary-color)) 18%, transparent);
 }
 .avatar-circle.avatar-circle-lg {
   width: 4.5rem;
@@ -588,7 +607,7 @@ a.inline-link {
 }
 /* פס צבע דק בראש האריח — מקודד את הגוון בלי לצבוע את כל הכרטיס */
 .stat-card::before {
-  content: "";
+  content: '';
   position: absolute;
   inset-inline: 0;
   top: 0;
@@ -700,11 +719,17 @@ a.stat-card:hover {
  * עמודת הסכום וכפתור הגבייה נחתכים — בדיוק מה שבאים למסך הזה בשבילו. לכן
  * בטלפון אותם נתונים מוצגים ככרטיסים.
  */
-.owed-cards { display: none; }
+.owed-cards {
+  display: none;
+}
 
 @media (max-width: 640px) {
-  .owed-table { display: none; }
-  .owed-cards { display: block; }
+  .owed-table {
+    display: none;
+  }
+  .owed-cards {
+    display: block;
+  }
 }
 
 .owed-card {
@@ -715,18 +740,28 @@ a.stat-card:hover {
 }
 
 /** הסכום נדחף לקצה הנגדי של שם ההורה. */
-.owed-card-amount { margin-inline-start: auto; }
+.owed-card-amount {
+  margin-inline-start: auto;
+}
 
 /**
  * טבלת החיובים של הורה: ארבע עמודות חותכות בטלפון דווקא את עמודת הסכום, ולכן
  * שם התאריך יורד מתחת לשם התלמיד והאווטאר יורד לגמרי.
  */
-.charge-date-inline { display: none; }
+.charge-date-inline {
+  display: none;
+}
 
 @media (max-width: 640px) {
-  .charge-date-col { display: none; }
-  .charge-date-inline { display: block; }
-  .charge-avatar { display: none; }
+  .charge-date-col {
+    display: none;
+  }
+  .charge-date-inline {
+    display: block;
+  }
+  .charge-avatar {
+    display: none;
+  }
 }
 
 /** סך החוב הפתוח, בראש מסך התשלומים — המספר שהמורה באה לראות. */
@@ -853,7 +888,7 @@ full-calendar {
   border-style: dashed !important;
 }
 
-full-calendar [class*="lesson-cal-"] {
+full-calendar [class*='lesson-cal-'] {
   background: color-mix(in srgb, var(--lesson-tone) 16%, var(--p-content-background)) !important;
   border: 1px solid color-mix(in srgb, var(--lesson-tone) 30%, transparent) !important;
   border-inline-start: 3px solid var(--lesson-tone) !important;
@@ -867,20 +902,20 @@ full-calendar [class*="lesson-cal-"] {
     box-shadow 0.15s ease,
     filter 0.15s ease;
 }
-full-calendar [class*="lesson-cal-"]:hover {
+full-calendar [class*='lesson-cal-']:hover {
   box-shadow: var(--p-talmidon-shadow-md);
   filter: brightness(0.98);
 }
-.app-dark full-calendar [class*="lesson-cal-"]:hover {
+.app-dark full-calendar [class*='lesson-cal-']:hover {
   filter: brightness(1.15);
 }
 /* השעה משנית לשם התלמיד — היא כבר מובנת ממיקום הבלוק על הציר */
-full-calendar [class*="lesson-cal-"] .fc-event-time {
+full-calendar [class*='lesson-cal-'] .fc-event-time {
   font-size: 0.72rem;
   opacity: 0.75;
   font-weight: 500;
 }
-full-calendar [class*="lesson-cal-"] .fc-event-title {
+full-calendar [class*='lesson-cal-'] .fc-event-title {
   font-weight: 600;
 }
 
@@ -1152,7 +1187,11 @@ full-calendar th {
   background: var(--p-talmidon-info-soft);
 }
 .notif-item.notif-unread:hover {
-  background: color-mix(in srgb, var(--p-talmidon-info-soft) 70%, var(--p-content-hover-background));
+  background: color-mix(
+    in srgb,
+    var(--p-talmidon-info-soft) 70%,
+    var(--p-content-hover-background)
+  );
 }
 
 /* ------------------------------------------------------- דוח הכנסות ---- */
@@ -1309,7 +1348,7 @@ full-calendar th {
   isolation: isolate;
 }
 .spotlight::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -1344,15 +1383,23 @@ full-calendar th {
 
 /* שכבת "זוהר" שנעה לאט מעל הגרדיאנט הבסיסי של ה-hero */
 .aurora::after {
-  content: "";
+  content: '';
   position: absolute;
   inset: -30%;
   z-index: 0;
   pointer-events: none;
   background:
     radial-gradient(38% 46% at 22% 26%, rgba(255, 255, 255, 0.3), transparent 60%),
-    radial-gradient(34% 40% at 78% 68%, color-mix(in srgb, var(--p-cyan-300) 45%, transparent), transparent 62%),
-    radial-gradient(30% 36% at 62% 12%, color-mix(in srgb, var(--p-primary-300) 40%, transparent), transparent 60%);
+    radial-gradient(
+      34% 40% at 78% 68%,
+      color-mix(in srgb, var(--p-cyan-300) 45%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      30% 36% at 62% 12%,
+      color-mix(in srgb, var(--p-primary-300) 40%, transparent),
+      transparent 60%
+    );
   animation: talmidon-aurora 18s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1363,7 +1410,7 @@ full-calendar th {
 
 /* רשת נקודות עדינה — נותנת ל-hero מרקם במקום צבע שטוח */
 .dot-grid::before {
-  content: "";
+  content: '';
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -1512,7 +1559,12 @@ full-calendar th {
   padding: 3rem 1.5rem;
   text-align: center;
   color: var(--p-talmidon-hero-text);
-  background: linear-gradient(225deg, var(--p-talmidon-hero-from), var(--p-talmidon-hero-via) 60%, var(--p-talmidon-hero-to));
+  background: linear-gradient(
+    225deg,
+    var(--p-talmidon-hero-from),
+    var(--p-talmidon-hero-via) 60%,
+    var(--p-talmidon-hero-to)
+  );
 }
 .cta-band > * {
   position: relative;
@@ -1577,7 +1629,12 @@ full-calendar th {
   overflow: hidden;
   padding: 2.75rem 1.5rem 3.25rem;
   color: var(--p-talmidon-hero-text);
-  background: linear-gradient(225deg, var(--p-talmidon-hero-from), var(--p-talmidon-hero-via) 60%, var(--p-talmidon-hero-to));
+  background: linear-gradient(
+    225deg,
+    var(--p-talmidon-hero-from),
+    var(--p-talmidon-hero-via) 60%,
+    var(--p-talmidon-hero-to)
+  );
 }
 .profile-hero-inner {
   position: relative;
@@ -1758,7 +1815,9 @@ full-calendar th {
   font: inherit;
   font-size: 0.85rem;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 .quick-search-trigger:hover {
   border-color: var(--p-primary-color);
@@ -2048,7 +2107,12 @@ full-calendar th {
     position: relative;
     overflow: hidden;
     color: var(--p-talmidon-hero-text);
-    background: linear-gradient(225deg, var(--p-talmidon-hero-from), var(--p-talmidon-hero-via) 60%, var(--p-talmidon-hero-to));
+    background: linear-gradient(
+      225deg,
+      var(--p-talmidon-hero-from),
+      var(--p-talmidon-hero-via) 60%,
+      var(--p-talmidon-hero-to)
+    );
   }
 }
 .auth-brand-inner {

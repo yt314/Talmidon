@@ -28,7 +28,9 @@ export type StatTone = 'primary' | 'accent' | 'success' | 'warn' | 'info';
     <ng-template #body>
       <span class="stat-card-icon"><i class="pi {{ icon() }}"></i></span>
       <span class="stat-card-label">{{ label() }}</span>
-      <span class="stat-card-value" [class.stat-card-value-text]="variant() === 'text'">{{ value() ?? '—' }}</span>
+      <span class="stat-card-value" [class.stat-card-value-text]="variant() === 'text'">{{
+        value() ?? '—'
+      }}</span>
       @if (hint(); as text) {
         <span class="stat-card-hint">{{ text }}</span>
       }
@@ -36,7 +38,7 @@ export type StatTone = 'primary' | 'accent' | 'success' | 'warn' | 'info';
         <span class="stat-card-badge">{{ text }}</span>
       }
     </ng-template>
-  `
+  `,
 })
 export class StatCardComponent {
   readonly label = input.required<string>();
