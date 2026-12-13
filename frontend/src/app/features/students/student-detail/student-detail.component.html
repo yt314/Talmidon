@@ -65,7 +65,7 @@
       <div class="mb-1">
         <span class="text-color-secondary">מחיר לשיעור: </span
         >{{
-          student()!.defaultPricePerLesson != null
+          student()!.defaultPricePerLesson !== null
             ? student()!.defaultPricePerLesson + ' ₪'
             : 'ברירת מחדל של המורה'
         }}
@@ -73,7 +73,7 @@
       <div class="mb-1">
         <span class="text-color-secondary">משך שיעור: </span
         >{{
-          student()!.defaultDurationMinutes != null
+          student()!.defaultDurationMinutes !== null
             ? student()!.defaultDurationMinutes + ' דק׳'
             : 'ברירת מחדל של המורה'
         }}

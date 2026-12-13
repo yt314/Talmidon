@@ -142,7 +142,7 @@ export class LessonPlanComponent implements OnInit {
     const text = this.plan();
     if (!text) return;
 
-    const blob = new Blob([`﻿${text}`], { type: 'text/plain;charset=utf-8' });
+    const blob = new Blob([`\uFEFF${text}`], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = this.document.createElement('a');
     link.href = url;

@@ -31,7 +31,7 @@
           [threads]="visible()"
           [selectedId]="selected()?.id ?? null"
           perspective="teacher"
-          (select)="open($event)"
+          (threadSelected)="open($event)"
         />
       }
     </aside>

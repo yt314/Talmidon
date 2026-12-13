@@ -50,6 +50,7 @@ export class DialogFocusHistory {
  * הבורר הוא ‎p-dialog‎ עצמו, כך שכל דיאלוג בקומפוננטה שמייבאת את ההנחיה מקבל
  * את ההתנהגות בלי לשנות את התבנית.
  */
+// eslint-disable-next-line @angular-eslint/directive-selector -- the point is to attach to every p-dialog, unchanged
 @Directive({ selector: 'p-dialog' })
 export class RestoreFocusOnCloseDirective {
   private readonly doc = inject(DOCUMENT);

@@ -1,4 +1,4 @@
-import { Difficulty, MathQuestion, ReadingPassage, WordPair } from './games.models';
+import { Difficulty, MathQuestion, ReadingPassage } from './games.models';
 import { READING_PASSAGES, WORD_PAIRS } from './games.content';
 
 /** בוחר איבר אקראי מתוך מערך לא ריק. */

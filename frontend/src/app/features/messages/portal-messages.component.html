@@ -24,7 +24,7 @@
         [threads]="threads()"
         [selectedId]="selected()?.id ?? null"
         perspective="portal"
-        (select)="open($event)"
+        (threadSelected)="open($event)"
       />
     </aside>
 
