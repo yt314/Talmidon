@@ -11,6 +11,14 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Quality
+
+- The frontend is linted with ESLint (`npm run lint`), and CI fails on a lint error.
+- Tests for the screens that had none or few: the parent, student and teacher shells, the
+  student's home screen, the parent's notes and lessons, payments, the public contact form,
+  the "beta" feedback form and the landing page counters. Frontend coverage is now 88% of
+  lines and 88% of branches, and the CI floor was raised to match.
+
 ## [0.5.2] - 2026-12-13
 
 ### Fixed
