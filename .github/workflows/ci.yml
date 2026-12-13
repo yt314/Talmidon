@@ -77,7 +77,7 @@ jobs:
         if: always() && hashFiles('backend/coverage-report/Summary.json') != ''
         working-directory: backend
         env:
-          MIN_LINES: "94"
+          MIN_LINES: "95"
           MIN_BRANCHES: "82"
         run: |
           node - <<'EOF'
