@@ -11,6 +11,24 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-13
+
+### Fixed
+
+- A learning resource's icon and label ("video", "cloud file") were chosen by whether the link's
+  address contained a known site's name, so a link to `youtube.com.example.net` showed as a
+  YouTube video and gave an unknown site the look of a familiar one. The site is now matched by
+  its domain, or a subdomain of it.
+
+### Quality
+
+- The frontend is formatted with Prettier, and CI fails on a file that is not
+  (`npm run format` fixes it; VS Code formats on save). `index.html` is left out: its inline
+  script is allowed by its hash in the CSP, and reformatting it would block it.
+- Tests for what a removed parent or student can still reach in messages, learning resources
+  and payments (nothing), and for the payment and resource filters and checks. Backend coverage
+  is now 96% of lines and 85% of branches.
+
 ## [0.5.1] - 2026-12-13
 
 ### Added
@@ -226,7 +244,8 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.2...HEAD
+[0.5.2]: https://github.com/yt314/Talmidon/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/yt314/Talmidon/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/yt314/Talmidon/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/yt314/Talmidon/compare/v0.4.1...v0.4.2
