@@ -11,6 +11,8 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-14
+
 ### Quality
 
 - Tests for the parent's learning resources and payments screens, and for the requests the
@@ -262,7 +264,8 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/yt314/Talmidon/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/yt314/Talmidon/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/yt314/Talmidon/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/yt314/Talmidon/compare/v0.5.0...v0.5.1
