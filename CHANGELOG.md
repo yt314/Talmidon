@@ -14,8 +14,10 @@ with the version, which tags the latest commit on main.
 ### Quality
 
 - Tests for the parent's learning resources and payments screens, and for the requests the
-  parent portal sends. Frontend coverage is now 89% of lines, and the CI floor was raised to
-  match.
+  parent portal sends.
+- Tests for the admin area's frame (the open error count next to "Errors"), and for how a
+  teacher's photo is cropped to a square, shrunk and uploaded, including a file the browser
+  cannot read. Frontend coverage is now 90% of lines, and the CI floor was raised to match.
 
 ## [0.5.3] - 2026-12-14
 
