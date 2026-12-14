@@ -11,6 +11,17 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Fixed
+
+- The message under a field that is too long read "מקסימון" instead of "מקסימום".
+
+### Quality
+
+- Tests for the message shown under an invalid field in every form: each kind of error,
+  which one wins when there are several, the password policy one requirement at a time, and
+  that nothing shows before the field is touched. Frontend coverage is now 91% of lines, and
+  the CI floor was raised to match.
+
 ## [0.5.4] - 2026-12-14
 
 ### Quality
