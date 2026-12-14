@@ -11,6 +11,8 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-14
+
 ### Quality
 
 - The frontend is linted with ESLint (`npm run lint`), and CI fails on a lint error.
@@ -252,7 +254,8 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/yt314/Talmidon/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/yt314/Talmidon/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/yt314/Talmidon/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/yt314/Talmidon/compare/v0.4.2...v0.5.0
