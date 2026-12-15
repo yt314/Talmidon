@@ -19,6 +19,21 @@ public class AnthropicLessonPlannerTests
 
     private static readonly LessonPlanRequest Lesson = new("מתמטיקה", "שברים", 45, "כיתה ה'", null);
 
+    /// <summary>
+    /// בלי מפתח בהגדרות, המפתח נלקח ממשתנה הסביבה. הבדיקה משווה למה שמשתנה הסביבה מכיל
+    /// בפועל, ולכן אינה תלויה במחשב שבו היא רצה.
+    /// </summary>
+    [Fact]
+    public void WithoutAKeyInTheSettings_TheEnvironmentVariableDecides()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection([]).Build();
+        var planner = new AnthropicLessonPlanner(
+            new HttpClient(), configuration, NullLogger<AnthropicLessonPlanner>.Instance);
+
+        Assert.Equal(
+            !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY")), planner.IsConfigured);
+    }
+
     [Fact]
     public async Task WithoutAKey_SaysSo_AndCallsNobody()
     {
