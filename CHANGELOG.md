@@ -11,6 +11,12 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Quality
+
+- CI fails when `npm audit` finds a known advisory in the site's production dependencies.
+- Patch updates to the frontend build tooling: Angular CLI 21.2.33, Playwright 1.66 and
+  typescript-eslint 8.75.
+
 ## [0.5.6] - 2026-12-15
 
 ### Quality

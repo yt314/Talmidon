@@ -124,6 +124,13 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      # Fails on any known advisory in the packages that ship to the browser. Dev tooling
+      # (the Angular CLI, ESLint, Playwright) is left out: it never reaches the site, and some
+      # of its advisories can only be fixed by a major upgrade (see the README).
+      - name: Security audit
+        working-directory: frontend
+        run: npm audit --omit=dev
+
       # Formatting is checked, not fixed: run `npm run format` in frontend/ before pushing.
       - name: Formatting
         working-directory: frontend
