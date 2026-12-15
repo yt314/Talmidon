@@ -29,11 +29,6 @@ public static class GeminiFailure
           errorBody.Contains("NOT_FOUND", StringComparison.Ordinal)));
 
     /// <summary>
-    /// האם הספק דחה דווקא את בקשת כיבוי החשיבה. אנחנו מכבים חשיבה כברירת מחדל כי היא
-    /// עולה עשרות שניות, אבל לא כל מודל מכיר את השדה ואצל חלקם אפס אינו ערך חוקי —
-    /// ואז התיקון הוא לוותר על הכיבוי, לא להיכשל.
-    /// </summary>
-    /// <summary>
     /// תיאור קצר של הכשל, במילים של הספק עצמו, לתצוגה מאחורי "פרטים". המפתח נמחק
     /// לפני הכול: הוא אינו אמור להופיע בגוף התשובה, ואם יופיע — לא נעביר אותו הלאה.
     /// </summary>
@@ -54,6 +49,11 @@ public static class GeminiFailure
 
     private static readonly Regex ApiKey = new(@"key=[\w\-]+", RegexOptions.Compiled);
 
+    /// <summary>
+    /// האם הספק דחה דווקא את בקשת כיבוי החשיבה. אנחנו מכבים חשיבה כברירת מחדל כי היא
+    /// עולה עשרות שניות, אבל לא כל מודל מכיר את השדה ואצל חלקם אפס אינו ערך חוקי —
+    /// ואז התיקון הוא לוותר על הכיבוי, לא להיכשל.
+    /// </summary>
     public static bool IsThinkingRejected(int statusCode, string? errorBody) =>
         statusCode == 400 && errorBody is not null &&
         errorBody.Contains("thinking", StringComparison.OrdinalIgnoreCase);

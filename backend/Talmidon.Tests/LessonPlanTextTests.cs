@@ -24,6 +24,19 @@ public class LessonPlanTextTests
         Assert.Equal("1/2/3", LessonPlanText.Clean(@"\frac{\frac{1}{2}}{3}"));
     }
 
+    /// <summary>
+    /// הפירוק עוצר אחרי שלושה מעברים, כדי שקלט חריג לא יתקע את השרת. שבר עמוק מזה
+    /// מאבד את הסימון שנותר, אבל המספרים עצמם נשארים.
+    /// </summary>
+    [Fact]
+    public void VeryDeeplyNestedFractionsStopAfterThreePasses()
+    {
+        var cleaned = LessonPlanText.Clean(@"\frac{\frac{\frac{\frac{1}{2}}{3}}{4}}{5}");
+
+        Assert.DoesNotContain(@"\frac", cleaned);
+        Assert.Contains("1/2/3/4", cleaned);
+    }
+
     [Fact]
     public void BoldMarkersGoAway()
     {

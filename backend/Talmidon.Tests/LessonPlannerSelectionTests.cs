@@ -58,4 +58,16 @@ public class LessonPlannerSelectionTests
         Assert.False(planner.IsConfigured);
         Assert.Equal("none", planner.ProviderName);
     }
+
+    /// <summary>בלי ספק מוגדר, בקשה למערך מקבלת הסבר ולא שגיאת שרת.</summary>
+    [Fact]
+    public async Task UnavailablePlanner_SaysTheFeatureIsNotSetUp()
+    {
+        var result = await new UnavailableLessonPlanner().BuildAsync(
+            new LessonPlanRequest("מתמטיקה", "שברים", 45, null, null));
+
+        Assert.False(result.Ok);
+        Assert.Null(result.Plan);
+        Assert.Equal("התכונה אינה מוגדרת בשרת.", result.Error);
+    }
 }

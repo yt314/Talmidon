@@ -11,6 +11,13 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Quality
+
+- Tests for the rest of the Gemini lesson planner: a model list that cannot be read or has
+  incomplete entries, a model already known to need thinking, a long error body, how model
+  names are ranked, and the key read from the environment. Backend coverage is now 96% of
+  lines and 86% of branches, and the CI floor was raised to match.
+
 ## [0.5.5] - 2026-12-14
 
 ### Fixed

@@ -230,4 +230,51 @@ public class GeminiModelChoiceTests
 
         Assert.Equal("learnlm-2.0", picked);
     }
+
+    /// <summary>"flash" לפני "flash-lite": הגרסה המלאה כותבת מערך טוב יותר, וההפרש במהירות קטן.</summary>
+    [Fact]
+    public void PrefersFlashOverFlashLite()
+    {
+        var picked = GeminiModelChoice.Pick([Text("models/gemini-2.5-flash-lite"), Text("models/gemini-2.5-flash")]);
+
+        Assert.Equal("gemini-2.5-flash", picked);
+    }
+
+    /// <summary>בלי flash, pro עדיף על מודל שאינו אף אחד מהם.</summary>
+    [Fact]
+    public void WithoutFlash_PrefersProOverTheRest()
+    {
+        var ranked = GeminiModelChoice.Rank([Text("models/learnlm-2.0"), Text("models/gemini-1.5-pro")]);
+
+        Assert.Equal(["gemini-1.5-pro", "learnlm-2.0"], ranked);
+    }
+
+    /// <summary>שם שמגיע בלי הקידומת "models/" נשאר כפי שהוא.</summary>
+    [Fact]
+    public void ANameWithoutThePrefixIsKeptAsIs()
+    {
+        Assert.Equal("gemini-2.0-flash", GeminiModelChoice.Pick([Text("gemini-2.0-flash")]));
+    }
+
+    /// <summary>בלי גוף בכלל — עדיין המודל והסטטוס, כדי שיהיה מה לדווח.</summary>
+    [Fact]
+    public void ADescriptionWithoutABodyStillNamesTheModelAndStatus()
+    {
+        Assert.Equal("m: HTTP 502", GeminiFailure.Describe(502, "m", null));
+    }
+
+    [Fact]
+    public void ALongProviderMessageIsShortened()
+    {
+        var described = GeminiFailure.Describe(500, "m", new string('x', 1000));
+
+        Assert.Equal("m: HTTP 500 " + new string('x', 300) + "…", described);
+    }
+
+    [Fact]
+    public void AMissingBodyIsNotARejectedThinkingSetting()
+    {
+        Assert.False(GeminiFailure.IsThinkingRejected(400, null));
+        Assert.False(GeminiFailure.IsModelProblem(400, null));
+    }
 }

@@ -277,6 +277,120 @@ public class GeminiLessonPlannerTests
         Assert.Equal(3, http.Requests.Count(r => r.Method == HttpMethod.Post));
     }
 
+    /// <summary>
+    /// בלי מפתח בהגדרות, המפתח נלקח ממשתנה הסביבה. בלי שניהם — התכונה כבויה. הבדיקה
+    /// אינה מניחה דבר על הסביבה שבה היא רצה: היא משווה למה שמשתנה הסביבה מכיל בפועל.
+    /// </summary>
+    [Fact]
+    public void WithoutAKeyInTheSettings_TheEnvironmentVariableDecides()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection([]).Build();
+        var planner = new GeminiLessonPlanner(
+            new HttpClient(), new GeminiModelResolver(), configuration, NullLogger<GeminiLessonPlanner>.Instance);
+
+        Assert.Equal(
+            !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GEMINI_API_KEY")), planner.IsConfigured);
+        Assert.Equal("Gemini", planner.ProviderName);
+    }
+
+    /// <summary>מודל שכבר דחה את כיבוי החשיבה לא מתבקש לכבות אותה שוב — אין טעם לשלם על אותה דחייה.</summary>
+    [Fact]
+    public async Task AModelKnownToRequireThinking_IsAskedWithThinkingOnFromTheStart()
+    {
+        var http = new FakeHttp(_ => Answer(Plan));
+        var resolver = new GeminiModelResolver();
+        resolver.RememberThinkingRequired();
+
+        var result = await Planner(http, resolver: resolver).BuildAsync(Lesson);
+
+        Assert.True(result.Ok);
+        Assert.DoesNotContain("thinkingBudget", Assert.Single(http.Requests).Body);
+    }
+
+    /// <summary>
+    /// כשהשם אינו קיים וגם רשימת המודלים לא נטענה, אין ממה לבחור. המורה מקבלת את אותה
+    /// הודעה כמו כשאין תחליף, ולא שגיאה על רשימה שהיא לא ביקשה.
+    /// </summary>
+    [Theory]
+    [InlineData("error")]
+    [InlineData("no-models-field")]
+    [InlineData("not-json")]
+    [InlineData("dropped")]
+    public async Task AMissingModel_WhenTheModelListCannotBeRead_TellsWhichSettingToFix(string listing)
+    {
+        var resolver = new GeminiModelResolver();
+        var http = new FakeHttp(r => r.Method != HttpMethod.Get
+            ? NotFound()
+            : listing switch
+            {
+                "error" => Status(HttpStatusCode.InternalServerError),
+                "no-models-field" => FakeHttp.Json("{}"),
+                "not-json" => FakeHttp.Json("<html>"),
+                _ => throw new HttpRequestException("Connection reset"),
+            });
+
+        var result = await Planner(http, model: "gemini-old", resolver: resolver).BuildAsync(Lesson);
+
+        Assert.False(result.Ok);
+        Assert.Contains("Ai:Gemini:Model", result.Error);
+        Assert.Null(resolver.Available);
+    }
+
+    /// <summary>
+    /// רשומה ברשימת המודלים בלי שם, או בלי רשימת שיטות תקינה, אינה מפילה את הבחירה —
+    /// היא פשוט אינה מועמדת.
+    /// </summary>
+    [Fact]
+    public async Task IncompleteEntriesInTheModelList_AreSkipped()
+    {
+        var http = new FakeHttp(r => r.Method == HttpMethod.Get
+            ? FakeHttp.Json("""
+                {"models":[
+                  {"supportedGenerationMethods":["generateContent"]},
+                  {"name":null,"supportedGenerationMethods":["generateContent"]},
+                  {"name":"models/gemini-2.5-pro","supportedGenerationMethods":"generateContent"},
+                  {"name":"models/gemini-1.5-pro"},
+                  {"name":"models/gemini-2.0-flash","supportedGenerationMethods":["generateContent"]}
+                ]}
+                """)
+            : ModelOf(r) == "gemini-old" ? NotFound() : Answer(Plan));
+        var resolver = new GeminiModelResolver();
+
+        var result = await Planner(http, model: "gemini-old", resolver: resolver).BuildAsync(Lesson);
+
+        Assert.True(result.Ok);
+        Assert.Equal(["gemini-2.0-flash"], resolver.Available);
+    }
+
+    /// <summary>תשובת הספק שנחסמה מסיבה שאינה מצוינת — עדיין "לא התקבל מערך", לא חסימה.</summary>
+    [Fact]
+    public async Task FeedbackWithoutABlockReason_IsNotTreatedAsBlocked()
+    {
+        var http = new FakeHttp(_ => FakeHttp.Json("""{"promptFeedback":{"safetyRatings":[]},"candidates":[]}"""));
+
+        var result = await Planner(http).BuildAsync(Lesson);
+
+        Assert.False(result.Ok);
+        Assert.Equal("לא התקבל מערך שיעור. נסי שוב.", result.Error);
+        Assert.Contains("blockReason=-", result.Detail);
+    }
+
+    /// <summary>גוף שגיאה ארוך אינו מגיע שלם למסך: התיאור נקטע, והמפתח עדיין לא מופיע.</summary>
+    [Fact]
+    public async Task ALongErrorBody_IsShortenedInTheDetails()
+    {
+        var longMessage = new string('x', 2000);
+        var http = new FakeHttp(r => FakeHttp.Json(
+            $$$"""{"error":{"message":"{{{longMessage}}} {{{r.Uri}}}"}}""", HttpStatusCode.Forbidden));
+
+        var result = await Planner(http).BuildAsync(Lesson);
+
+        Assert.False(result.Ok);
+        Assert.EndsWith("…", result.Detail);
+        Assert.True(result.Detail!.Length < 400);
+        Assert.DoesNotContain(Key, result.Detail);
+    }
+
     // ----- עזר -----
 
     private static GeminiLessonPlanner Planner(
