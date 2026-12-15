@@ -174,6 +174,13 @@ The product is Hebrew and Israel-only by design: one timezone (`Asia/Jerusalem`,
 in the database and local wall-clock time preserved across DST for recurring lessons), one
 calendar, Israeli phone formats, and PrimeNG localized to Hebrew.
 
+The frontend stays on Angular 21 and PrimeNG 21 for now. PrimeNG 21 is MIT-licensed. PrimeNG 22
+moved to the PrimeUI License, which needs a license key: a free Community License for small
+teams that meet its conditions (renewed every year), or a paid commercial one. Without a valid
+key it may show a license notice in the app. PrimeNG 21 requires Angular 21, so Angular 22
+means PrimeNG 22 as well. Angular 21 receives long-term support until about May 2027. Before
+then, the choice is between a PrimeNG key and another component library.
+
 ## Design System
 
 The UI is not stock Aura. `frontend/src/app/core/theme/talmidon-preset.ts` defines the product's

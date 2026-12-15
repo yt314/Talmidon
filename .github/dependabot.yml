@@ -43,6 +43,9 @@ updates:
     # range it accepts, PrimeNG's majors track Angular's, and the tooling majors
     # (vitest, jsdom) need their own config changes — each one arrives red and has
     # to be closed. Majors here are done deliberately with `ng update`.
+    #
+    # Angular and PrimeNG stay on 21 on purpose: PrimeNG 22 needs a license key
+    # (see "Tech Stack" in the README), and PrimeNG 21 does not accept Angular 22.
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
