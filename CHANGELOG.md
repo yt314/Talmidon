@@ -11,6 +11,8 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.5.6] - 2026-12-15
+
 ### Quality
 
 - Tests for the rest of the Gemini lesson planner: a model list that cannot be read or has
@@ -284,7 +286,8 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.5...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.6...HEAD
+[0.5.6]: https://github.com/yt314/Talmidon/compare/v0.5.5...v0.5.6
 [0.5.5]: https://github.com/yt314/Talmidon/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/yt314/Talmidon/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/yt314/Talmidon/compare/v0.5.2...v0.5.3
