@@ -241,6 +241,9 @@ component may hardcode a color:
 - **Client-side validation mirrors every server-side rule** (`DataAnnotations` on the API
   DTOs ↔ Angular `Validators` in `core/forms/`) — the same password policy, max lengths,
   and cross-field checks (e.g. end time after start time) are enforced on both sides.
+- **Known advisories block the build.** CI runs `npm audit --omit=dev` and fails on any
+  advisory in the packages that ship to the browser. Dev tooling is not gated: some of its
+  advisories are fixed only in Angular CLI 22, which waits on the move to Angular 22.
 
 ## Project Structure
 
