@@ -99,10 +99,10 @@
             "coverageExclude": ["src/app/**/*.spec.ts"],
             "coverageReporters": ["text-summary", "json-summary", "html"],
             "coverageThresholds": {
-              "statements": 90,
-              "branches": 88,
-              "functions": 85,
-              "lines": 92
+              "statements": 91,
+              "branches": 89,
+              "functions": 86,
+              "lines": 93
             }
           }
         },
