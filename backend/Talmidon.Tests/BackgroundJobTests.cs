@@ -285,13 +285,19 @@ public class BackgroundJobTests(TalmidonWebApplicationFactory factory)
 
     private sealed class MailServerDownException() : Exception("The mail server is down.");
 
-    /// <summary>שרת דואר שנופל — לכל הנמענים, או רק לכתובת אחת ושאר הדואר יוצא כרגיל.</summary>
+    private sealed class AddressRejectedException() : Exception("The mail server rejected the address.");
+
+    /// <summary>
+    /// שרת דואר שנופל לכל הנמענים, או שדוחה רק כתובת אחת ושאר הדואר יוצא כרגיל.
+    /// לכל מקרה חריגה משלו: היומן כותב את אותה תקלה באותו נתיב פעם בדקה בלבד, ואילו שני
+    /// המקרים זרקו אותה חריגה — הבדיקה שרצה שנייה לא הייתה מוצאת את השורה שלה.
+    /// </summary>
     private sealed class FailingEmailSender(string? onlyFor = null, IEmailSender? others = null) : IEmailSender
     {
         public Task SendAsync(string toEmail, string subject, string htmlBody, CancellationToken ct = default) =>
-            onlyFor is null || toEmail == onlyFor
-                ? throw new MailServerDownException()
-                : others!.SendAsync(toEmail, subject, htmlBody, ct);
+            onlyFor is null ? throw new MailServerDownException()
+            : toEmail == onlyFor ? throw new AddressRejectedException()
+            : others!.SendAsync(toEmail, subject, htmlBody, ct);
     }
 
     private async Task RunReminderJobWithAsync(IEmailSender sender)
