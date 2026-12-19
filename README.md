@@ -241,6 +241,9 @@ component may hardcode a color:
 - **Client-side validation mirrors every server-side rule** (`DataAnnotations` on the API
   DTOs ↔ Angular `Validators` in `core/forms/`) — the same password policy, max lengths,
   and cross-field checks (e.g. end time after start time) are enforced on both sides.
+- **Known advisories block the build.** CI runs `npm audit --omit=dev` and fails on any
+  advisory in the packages that ship to the browser. Dev tooling is not gated: some of its
+  advisories are fixed only in Angular CLI 22, which waits on the move to Angular 22.
 
 ## Project Structure
 
@@ -468,7 +471,7 @@ runs the same specs and measures how much of `src/app` they cover, with a report
 `coverage/talmidon/index.html`. CI runs it this way: the totals appear in the job summary, the
 report is attached to the run, and the job fails if coverage falls below the floor in
 `angular.json` (`coverageThresholds`). The floor sits just under today's coverage as CI measures
-it (about 91% of lines); raise it when new tests push coverage up, so it cannot slide back. Set it
+it (about 93% of lines); raise it when new tests push coverage up, so it cannot slide back. Set it
 from the CI numbers: the Node version changes what V8 counts, and Node 22 reports about three
 points more than the Node 26 that CI runs.
 
