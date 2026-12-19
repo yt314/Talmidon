@@ -11,6 +11,8 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+## [0.5.7] - 2026-12-19
+
 ### Quality
 
 - CI fails when `npm audit` finds a known advisory in the site's production dependencies.
@@ -295,7 +297,8 @@ The first tagged version: the platform as it runs today. See the
 - The backend builds with warnings treated as errors, and dependency install scripts are
   denied.
 
-[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.6...HEAD
+[Unreleased]: https://github.com/yt314/Talmidon/compare/v0.5.7...HEAD
+[0.5.7]: https://github.com/yt314/Talmidon/compare/v0.5.6...v0.5.7
 [0.5.6]: https://github.com/yt314/Talmidon/compare/v0.5.5...v0.5.6
 [0.5.5]: https://github.com/yt314/Talmidon/compare/v0.5.4...v0.5.5
 [0.5.4]: https://github.com/yt314/Talmidon/compare/v0.5.3...v0.5.4
