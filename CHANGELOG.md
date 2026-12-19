@@ -11,7 +11,7 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
-## [0.5.7] - 2026-12-16
+## [0.5.7] - 2026-12-19
 
 ### Quality
 
