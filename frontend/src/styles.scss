@@ -1582,6 +1582,186 @@ full-calendar th {
   opacity: 0.92;
 }
 
+/* שורת ההבטחות מתחת לחיפוש ב-hero */
+.hero-kicker {
+  display: block;
+  font-weight: 600;
+  font-size: 0.95rem;
+  opacity: 0.9;
+  margin-bottom: 0.5rem;
+}
+.hero-promises {
+  list-style: none;
+  padding: 0;
+  margin: 1.25rem auto 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+.hero-promises i {
+  font-size: 0.8rem;
+  margin-inline-end: 0.25rem;
+}
+
+/* שני מסלולים אחרי ה-hero: הורה שמחפשת ומורה שמלמדת */
+.audience-fork {
+  max-width: 1140px;
+  margin: -2rem auto 0;
+  padding: 0 1.5rem;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 1rem;
+}
+.audience-card {
+  display: block;
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--p-border-radius-xl);
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  box-shadow: var(--p-talmidon-shadow-md);
+  color: var(--p-text-color);
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.audience-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--p-talmidon-shadow-lg);
+}
+.audience-card strong {
+  display: block;
+  font-size: 1.15rem;
+  margin-bottom: 0.25rem;
+}
+.audience-card span {
+  color: var(--p-text-muted-color);
+}
+.audience-card em {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+  font-style: normal;
+  font-weight: 700;
+  color: var(--p-primary-color);
+}
+
+/* סקשן המורות: טקסט ורשימת יתרונות מצד אחד, "לפני / עם תלמידון" מהצד השני */
+.tutor-split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 2.5rem;
+  align-items: center;
+}
+.section-eyebrow-start,
+.section-title-start {
+  text-align: start;
+}
+.section-lead-start {
+  text-align: start;
+  margin-inline: 0;
+  margin-bottom: 1.75rem;
+}
+.feature-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+.feature-list li {
+  display: flex;
+  gap: 0.85rem;
+}
+.feature-list strong {
+  display: block;
+}
+.feature-list span:not(.feature-icon) {
+  color: var(--p-text-muted-color);
+  line-height: 1.55;
+}
+.feature-icon {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: var(--p-border-radius-md);
+  display: grid;
+  place-items: center;
+  background: var(--p-talmidon-accent-soft);
+  color: var(--p-talmidon-accent-text);
+}
+.tutor-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.9rem;
+}
+.before-after {
+  display: grid;
+  gap: 0.75rem;
+}
+.ba-item {
+  padding: 1rem 1.15rem;
+  border-radius: var(--p-border-radius-lg);
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  line-height: 1.55;
+}
+.ba-item small {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+  color: var(--p-text-muted-color);
+}
+.ba-item-after {
+  background: color-mix(in srgb, var(--p-primary-color) 10%, var(--p-content-background));
+  border-color: color-mix(in srgb, var(--p-primary-color) 25%, transparent);
+}
+.ba-item-after small {
+  color: var(--p-primary-color);
+}
+
+/* מכתב קצר מהמייסדת */
+.founder-note {
+  position: relative;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 2rem;
+  border-radius: var(--p-border-radius-xl);
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  box-shadow: var(--p-talmidon-shadow-md);
+}
+.founder-note::before {
+  content: '\201D';
+  position: absolute;
+  top: -1.4rem;
+  inset-inline-start: 1.75rem;
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--p-talmidon-accent);
+}
+.founder-note blockquote {
+  margin: 0;
+}
+.founder-note p {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+.founder-note p:last-child {
+  margin-bottom: 0;
+}
+
 /* פוטר */
 .site-footer {
   border-top: 1px solid var(--p-content-border-color);

@@ -26,14 +26,15 @@
 
   <!-- ===== רצועת פתיחה ===== -->
   <section class="library-hero aurora dot-grid">
-    <h2>לא רשימה. התאמה.</h2>
-    <p>מוצאים את המורה שמתאימה לילד שלכם — לפי תחום, עיר ומחיר. ישירות מול המורה, בלי עמלות.</p>
+    <span class="hero-kicker">להורים שמחפשים מורה פרטית</span>
+    <h2>המורה הנכונה לילד שלכם, קרוב לבית.</h2>
+    <p>מחפשים לפי מקצוע, עיר ומחיר, קוראים על כל מורה, ופונים אליה ישירות. בלי מתווכים ובלי עמלות.</p>
 
     <div class="search-bar flex flex-wrap gap-2">
       <input
         pInputText
         type="text"
-        placeholder="חיפוש לפי שם, עיר או שכונה"
+        placeholder="שם המורה, עיר או שכונה"
         aria-label="חיפוש מורה לפי שם, עיר או שכונה"
         class="flex-1"
         style="min-width: 220px"
@@ -62,6 +63,12 @@
       }
     </div>
 
+    <ul class="hero-promises">
+      <li><i class="pi pi-check"></i> בלי עמלות</li>
+      <li><i class="pi pi-check"></i> בלי הרשמה כדי לחפש</li>
+      <li><i class="pi pi-check"></i> פנייה ישירה למורה</li>
+    </ul>
+
     @if (!loading() && allTeachers().length > 0) {
       <div class="hero-stats">
         <div>
@@ -82,6 +89,20 @@
     }
   </section>
 
+  <!-- ===== שני מסלולים: הורה שמחפשת, מורה שמלמדת ===== -->
+  <nav class="audience-fork" aria-label="למי הדף מיועד">
+    <a href="#teachers" class="audience-card">
+      <strong>אני מחפשת מורה לילד שלי</strong>
+      <span>חיפוש חינמי, בלי הרשמה ובלי להשאיר פרטים.</span>
+      <em>למורות בספרייה <i class="pi pi-arrow-left text-xs"></i></em>
+    </a>
+    <a href="#tutors" class="audience-card">
+      <strong>אני מלמדת פרטי</strong>
+      <span>כל התלמידים, השיעורים והתשלומים במקום אחד.</span>
+      <em>מה תלמידון נותן לך <i class="pi pi-arrow-left text-xs"></i></em>
+    </a>
+  </nav>
+
   <!-- ===== רשימת המורות ===== -->
   <section class="landing-section" id="teachers">
     <h2 class="section-title">{{ resultsTitle() }}</h2>
@@ -91,7 +112,7 @@
           <i class="pi pi-filter-slash text-xs"></i> ניקוי הסינון
         </button>
       } @else {
-        אפשר לסנן למעלה לפי שם או תחום.
+        כל מורה כותבת על עצמה, מה היא מלמדת, כמה זה עולה ואיך היא עובדת. קוראים ומחליטים בנחת.
       }
     </p>
 
@@ -158,7 +179,7 @@
                 [routerLink]="['/teachers', teacher.id]"
                 class="flex align-items-center gap-1 font-medium no-underline"
               >
-                לפרופיל המלא <i class="pi pi-arrow-left text-xs"></i>
+                להכיר אותה <i class="pi pi-arrow-left text-xs"></i>
               </a>
             </div>
           </p-card>
@@ -173,69 +194,99 @@
       <span class="section-eyebrow" appReveal>איך זה עובד</span>
       <h2 class="section-title" appReveal="0.05s">שלושה צעדים עד השיעור הראשון</h2>
       <p class="section-lead" appReveal="0.1s">
-        בלי מתווכים ובלי דמי רישום. הספרייה מחברת אתכם למורה, וכל השאר קורה ביניכם.
+        בלי מתווכים ובלי דמי רישום. אנחנו רק עוזרים לכם להכיר, וכל השאר קורה ביניכם.
       </p>
 
       <div class="steps">
         <article class="step" appReveal="0.15s">
-          <h3>מוצאים מורה</h3>
-          <p>
-            מסננים לפי תחום ומחיר, קוראים על כל מורה — ניסיון, מקצועות ומדיניות ביטולים — ובוחרים.
-          </p>
+          <h3>מחפשים</h3>
+          <p>בוחרים מקצוע ועיר, ורואים מי מלמדת קרוב אליכם ובאיזה מחיר.</p>
         </article>
         <article class="step" appReveal="0.25s">
-          <h3>יוצרים קשר ישיר</h3>
-          <p>טלפון או מייל — כפי שהמורה בחרה לפרסם. אין צורך בחשבון כדי לפנות.</p>
+          <h3>מכירים</h3>
+          <p>קוראים על הניסיון, על דרך העבודה ועל מדיניות הביטולים של כל מורה.</p>
         </article>
         <article class="step" appReveal="0.35s">
-          <h3>מקבלים גישה למערכת</h3>
-          <p>המורה פותחת לכם חשבון, ומשם רואים את היומן, את חומרי הלימוד ואת מצב התשלומים.</p>
+          <h3>מדברים ישירות</h3>
+          <p>פונים אליה בטלפון או במייל, כפי שהיא בחרה לפרסם. אין צורך בחשבון כדי לפנות.</p>
         </article>
       </div>
     </div>
   </section>
 
   <!-- ===== למה מורות בוחרות בתלמידון ===== -->
-  <section class="landing-section">
-    <span class="section-eyebrow" appReveal>למורות פרטיות</span>
-    <h2 class="section-title" appReveal="0.05s">כל הניהול במקום אחד</h2>
-    <p class="section-lead" appReveal="0.1s">
-      יומן, מעקב פדגוגי, חיובים ותקשורת עם ההורים — במקום מחברת, אקסל ופתקים מפוזרים.
-    </p>
-
-    <div class="bento">
-      <article class="bento-item bento-item-wide" appReveal="0.15s">
-        <span class="bento-icon"><i class="pi pi-calendar"></i></span>
-        <h3>יומן שיעורים חכם</h3>
-        <p>
-          גרירה לשינוי מועד, שינוי משך בגרירת הקצה, שיעורים חוזרים שבועיים, ושעות זמינות שמסמנות מתי
-          אתן פנויות. הורה יכול לבקש שיעור או ביטול — ואתן מאשרות בלחיצה.
+  <section class="landing-section" id="tutors">
+    <div class="tutor-split">
+      <div>
+        <span class="section-eyebrow section-eyebrow-start" appReveal>למורות פרטיות</span>
+        <h2 class="section-title section-title-start" appReveal="0.05s">את מלמדת. תלמידון זוכר את כל השאר.</h2>
+        <p class="section-lead section-lead-start" appReveal="0.1s">
+          מי באה מחר, מה למדנו בשבוע שעבר, מי עוד לא שילם. כל מה שהיה מפוזר בין המחברת, הוואטסאפ
+          והאקסל נמצא עכשיו במקום אחד.
         </p>
-      </article>
 
-      <article class="bento-item" appReveal="0.2s" style="--bento-tone: var(--p-blue-500)">
-        <span class="bento-icon"><i class="pi pi-book"></i></span>
-        <h3>מעקב פדגוגי</h3>
-        <p>הערה אחרי כל שיעור, עם בחירה מי רואה אותה — רק אתן, גם ההורה, או גם התלמיד.</p>
-      </article>
+        <ul class="feature-list" appReveal="0.15s">
+          <li>
+            <span class="feature-icon"><i class="pi pi-calendar"></i></span>
+            <div>
+              <strong>יומן שמכיר את לוח השנה העברי</strong>
+              <span>שיעור קבוע נקבע פעם אחת, וחגים וערבי חג מדולגים מעצמם. גוררים כדי להזיז שיעור.</span>
+            </div>
+          </li>
+          <li>
+            <span class="feature-icon"><i class="pi pi-book"></i></span>
+            <div>
+              <strong>הערה קצרה אחרי כל שיעור</strong>
+              <span>ואת מחליטה מי רואה אותה: רק את, גם ההורה, או גם התלמידה.</span>
+            </div>
+          </li>
+          <li>
+            <span class="feature-icon"><i class="pi pi-wallet"></i></span>
+            <div>
+              <strong>תשלום לפי שיעור, בלי מנויים</strong>
+              <span>מסמנות שיעור שהתקיים, וההורה מקבל תזכורת מסודרת על מה שפתוח.</span>
+            </div>
+          </li>
+          <li>
+            <span class="feature-icon"><i class="pi pi-chart-bar"></i></span>
+            <div>
+              <strong>דוח הכנסות וחומרי לימוד</strong>
+              <span>כמה נכנס החודש וממי, עם ייצוא לאקסל, ודפי תרגול שנשארים זמינים לתלמידה ולהורה.</span>
+            </div>
+          </li>
+          <li>
+            <span class="feature-icon"><i class="pi pi-id-card"></i></span>
+            <div>
+              <strong>דף אישי בספרייה, אם תרצי</strong>
+              <span>הורים מוצאים אותך לפי מקצוע ועיר. אפשר גם לנהל בלי להופיע בספרייה.</span>
+            </div>
+          </li>
+        </ul>
 
-      <article class="bento-item" appReveal="0.25s" style="--bento-tone: var(--p-amber-500)">
-        <span class="bento-icon"><i class="pi pi-wallet"></i></span>
-        <h3>חיוב לפי שיעור</h3>
-        <p>בלי מנויים. מסמנות שיעור כבוצע, המערכת אוספת את החיובים הפתוחים לפי הורה ושולחת קבלה.</p>
-      </article>
+        <div class="tutor-cta" appReveal="0.2s">
+          <p-button label="פתיחת חשבון חינם" icon="pi pi-user-plus" routerLink="/register" />
+          <span>לוקח דקה. אפשר להתחיל עם תלמידה אחת.</span>
+        </div>
+      </div>
 
-      <article class="bento-item" appReveal="0.3s" style="--bento-tone: var(--p-green-500)">
-        <span class="bento-icon"><i class="pi pi-chart-bar"></i></span>
-        <h3>דוח הכנסות</h3>
-        <p>כמה נכנס החודש, ממי, ומה עדיין פתוח לגבייה. עם ייצוא לאקסל לרואה החשבון.</p>
-      </article>
-
-      <article class="bento-item" appReveal="0.35s" style="--bento-tone: var(--p-purple-500)">
-        <span class="bento-icon"><i class="pi pi-folder-open"></i></span>
-        <h3>חומרי לימוד</h3>
-        <p>דף תרגול, קובץ או קישור — נשלחים לתלמיד ולהורה ונשארים זמינים תמיד.</p>
-      </article>
+      <div class="before-after" appReveal="0.15s">
+        <div class="ba-item">
+          <small>לפני</small>
+          "רגע, ביקשת להזיז לרביעי או לחמישי? אני מחפשת בוואטסאפ..."
+        </div>
+        <div class="ba-item">
+          <small>לפני</small>
+          טבלת אקסל של תשלומים שמתעדכנת כשנזכרים.
+        </div>
+        <div class="ba-item ba-item-after">
+          <small>עם תלמידון</small>
+          ההורה מבקש דחייה דרך המערכת, את מאשרת בלחיצה, והיומן מתעדכן.
+        </div>
+        <div class="ba-item ba-item-after">
+          <small>עם תלמידון</small>
+          בסוף החודש רואים בדיוק כמה נכנס וממי.
+        </div>
+      </div>
     </div>
   </section>
 
@@ -243,39 +294,54 @@
   <section class="landing-band">
     <div class="landing-section">
       <span class="section-eyebrow" appReveal>להורים ולתלמידים</span>
-      <h2 class="section-title" appReveal="0.05s">שקיפות מלאה, בלי להטריד את המורה</h2>
+      <h2 class="section-title" appReveal="0.05s">יודעים מה קורה, בלי לשאול כל ערב</h2>
       <p class="section-lead" appReveal="0.1s">
-        לכל הורה ולכל תלמיד יש כניסה משלהם, שמראה בדיוק את מה שנוגע להם — ולא יותר.
+        כשהמורה עובדת עם תלמידון, לכל הורה ולכל תלמיד יש כניסה משלו, שמראה רק את מה שנוגע אליו.
       </p>
 
       <div class="bento">
         <article class="bento-item" appReveal="0.15s">
           <span class="bento-icon"><i class="pi pi-calendar-clock"></i></span>
-          <h3>היומן תמיד מעודכן</h3>
+          <h3>מתי השיעור הבא</h3>
           <p>
-            מתי השיעור הבא, ומה השיעורים שהיו. אפשר לבקש שיעור, לבקש דחייה או לבטל — והמורה מאשרת.
+            היומן תמיד מעודכן. אפשר לבקש שיעור, דחייה או ביטול, והמורה מאשרת.
           </p>
         </article>
 
         <article class="bento-item" appReveal="0.2s" style="--bento-tone: var(--p-blue-500)">
           <span class="bento-icon"><i class="pi pi-comments"></i></span>
-          <h3>לדעת מה קורה בשיעור</h3>
-          <p>ההערות שהמורה בחרה לשתף, ושיעורי הבית — במקום לשאול "אז מה למדתם?" בכל ערב.</p>
+          <h3>מה למדו היום</h3>
+          <p>ההערות שהמורה בחרה לשתף ושיעורי הבית, במקום "אז מה עשיתם בשיעור?"</p>
         </article>
 
         <article class="bento-item" appReveal="0.25s" style="--bento-tone: var(--p-amber-500)">
           <span class="bento-icon"><i class="pi pi-receipt"></i></span>
-          <h3>מצב תשלומים ברור</h3>
-          <p>מה שולם, מה פתוח ועל אילו שיעורים. הורים בלבד — תלמידים לא רואים כסף.</p>
+          <h3>מה שולם ומה פתוח</h3>
+          <p>להורים בלבד, לפי שיעור. התלמידים לא רואים שום דבר שקשור לכסף.</p>
         </article>
       </div>
     </div>
   </section>
 
+  <!-- ===== מי עומדת מאחורי תלמידון ===== -->
+  <section class="landing-section landing-section-tight">
+    <figure class="founder-note" appReveal>
+      <span class="section-eyebrow section-eyebrow-start">מי עומדת מאחורי תלמידון</span>
+      <blockquote>
+        <p>אני יהודית. אני נותנת שיעורים פרטיים בעצמי, ואני לומדת הנדסת תוכנה.</p>
+        <p>
+          בניתי את תלמידון כי ראיתי כמה זמן הולך על מה שמסביב לשיעור: לתאם, לזכור, לגבות, לענות
+          להורים. רציתי מקום אחד שעושה את זה בשקט, כדי שלמורה יישאר כוח ללמד.
+        </p>
+        <p>האתר עדיין בהרצה. אפשר לכתוב לי מה חסר דרך הכפתור "בהרצה" בפינת המסך.</p>
+      </blockquote>
+    </figure>
+  </section>
+
   <!-- ===== שאלות נפוצות ===== -->
   <section class="landing-section">
     <span class="section-eyebrow" appReveal>שאלות נפוצות</span>
-    <h2 class="section-title" appReveal="0.05s">מה שכולם שואלים</h2>
+    <h2 class="section-title" appReveal="0.05s">מה שכדאי לדעת</h2>
     <div class="section-lead"></div>
 
     <div class="mx-auto" style="max-width: 780px" appReveal="0.1s">
@@ -295,10 +361,10 @@
   <!-- ===== קריאה לפעולה ===== -->
   <section class="landing-section landing-section-tight">
     <div class="cta-band aurora" appReveal>
-      <h2>מלמדת פרטי? נסי את תלמידון</h2>
-      <p>ההרשמה חינם ולוקחת דקה. אפשר להתחיל עם תלמיד אחד ולראות אם זה מתאים לך.</p>
+      <h2>מלמדת פרטי? בואי לנסות</h2>
+      <p>פתיחת החשבון חינם ולוקחת דקה. מתחילות עם תלמידה אחת ורואות אם זה מתאים לך.</p>
       <p-button
-        label="הרשמה כמורה"
+        label="פתיחת חשבון חינם"
         icon="pi pi-user-plus"
         size="large"
         severity="contrast"
