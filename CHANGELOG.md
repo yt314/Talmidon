@@ -11,6 +11,12 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Changed
+
+- The API image is compiled ahead of time (ReadyToRun). On the free hosting plan's limits,
+  the API boots in about 10.5 seconds instead of 16.5, so a visitor who wakes the server
+  waits about 6 seconds less.
+
 ### Quality
 
 - Tests for the "server is waking up" notice: it appears only after four seconds without an

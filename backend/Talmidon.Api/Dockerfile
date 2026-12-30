@@ -11,12 +11,23 @@ COPY Directory.Build.props ./
 COPY Talmidon.Domain/Talmidon.Domain.csproj Talmidon.Domain/
 COPY Talmidon.Infrastructure/Talmidon.Infrastructure.csproj Talmidon.Infrastructure/
 COPY Talmidon.Api/Talmidon.Api.csproj Talmidon.Api/
-RUN dotnet restore Talmidon.Api/Talmidon.Api.csproj
+
+# קוד מקומפל מראש (ReadyToRun), כדי שהשרת לא יקמפל את עצמו בכל עלייה. בתוכנית
+# החינמית של Render השרת מקבל עשירית מעבד ונרדם אחרי כמה דקות בלי תנועה, ולכן
+# כל עלייה היא מבקר שמחכה. במדידה עם אותן מגבלות (0.1 מעבד, 512MB) העלייה ירדה
+# מכ-16.5 שניות לכ-10.5, תמורת כ-60MB נוספים בתמונה.
+#
+# הקוד המקומפל שייך לארכיטקטורה אחת, ולכן היא נלקחת מ-TARGETARCH שמגדיר Docker:
+# התמונה נבנית נכון גם על מחשב ARM (docker-compose.prod.yml). בלי BuildKit המשתנה
+# ריק, וברירת המחדל היא amd64 — מה ש-Render מריץ.
+ARG TARGETARCH
+RUN dotnet restore Talmidon.Api/Talmidon.Api.csproj -a "${TARGETARCH:-amd64}" -p:PublishReadyToRun=true
 
 COPY Talmidon.Domain/ Talmidon.Domain/
 COPY Talmidon.Infrastructure/ Talmidon.Infrastructure/
 COPY Talmidon.Api/ Talmidon.Api/
-RUN dotnet publish Talmidon.Api/Talmidon.Api.csproj -c Release -o /app --no-restore
+RUN dotnet publish Talmidon.Api/Talmidon.Api.csproj -c Release -a "${TARGETARCH:-amd64}" \
+    --no-self-contained -p:PublishReadyToRun=true -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
 WORKDIR /app

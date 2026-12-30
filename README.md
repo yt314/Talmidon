@@ -687,8 +687,13 @@ Two things address it:
   itself and meters compute hours, so a ping that ran a query would keep that awake
   too and spend the allowance on nothing. `HealthEndpointTests` fails if a database
   dependency is ever added to that controller.
-- Whatever cold start is left — at night, or when GitHub's scheduler runs late — is
-  no longer a silent spinner: any request still unanswered after four seconds shows
+- The API image is compiled ahead of time (ReadyToRun), so a cold start does not spend
+  its first seconds compiling the app. Measured with the free plan's limits (0.1 CPU,
+  512 MB), the API's own boot went from about 16.5 seconds to about 10.5; Render's time
+  to bring the instance up comes on top of that.
+- GitHub runs scheduled workflows on a best-effort basis, and drops most of these runs:
+  in December 2026 the job ran two to four times a day instead of every ten minutes.
+- Whatever cold start is left is no longer a silent spinner: any request still unanswered after four seconds shows
   *"השרת מתעורר. זה יכול לקחת עד דקה."*
 
 The same job is the outage alarm. It retries for seven minutes and fails the run if
