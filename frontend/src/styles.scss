@@ -1762,6 +1762,41 @@ full-calendar th {
   margin-bottom: 0;
 }
 
+/* דף אודות: טקסט קריא ברוחב צר */
+.about-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem 4rem;
+  line-height: 1.75;
+}
+.about-page h1 {
+  font-size: clamp(1.8rem, 4vw, 2.4rem);
+  font-weight: 800;
+  margin: 0 0 0.75rem;
+}
+.about-lead {
+  font-size: 1.15rem;
+  color: var(--p-text-muted-color);
+  margin: 0 0 2rem;
+}
+.about-page section {
+  margin-bottom: 2rem;
+}
+.about-page h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin: 0 0 0.6rem;
+}
+.about-page ul {
+  padding-inline-start: 1.25rem;
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.about-page p {
+  margin: 0 0 0.75rem;
+}
+
 /* פוטר */
 .site-footer {
   border-top: 1px solid var(--p-content-border-color);

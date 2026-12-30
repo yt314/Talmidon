@@ -9,6 +9,7 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
+    title: 'מורות פרטיות ליד הבית, בלי עמלות',
     loadComponent: () =>
       import('./features/public/teacher-library/teacher-library.component').then(
         (m) => m.TeacherLibraryComponent,
@@ -21,6 +22,12 @@ export const routes: Routes = [
       import('./features/public/teacher-profile/teacher-profile.component').then(
         (m) => m.TeacherProfileComponent,
       ),
+  },
+  {
+    path: 'about',
+    title: 'אודות',
+    loadComponent: () =>
+      import('./features/public/about/about.component').then((m) => m.AboutComponent),
   },
   { path: 'login', title: 'התחברות', component: LoginComponent },
   { path: 'register', title: 'הרשמה כמורה', component: RegisterComponent },

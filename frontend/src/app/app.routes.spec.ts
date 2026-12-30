@@ -123,7 +123,7 @@ describe('app routes', () => {
 
   it('כל מסך שנטען בעצלתיים נטען לרכיב אמיתי', async () => {
     const lazy = all.filter(({ route }) => route.loadComponent);
-    expect(lazy.length).toBe(35);
+    expect(lazy.length).toBe(36);
 
     for (const { url, route } of lazy) {
       const component = (await route.loadComponent!()) as Type<unknown>;
