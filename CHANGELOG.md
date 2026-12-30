@@ -11,6 +11,14 @@ with the version, which tags the latest commit on main.
 
 ## [Unreleased]
 
+### Quality
+
+- Tests for the "server is waking up" notice: it appears only after four seconds without an
+  answer, and goes away when the request finishes, fails or is cancelled, also with several
+  requests at once. Also tests for the conversation list in the messages screen.
+- The Anthropic SDK used by the lesson planner is updated to 13.21.
+- A reminder test no longer fails depending on the order the tests run in.
+
 ## [0.5.7] - 2026-12-19
 
 ### Quality
