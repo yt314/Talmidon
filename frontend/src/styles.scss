@@ -2341,6 +2341,17 @@ full-calendar th {
   font-size: 0.8rem;
 }
 
+/* מה קורה אחרי ההרשמה: שלושה צעדים קצרים במסך "כמעט סיימנו" */
+.register-next-steps {
+  text-align: start;
+  max-width: 34ch;
+  margin: 1rem auto;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 0.4rem;
+  line-height: 1.5;
+}
+
 .auth-form-side {
   padding: 1.25rem 1.5rem 1.75rem;
   display: flex;

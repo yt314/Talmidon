@@ -1,9 +1,9 @@
 <app-auth-layout
-  headline="הצטרפי למורות שכבר מנהלות הכל כאן"
+  headline="פחות סידורים מסביב לשיעור, יותר כוח ללמד"
   [points]="[
-    'ההרשמה חינם ולוקחת דקה',
-    'הפרסום בספרייה הציבורית — לבחירתך',
-    'אפשר להתחיל עם תלמיד אחד',
+    'יומן, תשלומים והערות לכל תלמידה במקום אחד',
+    'ההורים רואים בעצמם מה קורה, בלי לשאול',
+    'ההרשמה חינם, והופעה בספרייה רק אם תרצי',
   ]"
 >
   @if (done()) {
@@ -11,12 +11,21 @@
       <i class="pi pi-envelope" style="font-size: 2.5rem; color: var(--p-primary-color)"></i>
       <h2 class="text-xl">כמעט סיימנו!</h2>
       <p class="text-color-secondary">{{ successMessage() }}</p>
+      <ol class="register-next-steps">
+        <li>פותחות את המייל ששלחנו ולוחצות על הקישור.</li>
+        <li>מתחברות ומשלימות את הפרופיל בכמה דקות.</li>
+        <li>מוסיפות תלמידה ראשונה, ומשם הכול מתחיל.</li>
+      </ol>
+      <p class="text-sm text-color-secondary">המייל לא הגיע? כדאי לבדוק גם בתיקיית הספאם.</p>
       <a routerLink="/login"
         ><p-button label="חזרה להתחברות" icon="pi pi-arrow-left" [text]="true"
       /></a>
     </div>
   } @else {
-    <h2 class="mt-0 mb-3 text-xl">הרשמה כמורה</h2>
+    <h2 class="mt-0 mb-1 text-xl">פתיחת חשבון למורה</h2>
+    <p class="mt-0 mb-3 text-color-secondary">
+      חינם, בלי כרטיס אשראי. ממלאות כמה פרטים, וכל השאר אפשר להשלים אחר כך.
+    </p>
 
     @if (error()) {
       <p-message severity="error" [text]="error()!" styleClass="w-full mb-3" />
@@ -24,7 +33,7 @@
 
     <form [formGroup]="form" (ngSubmit)="submit()">
       <div class="field">
-        <label for="fullName">שם מלא *</label>
+        <label for="fullName">השם המלא שלך *</label>
         <input
           pInputText
           id="fullName"
@@ -37,7 +46,7 @@
         }
       </div>
       <div class="field">
-        <label for="email">אימייל *</label>
+        <label for="email">כתובת מייל *</label>
         <input
           pInputText
           id="email"
@@ -52,12 +61,12 @@
         }
       </div>
       <div class="field">
-        <label for="password">סיסמה * (8+ תווים, אות גדולה, אות קטנה וספרה)</label>
+        <label for="password">בחירת סיסמה *</label>
         <p-password
           inputId="password"
           formControlName="password"
           [toggleMask]="true"
-          promptLabel="הקלד סיסמה"
+          promptLabel="הקלידי סיסמה"
           weakLabel="חלשה"
           mediumLabel="בינונית"
           strongLabel="חזקה"
@@ -66,12 +75,15 @@
           autocomplete="new-password"
           [invalid]="isInvalid(form.controls.password)"
         />
+        <small class="block mt-1 text-color-secondary">
+          לפחות 8 תווים, עם אות גדולה באנגלית, אות קטנה וספרה.
+        </small>
         @if (fieldError(form.controls.password); as msg) {
           <small role="alert" class="field-error block mt-1">{{ msg }}</small>
         }
       </div>
       <div class="field">
-        <label for="confirmPassword">אימות סיסמה *</label>
+        <label for="confirmPassword">הקלדת הסיסמה שוב *</label>
         <p-password
           inputId="confirmPassword"
           formControlName="confirmPassword"
@@ -87,7 +99,7 @@
         }
       </div>
       <div class="field">
-        <label for="phone">טלפון (לא חובה)</label>
+        <label for="phone">טלפון (לא חובה, אפשר להוסיף אחר כך)</label>
         <input
           pInputText
           id="phone"
@@ -102,7 +114,7 @@
 
       <p-button
         type="submit"
-        label="הרשמה"
+        label="פתיחת חשבון"
         icon="pi pi-user-plus"
         [loading]="loading()"
         styleClass="w-full"
@@ -110,7 +122,7 @@
     </form>
 
     <div class="mt-3 text-center text-sm">
-      כבר רשומה? <a routerLink="/login" class="inline-link">התחברות</a>
+      כבר יש לך חשבון? <a routerLink="/login" class="inline-link">להתחברות</a>
     </div>
   }
 </app-auth-layout>

@@ -62,7 +62,7 @@ export class RegisterComponent {
         this.loading.set(false);
       },
       error: (err) => {
-        this.error.set(extractErrorMessage(err, 'ההרשמה נכשלה. נסה שוב.'));
+        this.error.set(extractErrorMessage(err, 'ההרשמה לא הצליחה. אפשר לנסות שוב בעוד רגע.'));
         this.loading.set(false);
       },
     });
