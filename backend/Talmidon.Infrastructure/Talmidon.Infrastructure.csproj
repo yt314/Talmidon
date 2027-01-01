@@ -10,15 +10,15 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Anthropic" Version="13.21.0" />
+    <PackageReference Include="Anthropic" Version="13.25.0" />
     <PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />
     <PackageReference Include="Hangfire.PostgreSql" Version="1.21.1" />
-    <PackageReference Include="MailKit" Version="5.1.0" />
+    <PackageReference Include="MailKit" Version="5.2.1" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
     <PackageReference Include="SendGrid" Version="9.29.3" />
-    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+    <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
     <!-- לא בשימוש ישיר: Microsoft.IdentityModel.Tokens (דרך System.IdentityModel.Tokens.Jwt)
          מושך את 10.0.2, שיש לה פרצה ידועה (GHSA-jhxf-6qff-p2jg). ההפניה כאן מעלה אותה לגרסה מתוקנת. -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
